@@ -137,6 +137,33 @@
             navigator.clipboard?.writeText(url.href).catch(() => {});
         });
     });
+    // List pagers: type a page number and press Enter; out-of-range numbers go to the first or last page.
+    document.querySelectorAll('[data-page-jump]').forEach(form => {
+        const input = form.querySelector('input');
+        let pages;
+        try { pages = JSON.parse(form.dataset.pages); } catch { return; }
+        if (!input || !Array.isArray(pages) || !pages.length) return;
+        const current = input.value;
+        const reset = () => { input.value = current; };
+        form.parentElement.querySelector('[data-page-status]')?.setAttribute('hidden', '');
+        form.hidden = false;
+        input.addEventListener('focus', () => input.select());
+        input.addEventListener('input', () => { input.value = input.value.replace(/\D/g, ''); });
+        input.addEventListener('blur', reset);
+        input.addEventListener('keydown', event => {
+            if (event.key === 'Escape') { reset(); input.blur(); }
+        });
+        addEventListener('pageshow', reset);
+        form.addEventListener('submit', event => {
+            event.preventDefault();
+            const number = Number.parseInt(input.value, 10);
+            if (!Number.isInteger(number)) return reset();
+            const target = Math.min(Math.max(number, 1), pages.length);
+            if (String(target) === current) return reset();
+            location.href = pages[target - 1];
+        });
+    });
+
     // "/" jumps to search from anywhere; keys typed into a field are left alone.
     const searchField = document.querySelector('.bc-search input, #searchInput');
     document.querySelectorAll('[data-search-key]').forEach(key => { key.hidden = false; });
