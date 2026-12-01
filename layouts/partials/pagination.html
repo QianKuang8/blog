@@ -1,5 +1,6 @@
 {{- /* Pager: previous and next at the edges, "第 N / M 页" between them. With JavaScript the
-  number becomes a field: type a page and press Enter to go there (site.js, data-page-jump). */ -}}
+  number becomes a field: type a page, then press Enter or leave the field to go there; Esc
+  cancels (site.js, data-page-jump). */ -}}
 {{- if gt .TotalPages 1 }}
 {{- $urls := slice -}}
 {{- range .Pagers }}{{ $urls = $urls | append .URL }}{{ end -}}
@@ -10,7 +11,7 @@
   <div class="bc-page-status">
     <span data-page-status>第 {{ .PageNumber }} / {{ .TotalPages }} 页</span>
     <form class="bc-page-jump" data-page-jump data-pages="{{ $urls | jsonify }}" hidden>
-      <label>第 <input type="text" inputmode="numeric" autocomplete="off" value="{{ .PageNumber }}" size="{{ len (string .TotalPages) }}" aria-label="当前第 {{ .PageNumber }} 页，共 {{ .TotalPages }} 页；输入页码后按回车跳转" title="输入页码，按回车跳转"> / {{ .TotalPages }} 页</label>
+      <label>第 <input type="text" inputmode="numeric" autocomplete="off" value="{{ .PageNumber }}" aria-label="当前第 {{ .PageNumber }} 页，共 {{ .TotalPages }} 页；输入页码后按回车或离开输入框跳转，按 Esc 取消" title="输入页码，按回车或点击别处跳转，Esc 取消"> / {{ .TotalPages }} 页</label>
     </form>
   </div>
   <div>

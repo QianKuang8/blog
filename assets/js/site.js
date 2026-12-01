@@ -193,7 +193,8 @@
         }));
     }
 
-    // List pagers: type a page number and press Enter; out-of-range numbers go to the first or last page.
+    // List pagers: type a page number, then press Enter or leave the field to go there; Esc cancels.
+    // Out-of-range numbers go to the first or last page; an empty field or the current page stays put.
     document.querySelectorAll('[data-page-jump]').forEach(form => {
         const input = form.querySelector('input');
         let pages;
@@ -201,23 +202,27 @@
         if (!input || !Array.isArray(pages) || !pages.length) return;
         const current = input.value;
         const reset = () => { input.value = current; };
+        let leaving = false;
+        const go = () => {
+            const number = Number.parseInt(input.value, 10);
+            if (!Number.isInteger(number)) return reset();
+            const target = Math.min(Math.max(number, 1), pages.length);
+            input.value = String(target);
+            if (target === Number(current) || leaving) return;
+            leaving = true;
+            location.href = pages[target - 1];
+        };
         form.parentElement.querySelector('[data-page-status]')?.setAttribute('hidden', '');
         form.hidden = false;
         input.addEventListener('focus', () => input.select());
         input.addEventListener('input', () => { input.value = input.value.replace(/\D/g, ''); });
-        input.addEventListener('blur', reset);
         input.addEventListener('keydown', event => {
             if (event.key === 'Escape') { reset(); input.blur(); }
         });
-        addEventListener('pageshow', reset);
-        form.addEventListener('submit', event => {
-            event.preventDefault();
-            const number = Number.parseInt(input.value, 10);
-            if (!Number.isInteger(number)) return reset();
-            const target = Math.min(Math.max(number, 1), pages.length);
-            if (String(target) === current) return reset();
-            location.href = pages[target - 1];
-        });
+        // Switching to another window also blurs the field; keep the number for when the reader returns.
+        input.addEventListener('blur', () => { if (document.hasFocus()) go(); });
+        form.addEventListener('submit', event => { event.preventDefault(); go(); });
+        addEventListener('pageshow', () => { leaving = false; reset(); });
     });
 
     // "/" jumps to search from anywhere; keys typed into a field are left alone.

@@ -147,7 +147,8 @@ p { text-wrap: pretty; }
 .bc-pagination > div > a:hover { text-decoration: underline; }
 .bc-page-status { color: var(--subtle); }
 .bc-page-jump { margin: 0; }
-.bc-page-jump input { width: auto; margin: 0 4px; padding: 3px 4px; border: 1px solid var(--line); background: var(--elev); color: var(--ink); font: var(--fs-xs)/1.4 var(--mono); text-align: center; }
+/* Sized for three digits whatever the page count, so a typed number never overflows. */
+.bc-page-jump input { width: calc(3ch + 18px); margin: 0 5px; padding: 4px 8px; border: 1px solid var(--line); background: var(--elev); color: var(--ink); font: var(--fs-sm)/1.4 var(--mono); text-align: center; }
 .bc-page-jump input:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
 .bc-page-jump input:focus-visible { outline: 0; border-color: var(--accent); }
 .bc-list-intro { margin: 0 0 20px; }
