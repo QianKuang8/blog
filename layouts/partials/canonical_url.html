@@ -1,10 +1,7 @@
 {{- $url := .Permalink -}}
-{{- /* Use the exact same collection as the list renderer before pagination is cached. */ -}}
-{{- if or .IsHome (eq .Kind "term") (and .IsSection (eq .Section "posts")) -}}
-  {{- $pages := partial "list_pages.html" . -}}
-  {{- $pager := .Paginate $pages -}}
-  {{- if gt $pager.PageNumber 1 -}}
-    {{- $url = $pager.URL | absURL -}}
+{{- with partial "list_pager.html" . -}}
+  {{- if gt .PageNumber 1 -}}
+    {{- $url = .URL | absURL -}}
   {{- end -}}
 {{- end -}}
 {{- with .Params.canonicalURL -}}

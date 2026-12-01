@@ -1,6 +1,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ if not .IsHome }}{{ .Title }} | {{ end }}{{ site.Title }}</title>
+{{- $pageNumber := 1 -}}
+{{- with partial "list_pager.html" . }}{{ $pageNumber = .PageNumber }}{{ end -}}
+{{- /* Later pages of a list name their number, so tabs and history entries stay distinguishable. */ -}}
+<title>{{ if gt $pageNumber 1 }}{{ if .IsHome }}最新文章{{ else }}{{ .Title }}{{ end }} · 第 {{ $pageNumber }} 页 | {{ else if not .IsHome }}{{ .Title }} | {{ end }}{{ site.Title }}</title>
 {{ $description := .Description | default (.Summary | plainify) | default site.Params.description }}
 {{ if .IsHome }}{{ $description = site.Params.description }}{{ end }}
 <meta name="description" content="{{ $description | plainify }}">

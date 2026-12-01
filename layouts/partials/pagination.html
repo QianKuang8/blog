@@ -1,9 +1,26 @@
+{{- /* Numbered pager: first, last and two pages either side of the current one; a gap of one
+  page shows that page instead of an ellipsis, so the row never hides a single number. */ -}}
 {{- if gt .TotalPages 1 }}
+{{- $current := .PageNumber -}}
+{{- $total := .TotalPages -}}
 <nav class="bc-pagination" aria-label="文章分页">
   <div>
     {{- if .HasPrev }}<a href="{{ .Prev.URL }}" rel="prev">← 上一页</a>{{ end }}
   </div>
-  <span>第 {{ .PageNumber }} / {{ .TotalPages }} 页</span>
+  <ol class="bc-page-numbers">
+    {{- range .Pagers }}
+      {{- $n := .PageNumber -}}
+      {{- $distance := int (math.Abs (sub $n $current)) -}}
+      {{- if or (eq $n 1) (eq $n $total) (le $distance 2) (and (eq $distance 3) (or (eq $n 2) (eq $n (sub $total 1)))) }}
+    <li>
+      {{- if eq $n $current }}<span aria-current="page" aria-label="第 {{ $n }} 页，共 {{ $total }} 页">{{ $n }}</span>
+      {{- else }}<a href="{{ .URL }}" aria-label="第 {{ $n }} 页">{{ $n }}</a>{{ end -}}
+    </li>
+      {{- else if eq $distance 3 }}
+    <li class="bc-page-gap" aria-hidden="true">…</li>
+      {{- end }}
+    {{- end }}
+  </ol>
   <div>
     {{- if .HasNext }}<a href="{{ .Next.URL }}" rel="next">下一页 →</a>{{ end }}
   </div>
