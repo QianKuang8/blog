@@ -137,6 +137,62 @@
             navigator.clipboard?.writeText(url.href).catch(() => {});
         });
     });
+    // The article's back link returns to the page of this site the reader came from (a list page,
+    // the archive, search results, a topic or the learning list); otherwise it stays on the home page.
+    const backLink = document.querySelector('[data-back-link]');
+    if (backLink && document.referrer) {
+        try {
+            const from = new URL(document.referrer);
+            const home = new URL(backLink.href);
+            const parts = from.pathname.startsWith(home.pathname)
+                ? from.pathname.slice(home.pathname.length).split('/').filter(Boolean).map(decodeURIComponent)
+                : null;
+            const labels = { page: '返回列表', categories: '返回列表', tags: parts?.length > 1 ? '返回列表' : '返回主题浏览', archives: '返回归档', search: '返回搜索结果', topics: '返回专题', learning: '返回学习清单' };
+            const label = parts && (parts.length ? (Object.hasOwn(labels, parts[0]) && labels[parts[0]]) : '返回列表');
+            if (from.origin === home.origin && label && from.href !== location.href) {
+                backLink.href = from.href;
+                backLink.textContent = `← ${label}`;
+            }
+        } catch {}
+    }
+
+    // Archive: filter the index by category; years without a matching article disappear.
+    const archiveFilter = document.querySelector('[data-archive-filter]');
+    if (archiveFilter) {
+        const buttons = [...archiveFilter.querySelectorAll('button[data-category]')];
+        const years = [...document.querySelectorAll('section[data-archive-year]')];
+        const applyFilter = category => {
+            if (!buttons.some(button => button.dataset.category === category)) category = '';
+            buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.category === category)));
+            years.forEach(section => {
+                const year = section.dataset.archiveYear;
+                let count = 0;
+                section.querySelectorAll('.bc-index-row').forEach(row => {
+                    const shown = !category || row.dataset.category === category;
+                    row.hidden = !shown;
+                    if (shown) count += 1;
+                });
+                section.hidden = count === 0;
+                const jump = document.querySelector(`.bc-archive-years a[data-archive-year="${year}"]`);
+                if (jump) {
+                    jump.hidden = count === 0;
+                    jump.setAttribute('aria-label', `${year} 年，共 ${count} 篇文章`);
+                }
+                document.querySelectorAll(`[data-archive-year="${year}"] [data-year-count]`).forEach(element => { element.textContent = count; });
+            });
+            return category;
+        };
+        archiveFilter.hidden = false;
+        applyFilter(new URL(location.href).searchParams.get('category') || '');
+        buttons.forEach(button => button.addEventListener('click', () => {
+            const category = applyFilter(button.dataset.category);
+            const url = new URL(location.href);
+            if (category) url.searchParams.set('category', category);
+            else url.searchParams.delete('category');
+            history.replaceState(null, '', url);
+        }));
+    }
+
     // List pagers: type a page number and press Enter; out-of-range numbers go to the first or last page.
     document.querySelectorAll('[data-page-jump]').forEach(form => {
         const input = form.querySelector('input');

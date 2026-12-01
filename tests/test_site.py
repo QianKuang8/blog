@@ -278,7 +278,8 @@ class ReadingPathTests(SiteFixture):
         self.write("topics/example/index.html", '<a data-reading-path-post="one" href="/blog/posts/one/">One</a><a data-reading-path-post="two" href="/blog/posts/two/">Two</a>')
         self.home = '<a data-reading-path-home="example" href="/blog/topics/example/">Example</a>'
         self.write("posts/one/index.html", self.home + '<a data-reading-path-next="example" href="/blog/posts/two/">Two</a>')
-        self.write("posts/two/index.html", self.home)
+        self.prev = '<a data-reading-path-prev="example" href="/blog/posts/one/">One</a>'
+        self.write("posts/two/index.html", self.home + self.prev)
 
     def failures(self):
         failures = []
@@ -287,6 +288,13 @@ class ReadingPathTests(SiteFixture):
 
     def test_bidirectional_path_with_next_read(self):
         self.assertEqual(self.failures(), [])
+
+    def test_previous_read_is_checked(self):
+        self.write("posts/two/index.html", self.home)
+        self.assertIn("previous read in topics/example should be posts/one/index.html", "\n".join(self.failures()))
+        self.write("posts/two/index.html", self.home + self.prev)
+        self.replace("posts/one/index.html", self.home, self.home + self.prev)
+        self.assertIn("previous read in topics/example should be absent", "\n".join(self.failures()))
 
     def test_missing_backlink_fails(self):
         self.write("posts/two/index.html", "No navigation")
@@ -343,6 +351,43 @@ class RelatedPostTests(SiteFixture):
         self.write("posts/one/index.html", next_read + self.related("two"))
         self.assertIn("not a next read", "\n".join(self.failures()))
         self.write("posts/one/index.html", next_read)
+        self.assertEqual(self.failures(), [])
+
+
+class NeighbourTests(SiteFixture):
+    def setUp(self):
+        super().setUp()
+        dates = {"one": "2026-01-01T10:00:00+08:00", "two": "2026-02-01T10:00:00+08:00", "three": "2026-03-01T10:00:00+08:00"}
+        for slug, date in dates.items():
+            self.write_source(f"content/posts/{slug}.md", f"---\ntitle: {slug}\ndate: '{date}'\ncategories: [原创文章]\n---\nBody.\n")
+        self.write("posts/one/index.html", self.link("newer", "two"))
+        self.write("posts/two/index.html", self.link("older", "one") + self.link("newer", "three"))
+        self.write("posts/three/index.html", self.link("older", "two"))
+
+    def link(self, side, slug):
+        return f'<a href="/blog/posts/{slug}/" data-post-{side}>{slug}</a>'
+
+    def failures(self):
+        failures = []
+        check_site.check_post_neighbours(self.site(), self.posts(), failures)
+        return failures
+
+    def test_closest_older_and_newer_articles_pass(self):
+        self.assertEqual(self.failures(), [])
+
+    def test_missing_skipped_or_extra_neighbours_fail(self):
+        self.write("posts/two/index.html", self.link("newer", "three"))
+        self.assertIn("should link the older article", "\n".join(self.failures()))
+        self.write("posts/one/index.html", self.link("newer", "three"))
+        self.assertIn("newer article should be the closest in time", "\n".join(self.failures()))
+        self.write("posts/three/index.html", self.link("older", "two") + self.link("newer", "one"))
+        self.assertIn("should link one newer article", "\n".join(self.failures()))
+
+    def test_articles_sharing_a_date_may_sit_on_either_side(self):
+        self.write_source("content/posts/four.md", "---\ntitle: four\ndate: '2026-03-01T10:00:00+08:00'\ncategories: [原创文章]\n---\nBody.\n")
+        self.write("posts/two/index.html", self.link("older", "one") + self.link("newer", "four"))
+        self.write("posts/four/index.html", self.link("older", "two") + self.link("newer", "three"))
+        self.write("posts/three/index.html", self.link("older", "four"))
         self.assertEqual(self.failures(), [])
 
 
@@ -443,6 +488,9 @@ class LegacyEntryTests(SiteFixture):
         self.redirect("tags/old-video/index.html", "categories/视频笔记/")
         self.redirect("tags/old-video/page/2/index.html", "categories/视频笔记/page/2/")
         self.write("tags/old-picks/index.html", '<a href="/blog/posts/kept/">Kept</a>')
+        self.write("page/2/index.html", '<link rel="canonical" href="https://example.org/blog/page/2/">')
+        self.redirect("posts/index.html", "")
+        self.redirect("posts/page/2/index.html", "page/2/")
 
     def redirect(self, path, target):
         url = f"https://example.org/blog/{target}"
@@ -460,6 +508,16 @@ class LegacyEntryTests(SiteFixture):
         self.redirect("tags/old-video/page/2/index.html", "categories/视频笔记/")
         self.write("tags/old-picks/index.html", "")
         self.assertEqual(len(self.failures()), 2)
+
+    def test_posts_section_redirects_to_matching_home_page(self):
+        self.redirect("posts/page/2/index.html", "")
+        self.write("posts/index.html", '<link rel="canonical" href="https://example.org/blog/posts/">')
+        self.redirect("posts/page/3/index.html", "page/3/")
+        self.assertEqual(self.failures(), [
+            "posts/index.html: should redirect to https://example.org/blog/",
+            "posts/page/2/index.html: should redirect to https://example.org/blog/page/2/",
+            "posts/page/3/index.html: should redirect to https://example.org/blog/page/3/",
+        ])
 
 
 class PageParserTests(unittest.TestCase):

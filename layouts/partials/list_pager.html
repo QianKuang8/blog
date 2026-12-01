@@ -1,7 +1,7 @@
 {{- /* The paginator of a paginated article list, built from the same collection the list renders
   (the first .Paginate call fixes it for the page); false for every other page. */ -}}
 {{- $pager := false -}}
-{{- if or .IsHome (eq .Kind "term") (and .IsSection (eq .Section "posts")) -}}
+{{- if or .IsHome (eq .Kind "term") -}}
   {{- $pager = .Paginate (partial "list_pages.html" .) -}}
 {{- end -}}
 {{- return $pager -}}

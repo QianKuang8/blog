@@ -7,7 +7,9 @@
     <div class="reading-path bc-reading-path" data-reading-path="{{ .topic.File.ContentBaseName }}">
       <div class="reading-path-header bc-reading-path-heading">
         <a href="{{ .topic.RelPermalink }}" data-reading-path-home="{{ .topic.File.ContentBaseName }}">{{ .topic.Title }}</a>
-        <span class="reading-path-position">第 {{ .position }} / {{ .total }} 篇</span>
+        <span class="reading-path-position">
+          {{- with .prev }}{{ with site.GetPage .post }}<a href="{{ .RelPermalink }}" data-reading-path-prev="{{ $membership.topic.File.ContentBaseName }}" title="专题上一篇：{{ .Title }}">← 上一篇</a>{{ end }}{{ end -}}
+          第 {{ .position }} / {{ .total }} 篇</span>
       </div>
       {{- with .next }}
         {{- $next := . }}

@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import argparse
-from datetime import date
+from datetime import date, timedelta
 import json
 from pathlib import Path
 import sys
@@ -241,7 +241,7 @@ def check_copy_buttons(site: Site, repo: Path, posts: list[dict], categories: di
 
 
 def check_reading_paths(site: Site, repo: Path, failures: list[str]) -> None:
-    """Topic directories, backlinks and next reads follow data/reading_paths.json."""
+    """Topic directories, backlinks, previous and next reads follow data/reading_paths.json."""
     definitions = json.loads((repo / "data/reading_paths.json").read_text(encoding="utf-8"))
     memberships: dict[str, list[str]] = {}
     for definition in definitions["paths"]:
@@ -257,11 +257,15 @@ def check_reading_paths(site: Site, repo: Path, failures: list[str]) -> None:
             page = site.page(page_path)
             homes = [attrs for attrs, _ in page.links if attrs.get("data-reading-path-home") == topic_slug]
             nexts = [attrs for attrs, _ in page.links if attrs.get("data-reading-path-next") == topic_slug]
+            prevs = [attrs for attrs, _ in page.links if attrs.get("data-reading-path-prev") == topic_slug]
             if len(homes) != 1 or site.resolve(homes[0].get("href") or "", page_path) != f"{topic}/index.html":
                 failures.append(f"{post}: should link back to {topic} once")
             following = [f"{posts[index + 1]}/index.html"] if index + 1 < len(posts) else []
             if [site.resolve(attrs.get("href") or "", page_path) for attrs in nexts] != following:
                 failures.append(f"{post}: next read in {topic} should be {following[0] if following else 'absent'}")
+            preceding = [f"{posts[index - 1]}/index.html"] if index else []
+            if [site.resolve(attrs.get("href") or "", page_path) for attrs in prevs] != preceding:
+                failures.append(f"{post}: previous read in {topic} should be {preceding[0] if preceding else 'absent'}")
     for path in sorted(site.root.glob("posts/*/index.html")):
         post = path.parent.relative_to(site.root).as_posix()
         actual = [attrs["data-reading-path-home"] for attrs, _ in site.page(f"{post}/index.html").links_with("data-reading-path-home")]
@@ -285,6 +289,29 @@ def check_related_posts(site: Site, repo: Path, posts: list[dict], failures: lis
                 failures.append(f"{post['output']}: related post {target} should be another article sharing a topic tag, not a next read")
         if candidates and not related:
             failures.append(f"{post['output']}: related posts are missing although other articles share its topic tags")
+
+
+def check_post_neighbours(site: Site, posts: list[dict], failures: list[str]) -> None:
+    """Each article links the closest older and newer articles; articles sharing its date may sit on either side."""
+    date_of = {}
+    for post in posts:
+        try:
+            date_of[post["output"]] = aware_datetime(post["metadata"].get("date"))
+        except (ValueError, TypeError):
+            continue  # check_content.py reports dates without a timezone.
+    for output, date in date_of.items():
+        page = site.page(output)
+        for attribute, side, sign in (("data-post-older", "older", -1), ("data-post-newer", "newer", 1)):
+            # How far each other article lies on this side; 0 for one sharing the date.
+            ahead = {other: (when - date) * sign for other, when in date_of.items() if other != output and (when - date) * sign >= timedelta(0)}
+            links = [site.resolve(attrs.get("href") or "", output) for attrs, _ in page.links_with(attribute)]
+            if not links:
+                if any(distance > timedelta(0) for distance in ahead.values()):
+                    failures.append(f"{output}: should link the {side} article")
+            elif len(links) > 1 or links[0] not in ahead:
+                failures.append(f"{output}: should link one {side} article, not {', '.join(map(str, links))}")
+            elif any(timedelta(0) < distance < ahead[links[0]] for distance in ahead.values()):
+                failures.append(f"{output}: {side} article should be the closest in time, not {links[0]}")
 
 
 def check_learning_list(site: Site, repo: Path, posts: list[dict], failures: list[str]) -> None:
@@ -330,7 +357,15 @@ def check_learning_list(site: Site, repo: Path, posts: list[dict], failures: lis
 
 
 def check_legacy_entries(site: Site, repo: Path, failures: list[str]) -> None:
-    """Retired tag pages keep working: they redirect to a category or keep listing their posts."""
+    """Retired entries keep working: /posts/ redirects to the home page, retired tag pages redirect
+    to a category or keep listing their posts."""
+    for path in ("posts/index.html", *sorted(
+        p.relative_to(site.root).as_posix() for p in (site.root / "posts" / "page").glob("*/index.html") if p.parent.name != "1"
+    )):
+        target = path.removeprefix("posts/")
+        page = site.page(path) if site.exists(path) else None
+        if not (page and page.is_redirect and site.same_url(page.canonical_url, site.url_of(target)) and site.exists(target)):
+            failures.append(f"{path}: should redirect to {site.url_of(target)}")
     for index in sorted((repo / "content/tags").glob("*/_index.md")):
         metadata, _ = read_markdown(index)
         tag = index.parent.name
@@ -372,6 +407,7 @@ def check_site(site_dir: Path, repo: Path = REPO, base_url: str | None = None) -
     check_copy_buttons(site, repo, posts, categories, failures)
     check_reading_paths(site, repo, failures)
     check_related_posts(site, repo, posts, failures)
+    check_post_neighbours(site, posts, failures)
     check_learning_list(site, repo, posts, failures)
     check_legacy_entries(site, repo, failures)
     return failures

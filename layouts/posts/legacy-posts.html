@@ -1,0 +1,20 @@
+{{- /* /posts/ listed the same articles as the home page under the English heading "posts";
+  it and its pagers now redirect to the matching home page. Paginating the home collection
+  here keeps one /posts/page/N/ for every /page/N/. */ -}}
+{{- $paginator := .Paginate (partial "list_pages.html" site.Home) }}
+{{- $target := site.Home.Permalink }}
+{{- if gt $paginator.PageNumber 1 }}
+  {{- $target = printf "%spage/%d/" $target $paginator.PageNumber }}
+{{- end }}
+<!DOCTYPE html>
+<html lang="{{ site.Language.LanguageCode }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ .Title }}</title>
+  <link rel="canonical" href="{{ $target }}">
+  <meta http-equiv="refresh" content="0; url={{ $target }}">
+  <meta name="robots" content="noindex, follow">
+</head>
+<body><p>全部文章已并入首页：<a href="{{ $target }}">继续浏览</a>。</p></body>
+</html>

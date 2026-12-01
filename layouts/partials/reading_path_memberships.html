@@ -1,4 +1,4 @@
-{{- /* Topic paths that list this post: its position, the path length and the next entry, if any. */ -}}
+{{- /* Topic paths that list this post: its position, the path length and the previous and next entries, if any. */ -}}
 {{- $page := . -}}
 {{- $memberships := slice -}}
 {{- range hugo.Data.reading_paths.paths -}}
@@ -15,7 +15,11 @@
       {{- if lt (add $index 1) (len $entries) -}}
         {{- $next = index $entries (add $index 1) -}}
       {{- end -}}
-      {{- $memberships = $memberships | append (dict "topic" (site.GetPage $path.topic) "position" (add $index 1) "total" (len $entries) "next" $next) -}}
+      {{- $prev := false -}}
+      {{- if gt $index 0 -}}
+        {{- $prev = index $entries (sub $index 1) -}}
+      {{- end -}}
+      {{- $memberships = $memberships | append (dict "topic" (site.GetPage $path.topic) "position" (add $index 1) "total" (len $entries) "prev" $prev "next" $next) -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}

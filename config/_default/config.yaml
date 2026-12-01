@@ -3,7 +3,7 @@ defaultContentLanguage: zh
 languageCode: zh-CN
 title: Qian's Blog
 pagination:
-  pagerSize: 10
+  pagerSize: 20
 
 enableRobotsTXT: true
 buildDrafts: false

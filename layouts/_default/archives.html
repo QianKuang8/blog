@@ -10,17 +10,28 @@
     <button type="submit">搜索</button>
   </form>
 </header>
+{{- /* Category filter: site.js shows it, hides other rows and empty years, recounts the years
+  and keeps the choice in ?category= so a filtered archive can be linked. */}}
+<div class="bc-category-tabs bc-archive-filter" role="group" aria-label="按栏目筛选" data-archive-filter hidden>
+  <button type="button" data-category="" aria-pressed="true">全部 <span>{{ len $pages }}</span></button>
+  {{- range hugo.Data.categories.categories }}
+    {{- $term := .term }}
+    {{- with site.GetPage (printf "/categories/%s" $term) }}
+  <button type="button" data-category="{{ $term }}" aria-pressed="false">{{ .LinkTitle }} <span>{{ len (where $pages "Params.categories" "intersect" (slice $term)) }}</span></button>
+    {{- end }}
+  {{- end }}
+</div>
 <nav class="bc-archive-years" aria-label="按年份跳转">
   {{- range $pages.GroupByDate "2006" }}
-    <a href="#year-{{ .Key }}" aria-label="{{ .Key }} 年，共 {{ len .Pages }} 篇文章"><span>{{ .Key }} 年</span><span class="bc-archive-year-count">· {{ len .Pages }} 篇</span></a>
+    <a href="#year-{{ .Key }}" data-archive-year="{{ .Key }}" aria-label="{{ .Key }} 年，共 {{ len .Pages }} 篇文章"><span>{{ .Key }} 年</span><span class="bc-archive-year-count">· <span data-year-count>{{ len .Pages }}</span> 篇</span></a>
   {{- end }}
 </nav>
 {{- range $pages.GroupByDate "2006" }}
 {{- $year := .Key -}}
-<section class="bc-archive-year" id="{{ $year }}" aria-labelledby="year-{{ $year }}">
+<section class="bc-archive-year" id="{{ $year }}" data-archive-year="{{ $year }}" aria-labelledby="year-{{ $year }}">
   <div class="bc-list-heading">
     <h2 id="year-{{ .Key }}">{{ .Key }}</h2>
-    <span>{{ len .Pages }} 篇</span>
+    <span><span data-year-count>{{ len .Pages }}</span> 篇</span>
   </div>
   {{- $previousMonth := "" -}}
   {{- range .Pages }}

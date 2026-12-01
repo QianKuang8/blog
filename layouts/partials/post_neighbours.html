@@ -1,0 +1,22 @@
+{{- /* The articles just before and after this one in time, in the archive's order: the older one
+  on the left, the newer one on the right. Every article has at least one of them. */ -}}
+{{- $page := . -}}
+{{- $posts := (where site.RegularPages "Section" "posts").ByDate -}}
+{{- $older := false -}}
+{{- $newer := false -}}
+{{- range $index, $post := $posts -}}
+  {{- if eq $post.RelPermalink $page.RelPermalink -}}
+    {{- if gt $index 0 }}{{ $older = index $posts (sub $index 1) }}{{ end -}}
+    {{- if lt (add $index 1) (len $posts) }}{{ $newer = index $posts (add $index 1) }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- if or $older $newer }}
+<nav class="bc-neighbours" aria-label="按时间浏览相邻文章">
+  <div>
+    {{- with $older }}<a href="{{ .RelPermalink }}" rel="prev" data-post-older><span>← 较早一篇</span><strong>{{ .Title }}</strong></a>{{ end -}}
+  </div>
+  <div>
+    {{- with $newer }}<a href="{{ .RelPermalink }}" rel="next" data-post-newer><span>较新一篇 →</span><strong>{{ .Title }}</strong></a>{{ end -}}
+  </div>
+</nav>
+{{- end -}}

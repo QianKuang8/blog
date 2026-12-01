@@ -3,7 +3,8 @@
 {{- $hasToc := and (.Param "showToc") (in .TableOfContents "<a href=") -}}
 <div class="bc-reading-actions">
   {{- if $isPost }}
-    {{- with site.GetPage "/posts" }}<a href="{{ .RelPermalink }}">← 全部文章</a>{{ end -}}
+    {{- /* site.js points this at the list the reader came from when that list is on this site. */}}
+    <a href="{{ site.Home.RelPermalink }}" data-back-link>← 全部文章</a>
   {{- else }}
     <a href="{{ site.Home.RelPermalink }}">← 首页</a>
   {{- end }}
@@ -35,6 +36,7 @@
     {{ partial "reading_paths.html" . }}
     {{ partial "related_posts.html" . }}
     <footer class="post-footer bc-article-footer">{{ partial "post_tags.html" . }}</footer>
+    {{ partial "post_neighbours.html" . }}
     {{- end }}
   </article>
   {{- if $hasToc }}

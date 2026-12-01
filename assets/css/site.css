@@ -282,6 +282,8 @@ html:has(.bc-image-viewer[open]) { overflow: hidden; }
 .bc-reading-path-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-size: var(--fs-md); color: var(--accent); }
 .bc-reading-path-heading a:hover { text-decoration: underline; }
 .reading-path-position { font-size: var(--fs-xs); white-space: nowrap; color: var(--subtle); }
+.reading-path-position > a { margin-right: 14px; color: var(--accent); }
+.reading-path-position > a:hover { text-decoration: underline; }
 /* The next read in a topic path is the one raised surface at the end of an article. */
 .bc-next { display: grid; grid-template-columns: 1fr 28px; gap: 4px 12px; margin-top: 14px; padding: 16px 18px 18px 20px; background: var(--surface); border: 1px solid transparent; border-radius: var(--radius); }
 .bc-next:hover { border-color: var(--accent); }
@@ -299,6 +301,13 @@ html:has(.bc-image-viewer[open]) { overflow: hidden; }
 .bc-related li > a:hover { color: var(--accent); }
 .bc-related li > span { font-size: var(--fs-xs); color: var(--subtle); }
 .bc-article-footer { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 24px; }
+/* Neighbours in time close the article: two quiet cells, older on the left and newer on the right. */
+.bc-neighbours { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; border-top: 1px solid var(--line); margin-top: 16px; padding-top: 20px; }
+.bc-neighbours a { display: grid; gap: 4px; }
+.bc-neighbours > div:last-child a { text-align: right; }
+.bc-neighbours span { font-size: var(--fs-xs); color: var(--subtle); }
+.bc-neighbours strong { font: 600 var(--fs-lg)/1.6 var(--display); text-wrap: balance; }
+.bc-neighbours a:hover strong { color: var(--accent); }
 
 /* Topic paths use real headings and ordered entries, including course labels. */
 .bc-topics-heading + .bc-topic-links { padding: 17px 0 20px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
@@ -351,6 +360,11 @@ html:has(.bc-image-viewer[open]) { overflow: hidden; }
 .post-tags { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
 .post-tags a { display: inline-block; padding: 1px 11px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--muted); }
 .post-tags a:hover { border-color: var(--accent); color: var(--accent); }
+.bc-archive-filter { border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+.bc-archive-filter button { border: 0; border-radius: 0; background: transparent; padding: 0 0 10px; margin-bottom: -1px; border-bottom: 2px solid transparent; font-size: var(--fs-sm); color: var(--muted); }
+.bc-archive-filter button:hover { color: var(--accent); }
+.bc-archive-filter button[aria-pressed="true"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+.bc-archive-filter button > span { font: var(--fs-xs) var(--mono); color: var(--subtle); margin-left: 3px; font-weight: 400; }
 .bc-archive-years { display: flex; gap: 22px; flex-wrap: wrap; padding: 0 0 25px; color: var(--accent); font-size: var(--fs-md); }
 .bc-archive-years a { display: inline-flex; align-items: baseline; gap: 8px; }
 .bc-archive-year-count { color: var(--subtle); font-size: var(--fs-xs); }

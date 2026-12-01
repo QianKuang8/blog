@@ -15,7 +15,7 @@
   <section class="bc-posts" aria-label="文章列表">
     {{- with .Content }}<div class="prose bc-list-intro">{{ . }}</div>{{ end }}
     <div class="bc-list-heading">
-      {{- if or (eq .Type "categories") (eq .Section "posts") }}
+      {{- if eq .Type "categories" }}
         {{ partial "category_tabs.html" . }}
       {{- else }}
         <a class="bc-back" href="{{ (site.GetPage "/tags").RelPermalink }}">← 主题浏览</a>
