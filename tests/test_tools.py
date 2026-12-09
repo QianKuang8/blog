@@ -17,7 +17,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 from check_content import read_markdown, validate_content
 from add_image import add_image, image_format, remove_image, with_image_source, without_image_source
 from lastmod_reminder import reminders
-from new_post import author_name, create_post, published_date
+from new_post import author_name, create_post, main as new_post, published_date
 
 NOW = datetime(2026, 10, 26, 18, 0, tzinfo=timezone(timedelta(hours=8)))
 DEFUDDLE = {
@@ -66,6 +66,51 @@ class NewPostTests(unittest.TestCase):
         self.assertEqual(self.notes, [])
         # The draft, its record and the archive satisfy the build checks, archive comparison included.
         self.assertEqual(validate_content(self.repo), [])
+
+    def test_zhihu_alternative_fetch_keeps_original_url_and_metadata(self):
+        url = "https://zhuanlan.zhihu.com/p/2069524382196691517"
+        via = "https://qingkeai.online/blog/%20Multi-Agent-form-Agent-to-Swarm"
+        argv = ["new_post.py", "swarm", url, "--via", via, "--author", "周星星"]
+        with patch("new_post.REPO", self.repo), patch.object(sys, "argv", argv), \
+             patch("new_post.run_defuddle", return_value=DEFUDDLE) as fetch, patch("builtins.print"):
+            self.assertEqual(new_post(), 0)
+        fetch.assert_called_once_with(via)
+        record, text = read_markdown(self.repo / "sources/orig/swarm.md")
+        self.assertEqual((record["source_url"], record["domain"]), (url, "zhuanlan.zhihu.com"))
+        self.assertEqual((record["archived_from"], record["author"], record["published_at"]), (via, "周星星", None))
+        self.assertEqual(text, "")
+        self.assertIn(via, read_markdown(self.repo / "content/posts/swarm.md")[1])
+        self.assertIn(DEFUDDLE["content"], read_markdown(self.repo / "sources/archive/orig/swarm.md")[1])
+
+    def test_zhihu_clipping_import_checks_identity_and_preserves_body(self):
+        url = "https://zhuanlan.zhihu.com/p/1953085369328337945"
+        clipping = self.repo / "clipping.md"
+        body = "正文\n\n![示意图](https://pic1.zhimg.com/diagram.jpg)"
+        clipping.write_text(
+            f'---\ntitle: "Context Engineering"\nsource: "{url}?utm_source=share"\n'
+            'author: ["[[周星星]]"]\npublished: 2025-09\ncreated: 2026-10-26\n---\n\n'
+            f"{body}\n",
+            encoding="utf-8",
+        )
+        argv = ["new_post.py", "clipped", url, "--from-markdown", str(clipping)]
+        with patch("new_post.REPO", self.repo), patch.object(sys, "argv", argv), \
+             patch("new_post.run_defuddle") as fetch, patch("builtins.print"):
+            self.assertEqual(new_post(), 0)
+            argv[1:3] = ["wrong", "https://zhuanlan.zhihu.com/p/1983512173549483912"]
+            self.assertEqual(new_post(), 1)
+        fetch.assert_not_called()
+        record, archived = read_markdown(self.repo / "sources/archive/orig/clipped.md")
+        self.assertEqual((record["source_url"], record["extractor"]), (url, "manual-local-markdown"))
+        self.assertEqual((record["published_at"], record["author"]), ("2025-09", "周星星"))
+        self.assertEqual(archived.strip(), body)
+        self.assertFalse((self.repo / "content/posts/wrong.md").exists())
+
+    def test_zhihu_verification_page_is_not_written_as_an_article(self):
+        url = "https://zhuanlan.zhihu.com/p/1983512173549483912"
+        page = {"title": "知乎", "content": "知乎，让每一次点击都充满意义 —— 欢迎来到知乎"}
+        with self.assertRaisesRegex(ValueError, "verification or error page"):
+            create_post(self.repo, "verification", url, page, NOW)
+        self.assertFalse((self.repo / "sources/archive/orig/verification.md").exists())
 
     def test_never_overwrites_and_requires_the_archive(self):
         with self.assertRaisesRegex(ValueError, "already exists: sources/archive/orig/product-evals.md"):
