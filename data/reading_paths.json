@@ -301,6 +301,58 @@
       ]
     },
     {
+      "topic": "/topics/multi-agent",
+      "groups": [
+        {
+          "title": "先判断要不要拆",
+          "entries": [
+            {
+              "post": "/posts/building-effective-agents",
+              "reason": "先分清路由、并行、orchestrator-workers 与 evaluator-optimizer 各自处理哪类不确定性，再决定是否需要多次调用。"
+            },
+            {
+              "post": "/posts/harness-design-long-running-apps",
+              "reason": "在同一提示下比较单 Agent 与 planner、generator、evaluator 分工的完整 Harness：应用更完整，时长、费用和需求范围也一起扩大；再看模型升级后怎样逐个移除编排组件。"
+            },
+            {
+              "post": "/posts/folding-subagents-into-main-agent-loop",
+              "reason": "看子 Agent 越建越多以后怎样并回主循环：按上下文拆分，把流程写进 Skill，用端到端评估一次并入一个。"
+            }
+          ]
+        },
+        {
+          "title": "再看怎样分工与交接",
+          "entries": [
+            {
+              "post": "/posts/subagents-in-claude-code",
+              "reason": "从探索、并行修改和独立审查三类委派出发，看交回主会话的结果要包含结论、证据位置和未解决问题。"
+            },
+            {
+              "post": "/posts/cognition-local-fusion",
+              "reason": "看规划审查与代码执行分给两个模型以后，任务说明和返回结果要写到什么程度，以及怎样连同审查和返工计算是否划算。"
+            },
+            {
+              "post": "/posts/deepseek-super-agent",
+              "reason": "看 Router 与 Worker 怎样分担跨任务协调和具体执行，任务归属确定以后，后续消息怎样直接送到 Worker，不必再由 Router 转发。"
+            }
+          ]
+        },
+        {
+          "title": "最后看编排选型与结果整合",
+          "entries": [
+            {
+              "post": "/posts/antigravity-cli-agent-orchestration",
+              "reason": "用原文的验证码、限流器和订单导出等例子，比较六种内置编排的上下文分配、调度方式与验收安排。"
+            },
+            {
+              "post": "/posts/from-agent-team-to-agent-swarm",
+              "reason": "看并行以后怎样规定交付物、共享全局约束、由运行时记录验收状态，以及探索结果出现分歧时怎样回到证据判断。"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "topic": "/topics/agent-evals",
       "groups": [
         {
