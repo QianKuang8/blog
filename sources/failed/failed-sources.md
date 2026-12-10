@@ -2,6 +2,12 @@
 
 > 2026-10-10 起，下文提到的 `sources/orig/<slug>.md` 全文已迁到私有仓库 `blog-sources`（本地路径 `sources/archive/orig/<slug>.md`），公开仓库只保留元信息。
 
+### [2026-12-10] Antigravity CLI Agent 编排
+
+| URL | 失败原因 | 补档来源 | 状态 |
+|-----|---------|---------|------|
+| https://zhuanlan.zhihu.com/p/2113274535046862257 | 知乎原页返回 HTTP 403 | 用户上传的知乎 Markdown 剪藏，包含原文链接、署名、六种模式的正文、参考资料和 14 张正文图的地址；只显示编辑日期 | 已解决，全文归档至私有仓库 `blog-sources` 的 `orig/antigravity-cli-agent-orchestration.md`，首发日期未确认 |
+
 ### [2026-11-03] DeepSeek Super-agent 设计探索
 
 | URL | 失败原因 | 补档来源 | 状态 |
