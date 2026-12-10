@@ -4,7 +4,7 @@ lastmod: '2026-10-29T17:07:00+08:00'
 title: "蚂蚁开源大模型生态全景图 2.0：先看筛选口径，再看项目变化"
 summary: "全景图 2.0 收录 114 个项目，但名单变化同时受到采样方式和门槛调整影响。本文梳理 Agent、Infra、Data 三层，并区分社区活跃度、工程价值与开放程度。"
 description: "解读机器之心的大模型开源生态报道，关注图谱方法、系统分层和指标解释边界。"
-tags: ["行业动向", "agentic-coding", "agent"]
+tags: ["行业动向", "agent"]
 categories: ["好文分享"]
 author: "Qian"
 isCJKLanguage: true
