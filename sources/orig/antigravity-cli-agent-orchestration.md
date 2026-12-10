@@ -19,4 +19,9 @@ image_sources:
     source_url: "https://picx.zhimg.com/v2-fc89c277e25c8690a351f3505d0aafed_r.jpg"
     method: "原图"
     retrieved_at: "2026-12-10T14:51:20+08:00"
+  - title: "/boost 换新窗口证伪单机锁并重写"
+    path: "/images/antigravity-cli-agent-orchestration/boost-fresh-window.jpg"
+    source_url: "https://picx.zhimg.com/v2-8e778adeb3e3bdf33e83e6ba6b9ff4eb_r.jpg"
+    method: "原图文件，未改动"
+    retrieved_at: "2026-12-10T15:21:24+08:00"
 ---

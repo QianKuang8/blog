@@ -44,6 +44,10 @@
               "reason": "在长会话里比较继续、回退、清空、压缩与委派五种操作，判断下一步还需要携带哪些材料。"
             },
             {
+              "post": "/posts/antigravity-cli-agent-orchestration",
+              "reason": "从单个会话扩展到多 Agent：按上下文共享还是隔离、由谁检验结果，比较 Antigravity 的六种内置编排各适合什么任务。"
+            },
+            {
               "post": "/posts/cursor-team-interview",
               "reason": "转到编辑器内循环，理解预测编辑、应用修改与审查反馈怎样衔接。"
             },
