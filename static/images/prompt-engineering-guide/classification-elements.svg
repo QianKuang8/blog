@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="670" viewBox="0 0 1000 670" role="img" aria-labelledby="title desc">
+  <title id="title">补一条示例，分类标签的格式就变了</title>
+  <desc id="desc">指南“提示词示例”一节的文本分类例子，按“提示词要素”一节的四种要素标注。上方原提示包含指令（把文本分为 neutral、negative 或 positive）、输入数据（I think the food was okay.）和输出指示（Sentiment:），没有上下文，模型输出首字母大写的 Neutral。下方在输入之前补了一条已标注的示例（I think the vacation is okay. 标为 neutral）作为上下文，模型输出小写的 neutral。</desc>
+  <rect width="1000" height="670" rx="20" fill="#f5f7fa"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+    <text x="40" y="50" font-size="27" font-weight="700" fill="#182b40">补一条示例，分类标签的格式就变了</text>
+    <text x="40" y="86" font-size="18" fill="#526478">指南的文本分类例子，按“提示词要素”一节的四种要素标注；下方只多了中间两行</text>
+
+    <!-- Panel A: original prompt -->
+    <g transform="translate(40 110)">
+      <rect width="920" height="240" rx="14" fill="#fff" stroke="#c8d2de"/>
+      <text x="20" y="36" font-size="21" font-weight="700" fill="#182b40">原提示</text>
+      <rect x="20" y="54" width="560" height="166" rx="8" fill="#f3f5f8" stroke="#d5dde6"/>
+      <g font-family="'SFMono-Regular', Menlo, Consolas, monospace" font-size="16" fill="#182b40">
+        <text x="36" y="90">Classify the text into neutral, negative or positive.</text>
+        <text x="36" y="162">Text: I think the food was okay.</text>
+        <text x="36" y="194">Sentiment:</text>
+      </g>
+      <text x="36" y="126" font-size="16" fill="#9aa8b8">（这里没有示例）</text>
+
+      <rect x="592" y="70" width="112" height="28" rx="14" fill="#e3ecf7"/>
+      <text x="648" y="90" font-size="16" fill="#24497a" text-anchor="middle">指令</text>
+      <rect x="592" y="142" width="112" height="28" rx="14" fill="#efe6f6"/>
+      <text x="648" y="162" font-size="16" fill="#5d3a80" text-anchor="middle">输入数据</text>
+      <rect x="592" y="174" width="112" height="28" rx="14" fill="#f8e9df"/>
+      <text x="648" y="194" font-size="16" fill="#8f4420" text-anchor="middle">输出指示</text>
+
+      <line x1="724" y1="54" x2="724" y2="220" stroke="#e1e7ee"/>
+      <text x="744" y="86" font-size="16" fill="#526478">模型输出</text>
+      <text x="744" y="132" font-family="'SFMono-Regular', Menlo, Consolas, monospace" font-size="28" font-weight="700" fill="#182b40">Neutral</text>
+      <text x="744" y="174" font-size="16" fill="#526478">分类正确，</text>
+      <text x="744" y="198" font-size="16" fill="#526478">但标签首字母大写</text>
+    </g>
+
+    <!-- Panel B: with one example -->
+    <g transform="translate(40 370)">
+      <rect width="920" height="262" rx="14" fill="#fff" stroke="#c8d2de"/>
+      <text x="20" y="36" font-size="21" font-weight="700" fill="#182b40">补一条示例后</text>
+      <rect x="20" y="54" width="560" height="188" rx="8" fill="#f3f5f8" stroke="#d5dde6"/>
+      <rect x="28" y="106" width="544" height="56" rx="6" fill="#e6f3ec"/>
+      <g font-family="'SFMono-Regular', Menlo, Consolas, monospace" font-size="16" fill="#182b40">
+        <text x="36" y="90">Classify the text into neutral, negative or positive.</text>
+        <text x="36" y="128">Text: I think the vacation is okay.</text>
+        <text x="36" y="152">Sentiment: neutral</text>
+        <text x="36" y="190">Text: I think the food was okay.</text>
+        <text x="36" y="222">Sentiment:</text>
+      </g>
+
+      <rect x="592" y="70" width="112" height="28" rx="14" fill="#e3ecf7"/>
+      <text x="648" y="90" font-size="16" fill="#24497a" text-anchor="middle">指令</text>
+      <rect x="592" y="120" width="112" height="28" rx="14" fill="#d9eee2"/>
+      <text x="648" y="140" font-size="16" fill="#245a3e" text-anchor="middle">上下文·示例</text>
+      <rect x="592" y="170" width="112" height="28" rx="14" fill="#efe6f6"/>
+      <text x="648" y="190" font-size="16" fill="#5d3a80" text-anchor="middle">输入数据</text>
+      <rect x="592" y="202" width="112" height="28" rx="14" fill="#f8e9df"/>
+      <text x="648" y="222" font-size="16" fill="#8f4420" text-anchor="middle">输出指示</text>
+
+      <line x1="724" y1="54" x2="724" y2="242" stroke="#e1e7ee"/>
+      <text x="744" y="86" font-size="16" fill="#526478">模型输出</text>
+      <text x="744" y="132" font-family="'SFMono-Regular', Menlo, Consolas, monospace" font-size="28" font-weight="700" fill="#245a3e">neutral</text>
+      <text x="744" y="174" font-size="16" fill="#526478">示例里的标签是小写，</text>
+      <text x="744" y="198" font-size="16" fill="#526478">输出随之变成小写</text>
+    </g>
+  </g>
+</svg>
