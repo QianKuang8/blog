@@ -52,6 +52,10 @@
               "reason": "转到编辑器内循环，理解预测编辑、应用修改与审查反馈怎样衔接。"
             },
             {
+              "post": "/posts/we-completely-rebuilt-the-kilo-vs-code-extension",
+              "reason": "看同一款 Agent 的 CLI 和编辑器入口怎样共用执行核心，以及工具并发、子 Agent 和 worktree 会话三种并行各解决什么问题。"
+            },
+            {
               "post": "/posts/meituan-agent-ai-coding-refactor",
               "reason": "看一个 31 万行的存量代码库怎样先统一规范，再用复杂样例沉淀迁移 SOP，并由人界定测试范围和风险。"
             },
@@ -71,6 +75,14 @@
             {
               "post": "/posts/how-to-kill-the-code-review",
               "reason": "顺着审查带宽的问题，看怎样把人工检查前移到规范与验收标准，以及多层自动检查为何仍可能有共同盲点。"
+            },
+            {
+              "post": "/posts/claude-code-unreasonable-effectiveness-html",
+              "reason": "看长方案改成可交互的 HTML 页面以后，读者怎样比较选项、标出修改，再把操作结果导回 Agent。"
+            },
+            {
+              "post": "/posts/architectural-visualization-with-astra",
+              "reason": "看 Agent 参与三维创作时，可编辑的场景文件怎样承接反馈，布局、几何、画面和交互怎样分阶段验收。"
             }
           ]
         }
@@ -135,8 +147,12 @@
           "title": "先理解核心问题",
           "entries": [
             {
+              "post": "/posts/prompt-engineering-best-practices",
+              "reason": "从一条提示开始：写清动作、范围、材料用途和验收标准，为信息不足定义合法输出，再针对实际失败加入示例和任务拆分。"
+            },
+            {
               "post": "/posts/the-rise-of-context-engineering",
-              "reason": "先看上下文工程的定义：Agent 出错时，沿输入的构造过程检查信息、工具和格式哪一处出了问题。"
+              "reason": "再看上下文工程的定义：Agent 出错时，沿输入的构造过程检查信息、工具和格式哪一处出了问题。"
             },
             {
               "post": "/posts/why-context-engineering-needed",
@@ -459,6 +475,122 @@
             {
               "post": "/posts/how-warp-builds-self-improving-agents-on-claude",
               "reason": "看 Issue 与 PR 中的反馈如何转成可审查的 Skill 修改，以及合并后还需要验证什么。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "/topics/infrastructure",
+      "groups": [
+        {
+          "title": "先看模型和负载需要哪些资源",
+          "entries": [
+            {
+              "post": "/posts/stanford-mse435-week-05-ai-infrastructure-frontier-labs",
+              "reason": "看名义算力怎样变成可用服务；Agent 把推理变成包含工具、搜索和数据库查询的计算图以后，硬件需求怎样变化，局部加速又怎样让瓶颈移到别处。"
+            },
+            {
+              "post": "/posts/big-llm-architecture-comparison",
+              "reason": "看 GQA、MLA、MoE 和混合注意力分别节省哪种资源，以及为什么结构图推不出服务速度。"
+            }
+          ]
+        },
+        {
+          "title": "再看推理服务怎样排障与优化",
+          "entries": [
+            {
+              "post": "/posts/scaling-pain-coding-agent-serving",
+              "reason": "看 GLM-5 的乱码和重复怎样在保留请求时序和负载后复现，再沿缓存的写入、回收、加载和消费定位两种竞态。"
+            },
+            {
+              "post": "/posts/glm-built-its-inference-infrastructure",
+              "reason": "看 Agent 参与推理优化时，局部数值对照、执行时间线和性能实验怎样把一次回退变成可以验证的假设。"
+            }
+          ]
+        },
+        {
+          "title": "最后看平台怎样承接新负载与迁移",
+          "entries": [
+            {
+              "post": "/posts/scaling-storage-one-billion-users-part-one",
+              "reason": "看存储访问层拆成服务以后发布责任怎样集中，事件循环等待和连接总量又怎样分别影响用户延迟与下游压力。"
+            },
+            {
+              "post": "/posts/scaling-git-at-openai",
+              "reason": "看 Codex 带来的并发推送怎样促使 OpenAI 放弃仓库级一致快照，按分支保证顺序，让推送产生的包直接复用给读取方。"
+            },
+            {
+              "post": "/posts/uber-arm-migration",
+              "reason": "看迁移到 Arm 时怎样先打通构建系统，再把兼容检查放进日常交付，用分阶段推进和自动回退控制风险。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "/topics/industry",
+      "groups": [
+        {
+          "title": "先看 Agent 产品与架构怎样变化",
+          "entries": [
+            {
+              "post": "/posts/2025-ai-product-architecture-evolution",
+              "reason": "看产品从交互辅助转向后台持续执行以后，检查与恢复位置、可恢复的业务状态、记忆的时效和结果计费怎样跟着变。"
+            },
+            {
+              "post": "/posts/agent-year-review-claude-code-to-deep-agent",
+              "reason": "看周星星怎样把专业判断与长时间执行作为 Deep Agent 的两项要求，以及 Skills、子任务隔离、文件系统和工具分层怎样配合。"
+            },
+            {
+              "post": "/posts/understanding-next-ai-wave",
+              "reason": "看模型出现新能力以后，发布机制、编排负担、推理基础设施和反馈流程怎样决定它能否变成用户的实际收益。"
+            },
+            {
+              "post": "/posts/building-chatgpt-ad-stack",
+              "reason": "看对话产品加入商业化以后，LLM 怎样跟踪会话中的商业意图、调用检索与竞价工具；广告路径与回答并行，赶不上回答就放弃本轮展示。"
+            }
+          ]
+        },
+        {
+          "title": "再看团队和工作方式怎样调整",
+          "entries": [
+            {
+              "post": "/posts/continuous-ai",
+              "reason": "看仓库事件怎样触发 AI 参与文档维护、Issue 分类、CI 故障分析，以及团队收益为什么要把后续审查算进去。"
+            },
+            {
+              "post": "/posts/manus-ai-native-organization",
+              "reason": "看 Manus 怎样用 Mono 仓库给 Agent 统一入口和说明书，让产品经理借助审核机器人和录屏验收直接改代码，人集中做定义问题和判断质量。"
+            },
+            {
+              "post": "/posts/harness-engineering-leveraging-codex-in-an-agent-first-world",
+              "reason": "和 Manus 对照：OpenAI 一个团队从空仓库开始坚持由 Codex 生成代码，人的工作转向设计 Agent 能读到的工具、知识、架构约束和反馈。"
+            },
+            {
+              "post": "/posts/agent-era-design",
+              "reason": "看生成变便宜以后，设计工作的瓶颈怎样移到判断：Agent 扩展候选，人负责策展与验收。"
+            }
+          ]
+        },
+        {
+          "title": "最后看模型路线与开源生态",
+          "entries": [
+            {
+              "post": "/posts/domain-llm-pseudo-proposition",
+              "reason": "区分唐杰对领域数据、流程和 Agent 交互数据逐渐进入主模型的长期判断，与当下是否做领域模型的工程选择。"
+            },
+            {
+              "post": "/posts/llm-oss-landscape",
+              "reason": "先用 Agent Infra、Model Infra、Large Models 三层判断一个开源项目解决哪一层问题，再顺着图谱找到项目材料。"
+            },
+            {
+              "post": "/posts/llm-open-source-2-landscape",
+              "reason": "看 2025 年 5 月的 135 个项目与热度趋势，分清社区影响力、产品采用和技术价值。"
+            },
+            {
+              "post": "/posts/llm-open-source-development",
+              "reason": "看 2.0 版名单的 39 个新增与 60 个移出为什么不能全部读成淘汰：两版的起点、指标时间范围和 OpenRank 门槛都变了；再按 Agent、Infra、Data 三个板块读项目。"
             }
           ]
         }
