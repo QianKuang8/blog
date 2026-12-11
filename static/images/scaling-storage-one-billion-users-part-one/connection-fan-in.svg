@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="380" viewBox="0 0 720 380" role="img" aria-labelledby="title desc">
+  <title id="title">同样的 6 个并发请求，三种连接方式各保留多少连接</title>
+  <desc id="desc">原文示例：6 个 Python pod，各自先后达到 3 个并发请求的峰值，稳定后全体共有 6 个并发请求。各 pod 直接建连时保留 18 条连接，6 条忙、12 条空闲（原文只给了总数，忙闲连接在各 pod 之间的分布是示意）；经 Envoy 共享 HTTP/1 连接池时保留 6 条，全部在忙；改用 HTTP/2 后只保留 1 条连接，6 个请求各占一个并发流。</desc>
+  <rect width="720" height="380" rx="16" fill="#f5f7fa"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+    <text x="24" y="40" font-size="20" font-weight="700" fill="#182b40">同样 6 个并发请求，下游要维持多少条连接</text>
+    <text x="24" y="68" font-size="15" fill="#526478">原文示例：6 个 pod 各自峰值 3 个并发请求，稳定后全体共 6 个并发请求</text>
+
+    <!-- Panel 1: direct -->
+    <g transform="translate(24 88)">
+      <rect width="212" height="268" rx="12" fill="#fff" stroke="#c8d2de"/>
+      <text x="16" y="30" font-size="16" font-weight="700" fill="#182b40">各 pod 直接连接</text>
+      <text x="16" y="52" font-size="15" fill="#526478">每行一个 pod，各留 3 条</text>
+      <g>
+        <!-- 6 rows (pods) x 3 connections; 6 busy (filled), 12 idle (outline) -->
+        <g fill="#50647a">
+          <rect x="16" y="72" width="54" height="16" rx="4"/>
+          <rect x="16" y="96" width="54" height="16" rx="4"/>
+          <rect x="16" y="120" width="54" height="16" rx="4"/>
+          <rect x="16" y="144" width="54" height="16" rx="4"/>
+          <rect x="16" y="168" width="54" height="16" rx="4"/>
+          <rect x="16" y="192" width="54" height="16" rx="4"/>
+        </g>
+        <g fill="none" stroke="#9fb2c6" stroke-width="1.5" stroke-dasharray="4 3">
+          <rect x="78" y="72" width="54" height="16" rx="4"/><rect x="140" y="72" width="54" height="16" rx="4"/>
+          <rect x="78" y="96" width="54" height="16" rx="4"/><rect x="140" y="96" width="54" height="16" rx="4"/>
+          <rect x="78" y="120" width="54" height="16" rx="4"/><rect x="140" y="120" width="54" height="16" rx="4"/>
+          <rect x="78" y="144" width="54" height="16" rx="4"/><rect x="140" y="144" width="54" height="16" rx="4"/>
+          <rect x="78" y="168" width="54" height="16" rx="4"/><rect x="140" y="168" width="54" height="16" rx="4"/>
+          <rect x="78" y="192" width="54" height="16" rx="4"/><rect x="140" y="192" width="54" height="16" rx="4"/>
+        </g>
+      </g>
+      <text x="16" y="236" font-size="22" font-weight="700" fill="#182b40">18 条连接</text>
+      <text x="16" y="258" font-size="15" fill="#526478">6 条忙，12 条空闲</text>
+    </g>
+
+    <!-- Panel 2: Envoy HTTP/1 shared pool -->
+    <g transform="translate(254 88)">
+      <rect width="212" height="268" rx="12" fill="#fff" stroke="#c8d2de"/>
+      <text x="16" y="30" font-size="16" font-weight="700" fill="#182b40">Envoy 共享 HTTP/1 池</text>
+      <text x="16" y="52" font-size="15" fill="#526478">按全体峰值保留</text>
+      <g fill="#50647a">
+        <rect x="16" y="72" width="54" height="16" rx="4"/><rect x="78" y="72" width="54" height="16" rx="4"/><rect x="140" y="72" width="54" height="16" rx="4"/>
+        <rect x="16" y="96" width="54" height="16" rx="4"/><rect x="78" y="96" width="54" height="16" rx="4"/><rect x="140" y="96" width="54" height="16" rx="4"/>
+      </g>
+      <text x="16" y="146" font-size="15" fill="#526478">响应一返回，</text>
+      <text x="16" y="168" font-size="15" fill="#526478">连接就给下一个请求用</text>
+      <text x="16" y="236" font-size="22" font-weight="700" fill="#182b40">6 条连接</text>
+      <text x="16" y="258" font-size="15" fill="#526478">全部在忙</text>
+    </g>
+
+    <!-- Panel 3: HTTP/2 -->
+    <g transform="translate(484 88)">
+      <rect width="212" height="268" rx="12" fill="#fff" stroke="#c8d2de"/>
+      <text x="16" y="30" font-size="16" font-weight="700" fill="#182b40">升级为 HTTP/2</text>
+      <text x="16" y="52" font-size="15" fill="#526478">一条连接多路复用</text>
+      <rect x="16" y="72" width="178" height="74" rx="8" fill="#eef3f8" stroke="#50647a" stroke-width="1.5"/>
+      <g fill="#50647a">
+        <rect x="26" y="80" width="158" height="6" rx="3"/>
+        <rect x="26" y="90" width="158" height="6" rx="3"/>
+        <rect x="26" y="100" width="158" height="6" rx="3"/>
+        <rect x="26" y="110" width="158" height="6" rx="3"/>
+        <rect x="26" y="120" width="158" height="6" rx="3"/>
+        <rect x="26" y="130" width="158" height="6" rx="3"/>
+      </g>
+      <text x="16" y="168" font-size="15" fill="#526478">6 个请求各占一个流</text>
+      <text x="16" y="236" font-size="22" font-weight="700" fill="#182b40">1 条连接</text>
+      <text x="16" y="258" font-size="15" fill="#526478">承载 6 个并发流</text>
+    </g>
+  </g>
+</svg>

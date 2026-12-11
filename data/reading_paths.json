@@ -514,7 +514,7 @@
           "entries": [
             {
               "post": "/posts/scaling-storage-one-billion-users-part-one",
-              "reason": "看存储访问层拆成服务以后发布责任怎样集中，事件循环等待和连接总量又怎样分别影响用户延迟与下游压力。"
+              "reason": "看 Habitat 为什么从客户端库改成服务，Python 服务又怎样压住尾延迟：事件循环的调度延迟和 LIFO 连接复用造成的流量集中，以及进程扩容后怎样避免连接洪峰压垮下游。"
             },
             {
               "post": "/posts/scaling-git-at-openai",

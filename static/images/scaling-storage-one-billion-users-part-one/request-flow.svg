@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="360" viewBox="0 0 720 360" role="img" aria-labelledby="title desc">
+  <title id="title">Habitat 服务的简化请求路径</title>
+  <desc id="desc">调用方服务内有 Habitat client SDK 和 envoy，请求经 envoy 发往多个 habitat-service 进程，再经 habitat-envoy 发往三个 Azure Cosmos DB 账户 habitat-cosmos-db-us0、us1 和 eu0。</desc>
+  <defs>
+    <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="none" stroke="#50647a" stroke-width="1.5"/></marker>
+  </defs>
+  <rect width="720" height="360" rx="16" fill="#f5f7fa"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+    <text x="24" y="40" font-size="20" font-weight="700" fill="#182b40">请求先过调用方的 envoy，再到 Habitat 服务进程</text>
+    <text x="24" y="68" font-size="15" fill="#526478">节点取自原文 Figure 02 的简化请求路径</text>
+
+    <!-- column 1: client -->
+    <rect x="24" y="96" width="150" height="236" rx="12" fill="#fff" stroke="#c8d2de"/>
+    <text x="40" y="124" font-size="16" font-weight="700" fill="#182b40">调用方服务</text>
+    <text x="40" y="146" font-size="15" fill="#526478">OpenAI 内部</text>
+    <rect x="38" y="164" width="122" height="64" rx="8" fill="#eef3f8" stroke="#9fb2c6"/>
+    <text x="50" y="190" font-size="15" fill="#182b40">Habitat</text>
+    <text x="50" y="212" font-size="15" fill="#182b40">client SDK</text>
+    <rect x="38" y="250" width="122" height="56" rx="8" fill="#fbf1ea" stroke="#d9a789"/>
+    <text x="50" y="284" font-size="15" fill="#182b40">envoy</text>
+    <line x1="99" y1="228" x2="99" y2="246" stroke="#50647a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <!-- column 2: habitat-service processes -->
+    <g font-size="15" fill="#182b40">
+      <rect x="216" y="112" width="160" height="56" rx="8" fill="#fff" stroke="#9fb2c6"/>
+      <text x="228" y="136">habitat-service</text><text x="228" y="157" fill="#526478">process 1</text>
+      <rect x="216" y="186" width="160" height="56" rx="8" fill="#fff" stroke="#9fb2c6"/>
+      <text x="228" y="210">habitat-service</text><text x="228" y="231" fill="#526478">process 2</text>
+      <rect x="216" y="260" width="160" height="56" rx="8" fill="#fff" stroke="#9fb2c6"/>
+      <text x="228" y="284">habitat-service</text><text x="228" y="305" fill="#526478">process 3</text>
+    </g>
+    <g stroke="#50647a" stroke-width="1.5" fill="none" marker-end="url(#arr)">
+      <path d="M160 278 L188 278 L188 140 L212 140"/>
+      <path d="M188 214 L212 214"/>
+      <path d="M188 278 L188 288 L212 288"/>
+    </g>
+
+    <!-- column 3: habitat-envoy -->
+    <rect x="418" y="186" width="120" height="56" rx="8" fill="#fbf1ea" stroke="#d9a789"/>
+    <text x="430" y="219" font-size="15" fill="#182b40">habitat-envoy</text>
+    <g stroke="#50647a" stroke-width="1.5" fill="none" marker-end="url(#arr)">
+      <path d="M376 140 L396 140 L396 288 L376 288" marker-end="none"/>
+      <path d="M376 214 L414 214"/>
+    </g>
+
+    <!-- column 4: Cosmos accounts -->
+    <text x="570" y="104" font-size="15" font-weight="700" fill="#182b40">Azure Cosmos DB</text>
+    <g font-size="15" fill="#182b40">
+      <rect x="570" y="118" width="132" height="50" rx="8" fill="#eef3f8" stroke="#9fb2c6"/>
+      <text x="582" y="139">habitat-</text><text x="582" y="159">cosmos-db-us0</text>
+      <rect x="570" y="189" width="132" height="50" rx="8" fill="#eef3f8" stroke="#9fb2c6"/>
+      <text x="582" y="210">habitat-</text><text x="582" y="230">cosmos-db-us1</text>
+      <rect x="570" y="260" width="132" height="50" rx="8" fill="#eef3f8" stroke="#9fb2c6"/>
+      <text x="582" y="281">habitat-</text><text x="582" y="301">cosmos-db-eu0</text>
+    </g>
+    <g stroke="#50647a" stroke-width="1.5" fill="none" marker-end="url(#arr)">
+      <path d="M538 214 L552 214" marker-end="none"/>
+      <path d="M552 143 L552 285" marker-end="none"/>
+      <path d="M552 143 L566 143"/>
+      <path d="M552 214 L566 214"/>
+      <path d="M552 285 L566 285"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="470" viewBox="0 0 720 470" role="img" aria-labelledby="title desc">
+  <title id="title">LIFO 与 FIFO 连接复用对比</title>
+  <desc id="desc">一轮突发请求发往 A、B 和较慢的 C 三个服务端进程。A、B 先归还连接，C 的连接后归还。LIFO 取最近归还的连接，新请求反复回到 C，C 越来越过载；FIFO 取最早归还的连接，新请求先去 A 和 B，C 处理完先前的请求，仍然较慢，也仍会接到请求，但集中到 C 的请求减少。</desc>
+  <defs>
+    <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="none" stroke="#50647a" stroke-width="1.5"/></marker>
+    <marker id="arr-hot" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="none" stroke="#b4572e" stroke-width="1.8"/></marker>
+  </defs>
+  <rect width="720" height="470" rx="16" fill="#f5f7fa"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+    <text x="24" y="40" font-size="20" font-weight="700" fill="#182b40">突发过后，连接池按什么顺序取连接</text>
+    <text x="24" y="68" font-size="15" fill="#526478">A、B 先归还连接，较慢的 C 后归还；连接池里从左到右是归还的先后</text>
+
+    <!-- LIFO panel -->
+    <g transform="translate(24 88)">
+      <rect width="672" height="170" rx="12" fill="#fff" stroke="#c8d2de"/>
+      <text x="18" y="32" font-size="17" font-weight="700" fill="#182b40">LIFO：取最近归还的连接</text>
+      <text x="18" y="58" font-size="15" fill="#526478">连接池</text>
+      <g font-size="15" fill="#182b40">
+        <rect x="70" y="42" width="50" height="26" rx="13" fill="#eef3f8" stroke="#9fb2c6"/><text x="82" y="60">A1</text>
+        <rect x="126" y="42" width="50" height="26" rx="13" fill="#eef3f8" stroke="#9fb2c6"/><text x="138" y="60">B1</text>
+        <rect x="182" y="42" width="50" height="26" rx="13" fill="#eef3f8" stroke="#9fb2c6"/><text x="194" y="60">A2</text>
+        <text x="242" y="60" fill="#526478">…</text>
+        <rect x="270" y="42" width="50" height="26" rx="13" fill="#fbe3d6" stroke="#b4572e"/><text x="282" y="60">C1</text>
+        <rect x="326" y="42" width="50" height="26" rx="13" fill="#fbe3d6" stroke="#b4572e"/><text x="338" y="60">C2</text>
+      </g>
+      <text x="70" y="90" font-size="15" fill="#526478" stroke="#fff" stroke-width="5" paint-order="stroke">最早归还</text>
+      <text x="300" y="90" font-size="15" fill="#526478" stroke="#fff" stroke-width="5" paint-order="stroke">最近归还</text>
+      <path d="M378 55 C 420 55, 420 122, 446 122" fill="none" stroke="#b4572e" stroke-width="1.8" marker-end="url(#arr-hot)"/>
+      <text x="300" y="118" font-size="15" fill="#b4572e">下一个请求</text>
+      <g font-size="15">
+        <rect x="452" y="20" width="206" height="36" rx="8" fill="#eef3f8" stroke="#9fb2c6"/><text x="466" y="44" fill="#182b40">A：已处理完</text>
+        <rect x="452" y="62" width="206" height="36" rx="8" fill="#eef3f8" stroke="#9fb2c6"/><text x="466" y="86" fill="#182b40">B：已处理完</text>
+        <rect x="452" y="104" width="206" height="36" rx="8" fill="#fbe3d6" stroke="#b4572e"/><text x="466" y="128" fill="#182b40">C：过载，请求还在增加</text>
+      </g>
+      <text x="18" y="158" font-size="15" fill="#182b40">新请求反复回到 C，越慢的进程分到越多请求</text>
+    </g>
+
+    <!-- FIFO panel -->
+    <g transform="translate(24 272)">
+      <rect width="672" height="170" rx="12" fill="#fff" stroke="#c8d2de"/>
+      <text x="18" y="32" font-size="17" font-weight="700" fill="#182b40">FIFO：取最早归还的连接</text>
+      <path d="M95 70 C 95 118, 400 118, 446 38" fill="none" stroke="#50647a" stroke-width="1.6" marker-end="url(#arr)"/>
+      <text x="18" y="58" font-size="15" fill="#526478">连接池</text>
+      <g font-size="15" fill="#182b40">
+        <rect x="70" y="42" width="50" height="26" rx="13" fill="#eef3f8" stroke="#9fb2c6"/><text x="82" y="60">A1</text>
+        <rect x="126" y="42" width="50" height="26" rx="13" fill="#eef3f8" stroke="#9fb2c6"/><text x="138" y="60">B1</text>
+        <rect x="182" y="42" width="50" height="26" rx="13" fill="#eef3f8" stroke="#9fb2c6"/><text x="194" y="60">A2</text>
+        <text x="242" y="60" fill="#526478">…</text>
+        <rect x="270" y="42" width="50" height="26" rx="13" fill="#fbe3d6" stroke="#b4572e"/><text x="282" y="60">C1</text>
+        <rect x="326" y="42" width="50" height="26" rx="13" fill="#fbe3d6" stroke="#b4572e"/><text x="338" y="60">C2</text>
+      </g>
+      <text x="70" y="90" font-size="15" fill="#526478" stroke="#fff" stroke-width="5" paint-order="stroke">最早归还</text>
+      <text x="300" y="90" font-size="15" fill="#526478" stroke="#fff" stroke-width="5" paint-order="stroke">最近归还</text>
+      <text x="150" y="128" font-size="15" fill="#50647a" stroke="#fff" stroke-width="5" paint-order="stroke">下一个请求</text>
+      <g font-size="15">
+        <rect x="452" y="20" width="206" height="36" rx="8" fill="#eef3f8" stroke="#9fb2c6"/><text x="466" y="44" fill="#182b40">A：接新请求</text>
+        <rect x="452" y="62" width="206" height="36" rx="8" fill="#eef3f8" stroke="#9fb2c6"/><text x="466" y="86" fill="#182b40">B：接新请求</text>
+        <rect x="452" y="104" width="206" height="36" rx="8" fill="#fdf3ec" stroke="#d9a789"/><text x="466" y="128" fill="#182b40">C：仍慢，先前请求陆续完成</text>
+      </g>
+      <text x="18" y="158" font-size="15" fill="#182b40">新请求更多去 A、B；C 仍会接到请求，集中程度降低</text>
+    </g>
+  </g>
+</svg>
