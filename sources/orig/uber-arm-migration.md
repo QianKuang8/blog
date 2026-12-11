@@ -14,4 +14,9 @@ image_sources:
     source_url: "https://tb-static.uber.com/prod/udam-assets/58e7c266-d69d-58db-a4a6-05dec83a832d.png"
     method: "原图文件，未改动；来自第二篇文章 Figure 1"
     retrieved_at: "2026-10-19T11:08:10+08:00"
+  - title: "构建栈引导顺序与分布式构建流水线（本文绘制）"
+    path: "/images/uber-arm-migration/build-stack-bootstrap.svg"
+    source_url: "https://www.uber.com/kr/en/blog/adopting-arm-at-scale-bootstrapping-infrastructure/"
+    method: "本文绘制：依据第一篇原文对构建栈依赖、Bazel 引导顺序和分布式构建流水线的文字说明整理；原文 Figure 2、3 的图片地址整理时无法访问，未参照原图"
+    retrieved_at: "2026-12-11T11:46:15+08:00"
 ---

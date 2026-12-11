@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="660" viewBox="0 0 1000 660" role="img" aria-labelledby="title desc">
+  <title id="title">先用 Bazel 逐层重建构建栈，再让 Makisu 在两种架构上原生构建</title>
+  <desc id="desc">左侧为构建栈的依赖：镜像构建器 Makisu 运行在 CI 系统 Buildkite 上，Buildkite 运行在有状态平台 Odin 上，Odin 依赖每台主机上的日志、指标、网络等主机代理，而这三层的镜像原来都由 Makisu 构建。Uber 改用 Bazel 按主机代理、Odin、Buildkite、Makisu 的顺序逐层重建。右侧为之后的分布式构建流水线：一次构建分发到 x86 和 Arm 主机，各自用 Makisu 原生构建，最后借助多架构 manifest 合成一个多架构镜像，同一个镜像 tag 可部署到两种主机；代价是每个镜像构建两次。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="none" stroke="#50647a" stroke-width="1.5"/></marker>
+    <marker id="arrow-dash" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="none" stroke="#b4572e" stroke-width="1.5"/></marker>
+  </defs>
+  <rect width="1000" height="660" rx="20" fill="#f5f7fa"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+    <text x="40" y="50" font-size="27" font-weight="700" fill="#182b40">先拆开构建栈的循环依赖，再让两种架构各自原生构建</text>
+    <text x="40" y="86" font-size="18" fill="#526478">左：Makisu 依赖的三层原来都由 Makisu 构建；右：Makisu 能在 Arm 上运行后的分布式构建流水线</text>
+
+    <!-- Panel A: bootstrap -->
+    <g transform="translate(40 112)">
+      <rect width="440" height="510" rx="14" fill="#fff" stroke="#c8d2de"/>
+      <text x="20" y="38" font-size="21" font-weight="700" fill="#182b40">引导：改用 Bazel 逐层重建</text>
+      <text x="20" y="66" font-size="17" fill="#526478">编号是改用 Bazel 构建的顺序，① 最先</text>
+
+      <g>
+        <rect x="24" y="92" width="300" height="72" rx="10" fill="#fbf1ea" stroke="#d9a789"/>
+        <text x="40" y="122" font-size="19" font-weight="700" fill="#182b40">④ Makisu</text>
+        <text x="40" y="150" font-size="16" fill="#526478">镜像构建器，不能交叉编译出 Arm 镜像</text>
+
+        <rect x="24" y="196" width="300" height="72" rx="10" fill="#eef3f8" stroke="#9fb2c6"/>
+        <text x="40" y="226" font-size="19" font-weight="700" fill="#182b40">③ Buildkite</text>
+        <text x="40" y="254" font-size="16" fill="#526478">主要 CI 系统</text>
+
+        <rect x="24" y="300" width="300" height="72" rx="10" fill="#eef3f8" stroke="#9fb2c6"/>
+        <text x="40" y="330" font-size="19" font-weight="700" fill="#182b40">② Odin 有状态平台</text>
+        <text x="40" y="358" font-size="16" fill="#526478">平台组件</text>
+
+        <rect x="24" y="404" width="300" height="72" rx="10" fill="#eef3f8" stroke="#9fb2c6"/>
+        <text x="40" y="434" font-size="19" font-weight="700" fill="#182b40">① 主机代理</text>
+        <text x="40" y="462" font-size="16" fill="#526478">日志、指标、网络等，每台主机都有</text>
+      </g>
+
+      <g fill="none" stroke="#50647a" stroke-width="1.7" marker-end="url(#arrow)">
+        <path d="M110 164 L110 194"/>
+        <path d="M110 268 L110 298"/>
+        <path d="M110 372 L110 402"/>
+      </g>
+      <g font-size="16" fill="#50647a">
+        <text x="120" y="185">运行在</text>
+        <text x="120" y="289">运行在</text>
+        <text x="120" y="393">依赖</text>
+      </g>
+
+      <g fill="none" stroke="#b4572e" stroke-width="1.7" stroke-dasharray="6 5">
+        <path d="M324 128 L380 128 L380 440"/>
+        <path d="M380 232 L328 232" marker-end="url(#arrow-dash)"/>
+        <path d="M380 336 L328 336" marker-end="url(#arrow-dash)"/>
+        <path d="M380 440 L328 440" marker-end="url(#arrow-dash)"/>
+      </g>
+      <text x="24" y="500" font-size="16" fill="#b4572e">虚线：下面三层的镜像原来都由 Makisu 构建</text>
+    </g>
+
+    <!-- Panel B: distributed build -->
+    <g transform="translate(520 112)">
+      <rect width="440" height="510" rx="14" fill="#fff" stroke="#c8d2de"/>
+      <text x="20" y="38" font-size="21" font-weight="700" fill="#182b40">之后：两种架构各自原生构建</text>
+      <text x="20" y="66" font-size="17" fill="#526478">不交叉编译，最后合成一个多架构镜像</text>
+
+      <rect x="70" y="92" width="300" height="52" rx="10" fill="#eef3f8" stroke="#9fb2c6"/>
+      <text x="220" y="124" font-size="17" fill="#182b40" text-anchor="middle">构建流水线把一次构建分发到两种主机</text>
+
+      <rect x="20" y="190" width="190" height="86" rx="10" fill="#eaf1fa" stroke="#7d9cc4"/>
+      <text x="115" y="220" font-size="18" font-weight="700" fill="#24497a" text-anchor="middle">x86 主机</text>
+      <text x="115" y="246" font-size="16" fill="#526478" text-anchor="middle">Makisu 原生构建</text>
+      <text x="115" y="268" font-size="16" fill="#526478" text-anchor="middle">x86 镜像</text>
+
+      <rect x="230" y="190" width="190" height="86" rx="10" fill="#eaf5ef" stroke="#7fb397"/>
+      <text x="325" y="220" font-size="18" font-weight="700" fill="#245a3e" text-anchor="middle">Arm 主机</text>
+      <text x="325" y="246" font-size="16" fill="#526478" text-anchor="middle">Makisu 原生构建</text>
+      <text x="325" y="268" font-size="16" fill="#526478" text-anchor="middle">Arm 镜像</text>
+
+      <rect x="70" y="322" width="300" height="52" rx="10" fill="#eef3f8" stroke="#9fb2c6"/>
+      <text x="220" y="354" font-size="17" fill="#182b40" text-anchor="middle">最后：用多架构 manifest 合成镜像</text>
+
+      <rect x="40" y="420" width="360" height="52" rx="10" fill="#fff" stroke="#50647a"/>
+      <text x="220" y="452" font-size="16" font-weight="700" fill="#182b40" text-anchor="middle">同一个镜像 tag 可部署到 x86 或 Arm 主机</text>
+
+      <g fill="none" stroke="#50647a" stroke-width="1.7" marker-end="url(#arrow)">
+        <path d="M180 144 L120 188"/>
+        <path d="M260 144 L320 188"/>
+        <path d="M120 276 L180 320"/>
+        <path d="M320 276 L260 320"/>
+        <path d="M220 374 L220 418"/>
+      </g>
+      <text x="20" y="500" font-size="16" fill="#b4572e">代价：每个镜像构建两次，构建成本翻倍</text>
+    </g>
+  </g>
+</svg>
