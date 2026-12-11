@@ -7,6 +7,7 @@ published_at: "2025-02-13"
 description: "In February 2023, Uber embarked on a strategic journey: migrating from on-premise data centers to the cloud with Oracle® Cloud Infrastructure and Google Cloud Platform™. While the scale of such a migration was already daunting, Uber added another ambitious goal: integrating Arm-based computers into a fleet dominated by x86. Why? To reduce costs, improve price-performance, and secure hardware flexibility in an unpredictable supply chain environment."
 retrieved_at: "2026-09-21T10:14:01+08:00"
 extractor: "defuddle"
+extraction_note: "正文 Figure 1–3 是托管在 blog.uber-cdn.com 的 SVG，地址保留在正文中；2026-12-11 复查时该域名已无法解析（云端代理与 WebFetch 均失败），三张原图未能取得。文章图 1 依据正文本文绘制，图 2 取自第二篇的 tb-static 原图。"
 related_sources: ["uber-arm-migration-transition"]
 image_sources:
   - title: "Figure 1: Goal state driven system for automating the adoption process"
