@@ -19,10 +19,12 @@ import subprocess
 import sys
 from urllib.parse import urlsplit
 
-from check_content import PUBLISHED_DATE, archive_images, public_record
+from content_model import PUBLISHED_DATE, archive_images, public_record
 
 
 REPO = Path(__file__).resolve().parents[1]
+# Pinned so the same page extracts the same way; try a new version on a known article before raising it.
+DEFUDDLE = "defuddle@0.19.13"
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]*")
 # Posts and records carry Beijing time, as elsewhere on the site.
 LOCAL = timezone(timedelta(hours=8))
@@ -30,7 +32,7 @@ DATE_FORMATS = ("%B %d, %Y", "%b %d, %Y", "%d %B %Y", "%d %b %Y", "%Y/%m/%d", "%
 
 
 def run_defuddle(url: str) -> dict:
-    command = ["npx", "--yes", "defuddle", "parse", url, "--json", "--md"]
+    command = ["npx", "--yes", DEFUDDLE, "parse", url, "--json", "--md"]
     result = subprocess.run(command, capture_output=True, text=True)
     if result.returncode:
         raise ValueError(f"defuddle failed: {result.stderr.strip() or result.returncode}")
@@ -124,7 +126,7 @@ def create_post(repo: Path, slug: str, url: str, data: dict, now: datetime,
         f"---\ndate: '{stamp}'\nlastmod: '{stamp}'\ndraft: true\n"
         f"title: {json.dumps(title, ensure_ascii=False)}\n"
         'summary: ""\ndescription: ""\ntags: []\ncategories: ["好文分享"]\n'
-        'author: "Qian"\nisCJKLanguage: true\nshowToc: true\n---\n\n'
+        '---\n\n'
         f"<!-- 依据 sources/archive/orig/{slug}.md 写解读，标准见 BLOG_PROMPTS.md。发布前完成：\n"
         "1. 标题：按 BLOG_PROMPTS.md“标题”改写，来源在前、冒号后写要点；不沿用原题，原题是中文也要改。\n"
         f"2. 配图：先逐张看原文图片，合适的用 scripts/add_image.py 保存；原图不合适或原文没图而正文适合画图时，可以重绘或本文绘制（BLOG_PROMPTS.md“配图要求”）；原文有图而一张不用时，在归档 frontmatter 写 image_note。{listing}\n"

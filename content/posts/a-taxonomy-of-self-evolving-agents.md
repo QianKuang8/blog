@@ -6,9 +6,6 @@ summary: "沿着反馈最终写入的位置，区分产物迭代、Harness 自�
 description: "解读 Shilong Liu 的自进化 Agent 分类，讨论三类更新对象、专家路由、弱反馈学习及多层改进的验证边界。"
 tags: ["agent", "harness-engineering", "context-engineering"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 ---
 
 “自进化”正成为多条研究路线共用的名字：自动研究、经验记忆、Skill 生成和部署后的模型训练，都可能出现在这个话题下。对工程实现而言，更需要弄清的是一轮反馈留下了什么变化，以及这种变化如何进入下一次执行。

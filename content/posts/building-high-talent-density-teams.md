@@ -6,9 +6,6 @@ summary: "Adam Ward 从招聘样本偏差出发，说明岗位界定、人才地
 description: "解读 Adam Ward 的招聘方法论：末日漏斗失败机制、三步框架、双向评估、成交与人才密度组织设计"
 tags: []
 categories: ["视频笔记"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

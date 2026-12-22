@@ -6,9 +6,6 @@ summary: "Agent 的成功率取决于任务、执行环境和评分方式。解�
 description: "从结果验证、评分器校准、pass@k 与 pass^k 到能力和回归套件，梳理可信 Agent 评估的工程条件。"
 tags: ["evals", "agent", "anthropic"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 ---
 
 改了一条提示，Agent 的任务成功率提高了，怎样判断这个变化值得上线？它可能确实更会解决问题，也可能只是这次运行更顺利，或者更容易满足评分器的偏好。要让分数支持工程决策，需要知道它来自什么任务、怎样执行、依据什么证据判分。

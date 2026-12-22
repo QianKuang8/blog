@@ -3,7 +3,6 @@ title: "专题"
 aliases: ["/topics/page/1/"]
 description: "按问题选择 AI 工程阅读路径，或按周浏览 Stanford MS&E 435 课程笔记。"
 summary: "从 Coding Agent、代码编辑、上下文、Harness、多 Agent 协作、Agent 评估、记忆与 Skill、基础设施、行业观察到 Stanford AI 经济课程，按问题选择阅读入口。"
-hideMeta: true
 ---
 
 从你想解决的问题出发，沿着下面的路径阅读。每条路径精选已有文章，并说明各篇适合接着看什么。

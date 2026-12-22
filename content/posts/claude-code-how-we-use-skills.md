@@ -6,9 +6,6 @@ summary: "Thariq Shihipar 从内部实践整理了 Skill 的任务分类、触�
 description: "解读 Claude Code 团队的 Skill 编写经验、配置与数据管理、分发及使用观察。"
 tags: ["skills", "agentic-coding"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

@@ -6,9 +6,6 @@ summary: "唐杰一方面预期领域知识会进入通用模型，另一方面�
 description: "解读量子位整理的唐杰八点思考，保留领域模型判断的时间尺度与能力边界。"
 tags: ["行业动向", "model-engineering", "agent"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

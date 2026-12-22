@@ -6,9 +6,6 @@ summary: "Apoorv Agrawal 用课堂估计比较 AI 各层收入。本文区分讲
 description: "解读 Stanford MS&E 435 Week 1：AI 价值分配的倒三角、供给集中与推理边际成本、跨层公司拆分、消费 AI 的规模上限与广告变现"
 tags: ["model-engineering", "行业动向"]
 categories: ["视频笔记"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

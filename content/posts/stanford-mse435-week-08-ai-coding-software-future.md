@@ -6,9 +6,6 @@ summary: "Guillermo Rauch 从部署、沙箱、可组合接口与运维出发，
 description: "解读 Stanford MS&E 435 Week 8 关于 AI coding、Agent 基础设施、SaaS 分层与软件未来的课堂访谈"
 tags: ["agentic-coding", "行业动向"]
 categories: ["视频笔记"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: pending
 ---
 

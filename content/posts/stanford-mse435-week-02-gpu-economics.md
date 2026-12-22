@@ -6,9 +6,6 @@ summary: "传统软件复制接近免费，AI 每次推理都要消耗新的计�
 description: "解读 Stanford MS&E 435 Week 2：token 经济、Groq 推理芯片、异构推理工厂、Agent 单位经济与 100× 共设计"
 tags: ["model-engineering", "行业动向"]
 categories: ["视频笔记"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: pending
 ---
 

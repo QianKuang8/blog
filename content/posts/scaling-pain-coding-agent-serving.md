@@ -6,9 +6,6 @@ summary: "GLM-5 的乱码、重复和罕见字符异常，在保留请求时序�
 description: "解读 Z.ai 的 GLM-5 Serving 排障：PD 分离缓存回收、HiCache 同步及 LayerSplit 的收益条件。"
 tags: ["model-engineering", "agentic-coding"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

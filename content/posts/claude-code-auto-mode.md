@@ -6,9 +6,6 @@ summary: "Auto Mode 将工具结果检查与动作审批分开，并用两阶段
 description: "解读 Claude Code Auto Mode 的动作分类、用户意图判断、多 Agent 交接与评测边界。"
 tags: ["agentic-coding", "harness-engineering", "agent", "anthropic"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

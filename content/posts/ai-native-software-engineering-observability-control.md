@@ -6,9 +6,6 @@ summary: "AI 生成代码的比例难以单独解释交付价值。思码逸提�
 description: "解读 AI 原生软件工程的可观测性、规约测试映射、连续自主时长和流程控制。"
 tags: ["harness-engineering", "agentic-coding"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

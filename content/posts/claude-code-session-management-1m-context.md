@@ -6,9 +6,6 @@ summary: "围绕任务连续性比较五种上下文操作，解释压缩的信�
 description: "从 Claude Code 的上下文管理实践看 1M context window 下的 session 策略和 compaction 陷阱"
 tags: ["agentic-coding", "context-engineering", "anthropic"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

@@ -6,9 +6,6 @@ summary: "美团团队从定向排查技术债开始，统一 Rule 与 Skill、�
 description: "从美团 31 万行代码 AI 重构实践看规范驱动的 AI Coding 和渐进式技术债治理"
 tags: ["agentic-coding"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

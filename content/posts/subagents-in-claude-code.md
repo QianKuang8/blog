@@ -6,9 +6,6 @@ summary: "Subagent 用独立上下文承担探索、修改或审查，再将结�
 description: "解读 Claude Code subagents 的任务边界、并行条件、独立审查和自动化层次。"
 tags: ["agentic-coding", "agent", "context-engineering", "anthropic"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

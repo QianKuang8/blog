@@ -6,9 +6,6 @@ summary: "Routa 将规范、评审触发器、CI 和运行反馈放入同一生�
 description: "解读 Routa Harness 可视化中的多层反馈、治理对象与规则生效证据。"
 tags: ["harness-engineering", "agentic-coding"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

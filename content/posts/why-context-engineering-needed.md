@@ -6,9 +6,6 @@ summary: "周星星用 Write、Select、Compress、Isolate 梳理 Agent 的信�
 description: "解读上下文工程四分法，分析持久状态、相关信息选择、压缩保真及多 Agent 隔离的边界。"
 tags: ["context-engineering", "agent", "prompt-engineering"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

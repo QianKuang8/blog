@@ -6,9 +6,6 @@ summary: "Boris Cherny 与 Cat Wu 用上下文压缩、语义 lint 和非交互�
 description: "解读 Claude Code 团队早期访谈中的功能分层、CLI 组合、权限、上下文搜索和人工审查。"
 tags: ["agentic-coding", "harness-engineering", "latent-space"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

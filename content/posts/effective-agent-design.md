@@ -6,9 +6,6 @@ summary: "Lance Martin 汇总了长程 Agent 的常见模式：用计算环境�
 description: "梳理 Effective Agent Design 中的分层动作空间、渐进披露、上下文外置、缓存、隔离与经验更新。"
 tags: ["agent", "context-engineering", "harness-engineering"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

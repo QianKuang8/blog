@@ -6,9 +6,6 @@ summary: "按基础工具、终端编辑器、语言环境和效率工具整理 
 description: "Mac 开发环境恢复清单：Homebrew、Node.js、Go、编辑器与常用效率工具。"
 tags: ["init"]
 categories: ["原创文章"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

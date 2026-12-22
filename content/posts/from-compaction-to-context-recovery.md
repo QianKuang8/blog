@@ -6,9 +6,6 @@ summary: "旧方法通过压缩，把过去整理成可以继续携带的交接�
 description: "比较 Codex 的传统上下文压缩与切窗后按需恢复实验，解释笔记、历史查询、窗口切换及其服务依赖。"
 tags: ["context-engineering", "agentic-coding"]
 categories: ["原创文章"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

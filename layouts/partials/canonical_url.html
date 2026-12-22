@@ -4,7 +4,4 @@
     {{- $url = .URL | absURL -}}
   {{- end -}}
 {{- end -}}
-{{- with .Params.canonicalURL -}}
-  {{- $url = trim . " " -}}
-{{- end -}}
 {{- return $url -}}

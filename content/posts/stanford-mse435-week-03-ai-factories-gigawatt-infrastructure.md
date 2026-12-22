@@ -6,9 +6,6 @@ summary: "AI 产品看起来是聊天框或 API，但每次训练与推理都要
 description: "解读 Stanford MS&E 435 Week 3：吉瓦级 AI 工厂的能源选址、CapEx 堆叠、算力经济寿命与从基础设施出租到 token 服务的商业模式演进"
 tags: ["model-engineering", "行业动向"]
 categories: ["视频笔记"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: pending
 ---
 

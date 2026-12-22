@@ -2,16 +2,39 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass, field
 from functools import cached_property
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import quote, unquote, urljoin, urlsplit
 
-LEARNING_CONTROLS = {"data-learning-record", "data-learning-status", "data-learning-edit", "data-learning-back"}
+LEARNING_CONTROLS = {"data-learning-status", "data-learning-edit"}
+# Content inside these is shown or inert, never followed as a link.
+INERT_TAGS = {"code", "pre", "template"}
+# Elements that separate an image from the paragraph after it.
+BLOCK_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "pre", "table", "blockquote", "hr", "figure", "details", "div"}
+
+
+@dataclass(frozen=True)
+class Figure:
+    """An image in an article body; caption is the next paragraph when all of it is italic, else empty."""
+
+    alt: str
+    source: str
+    caption: str
+
+
+@dataclass
+class Block:
+    """A paragraph of the article body, or an element that is not one (never a caption)."""
+
+    images: list[tuple[str, str]] = field(default_factory=list)
+    italic: list[str] = field(default_factory=list)
+    plain: bool = False
 
 
 class Page(HTMLParser):
-    """Links, references, head metadata and learning groups of one HTML page."""
+    """Links, references, head metadata, learning groups and article body of one HTML page."""
 
     def __init__(self, html: str = "") -> None:
         super().__init__(convert_charrefs=True)
@@ -29,6 +52,13 @@ class Page(HTMLParser):
         self._link: dict[str, str | None] | None = None
         self._link_text: list[str] = []
         self._link_groups: list[dict] = []
+        # Article body: <div class="post-content">.
+        self.body_links: list[str] = []
+        self._body_depth = 0
+        self._inert_depth = 0
+        self._italic_depth = 0
+        self._blocks: list[Block] = []
+        self._paragraph: Block | None = None
         self.feed(html)
         self.close()
 
@@ -63,12 +93,45 @@ class Page(HTMLParser):
                 group = {"tag": tag, "attrs": attributes, "links": []}
                 self.learning_groups.append(group)
             self._containers.append(group)
+        self._body_start(tag, attributes)
+
+    def _body_start(self, tag: str, attributes: dict[str, str | None]) -> None:
+        if not self._body_depth:
+            if tag == "div" and "post-content" in (attributes.get("class") or "").split():
+                self._body_depth = 1
+            return
+        if tag == "div":
+            self._body_depth += 1
+        if tag in INERT_TAGS:
+            self._inert_depth += 1
+        if tag in BLOCK_TAGS:
+            self._paragraph = None
+            self._blocks.append(Block())
+        elif tag == "p":
+            self._paragraph = Block()
+            self._blocks.append(self._paragraph)
+        elif tag == "em":
+            self._italic_depth += 1
+        elif tag == "a" and attributes.get("href") and not self._inert_depth:
+            self.body_links.append(attributes["href"])
+        elif tag == "img" and not self._inert_depth:
+            # The render hook links each figure to its original; src may be a generated WebP copy.
+            linked = self._link is not None and "bc-image-link" in (self._link.get("class") or "").split()
+            source = (self._link.get("href") if linked else attributes.get("src")) or ""
+            if self._paragraph is None:
+                self._blocks.append(Block())
+            self._blocks[-1].images.append((attributes.get("alt") or "", source))
 
     def handle_data(self, data: str) -> None:
         if self._json_ld is not None:
             self._json_ld.append(data)
         if self._link is not None:
             self._link_text.append(data)
+        if self._paragraph is not None and data.strip():
+            if self._italic_depth:
+                self._paragraph.italic.append(data)
+            else:
+                self._paragraph.plain = True
 
     def handle_endtag(self, tag: str) -> None:
         if tag == "script" and self._json_ld is not None:
@@ -82,6 +145,23 @@ class Page(HTMLParser):
             self._link = None
         elif tag in {"section", "details"} and self._containers:
             self._containers.pop()
+        if self._body_depth:
+            if tag == "div":
+                self._body_depth -= 1
+            elif tag == "p":
+                self._paragraph = None
+            elif tag == "em" and self._italic_depth:
+                self._italic_depth -= 1
+            elif tag in INERT_TAGS and self._inert_depth:
+                self._inert_depth -= 1
+
+    @property
+    def figures(self) -> list[Figure]:
+        found = []
+        for block, following in zip(self._blocks, [*self._blocks[1:], Block()]):
+            caption = "" if following.plain or following.images else "".join(following.italic).strip()
+            found.extend(Figure(alt, source, caption) for alt, source in block.images)
+        return found
 
     @property
     def canonical_url(self) -> str | None:

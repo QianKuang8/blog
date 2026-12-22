@@ -6,9 +6,6 @@ summary: "Cursor 团队将 Tab、Apply 和审查界面作为相互衔接的工�
 description: "基于 Lex Fridman #447 访谈，梳理 Cursor 的编辑预测、修改应用、上下文和后台验证设计。"
 tags: ["agentic-coding", "code-editing", "next-edit"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

@@ -6,9 +6,6 @@ summary: "John Ousterhout 从复杂性的症状出发，解释深模块、信息
 description: "以复杂性、模块边界和设计工作方式为主线，导读《软件设计的哲学》第二版。"
 tags: ["software-design"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

@@ -6,9 +6,6 @@ summary: "指南简介部分把提示拆成指令、上下文、输入数据和�
 description: "解读 Prompt Engineering Guide 中文版简介部分：提示词要素、前后对照示例、通用技巧、模型设置和译文问题。"
 tags: ["prompt-engineering"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

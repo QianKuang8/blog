@@ -6,9 +6,6 @@ summary: "一条可执行的提示，需要说明要做什么、材料如何使�
 description: "解读 Claude 提示词工程指南中的明确指令、动机、示例、不确定性表达和多阶段任务拆分。"
 tags: ["prompt-engineering", "context-engineering", "anthropic"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

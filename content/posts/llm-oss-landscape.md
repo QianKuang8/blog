@@ -6,9 +6,6 @@ summary: "这份生态索引以 Agent Infra、Model Infra 和 Large Models 组�
 description: "基于 2026 年 6 月归档的 Agentic AI Landscape README，介绍生态地图的范围与使用方式。"
 tags: ["行业动向", "agent"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

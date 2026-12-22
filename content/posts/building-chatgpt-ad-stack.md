@@ -6,9 +6,6 @@ summary: "ChatGPT 用有状态会话跟踪商业意图，由 LLM 调用检索、
 description: "解读 ChatGPT 广告技术栈中的会话状态、LLM 工具编排、竞价职责、展示时限与反馈训练。"
 tags: ["agent", "openai"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 ---
 
 对话式产品里的广告，需要先回答一个问题：用户现在是否已经形成了适合商业推荐的需求？一句关于产品的提问，可能是在比较购买选项，也可能只是假设讨论。多轮交流还会不断修改此前的条件。

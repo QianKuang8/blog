@@ -6,9 +6,6 @@ summary: "Sachin Katti 从算力交付时间、模型生命周期中的推理负
 description: "解读 Stanford MS&E 435 Week 5：算力交付、供应链同步、Agent 计算图、TTFT 与全栈瓶颈迁移、价值迁移"
 tags: ["model-engineering", "行业动向"]
 categories: ["视频笔记"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: pending
 ---
 

@@ -6,9 +6,6 @@ summary: "从上下文内容、管理机制到 Harness 代码，梳理 Agent 自
 description: "解读 Lilian Weng 的 Harness 自我改进综述，重点讨论上下文机制演化、失败归因、回归验证与执行约束。"
 tags: ["harness-engineering", "context-engineering", "agent"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 ---
 
 同一个模型，用不同的工具、记忆和执行流程，可能表现出很不一样的任务能力。如果 Agent 能修改这些组件，再用执行结果检验修改，改进对象就从当前答案扩展到了产生答案的方法。

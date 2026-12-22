@@ -6,9 +6,6 @@ summary: "Lance Martin 介绍 claude-api Skill 的 build-eval 与 hillclimb：�
 description: "解读 Anthropic 关于评估设计与 hillclimbing 的文章：好评估的四个特征、评分器校准与诊断、过拟合的来源、每轮的保留规则，以及降成本和改进 Skill 两个案例。"
 tags: ["evals", "harness-engineering", "anthropic"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 ---
 
 改一段提示词，评估分数涨了两个点，这个改动该不该留下？回答它需要两样东西：一个可信的评估，以及一套不会骗过自己的迭代方法。Lance Martin 在 [Automating eval design and hillclimbing with Claude](https://claude.dev/blog/automating-eval-design-and-hillclimbing/) 中把这两部分整理成原则，并写进了 `claude-api` Skill 的两个子命令：`/claude-api build-eval` 在代码库里构建评估，`/claude-api hillclimb` 据此逐轮改进应用。

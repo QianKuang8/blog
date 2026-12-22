@@ -6,9 +6,6 @@ summary: "Claude Code 团队把产品目标和背景交给 Agent，让它在开�
 description: "解读 Claude Code 团队如何使用 Claude Tag、远端执行、动态工作流与反馈闭环完成日常开发"
 tags: ["agentic-coding", "anthropic"]
 categories: ["视频笔记"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: pending
 ---
 

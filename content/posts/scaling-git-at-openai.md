@@ -6,9 +6,6 @@ summary: "为应对 Codex 带来的并发推送与获取，OpenAI 从零构建�
 description: "解读 OpenAI 的 Pando：三阶段提交与共享 WAL 的瓶颈、因果一致性与引用版本、只通告主干的取舍、packfile-uri 与区域缓存、分层合并压缩，以及用 Codex 构建和迁移的过程。"
 tags: ["架构迁移", "agentic-coding", "openai"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 ---
 
 Codex 让一名工程师可以同时推进多项修改，OpenAI 单体仓库的负载也随之改变：分支、推送和合并更多了，开发环境、研究任务和 CI 发起的获取与克隆也更多了，而且彼此叠加，一次推送可能触发多个任务去获取同一个提交。原文的季度图表显示，2026 年第三季度合入 master 的提交量比 2024 年第一季度增长约 1378%。大约从 2025 年底开始，原有系统跟不上需求：获取和推送变慢，合并失败，可靠性一度跌到 90% 以下。

@@ -8,7 +8,4 @@ description: ""
 tags: []
 categories: ["视频笔记"]
 learning_status: pending
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 ---

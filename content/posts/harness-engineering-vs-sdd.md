@@ -6,9 +6,6 @@ summary: "Harness 提供工具与反馈，Spec 提供意图、契约和验收依
 description: "解读 Harness Engineering 与规范驱动开发的分工，以及 Spec 的组织和维护要求。"
 tags: ["harness-engineering", "agentic-coding", "context-engineering"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

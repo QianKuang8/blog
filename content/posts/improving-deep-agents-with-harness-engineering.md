@@ -6,9 +6,6 @@ summary: "固定 gpt-5.2-codex 后，LangChain 通过退出前验证、环境注
 description: "解读 Deep Agents 的 trace 分析、中间件干预、验证循环与分阶段推理预算。"
 tags: ["harness-engineering", "agent", "langchain"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

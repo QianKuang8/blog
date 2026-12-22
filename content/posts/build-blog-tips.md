@@ -6,9 +6,6 @@ summary: "记录本站从准备环境、写文章、本地预览、正式构建�
 description: "自建模板的 Hugo 博客日常维护步骤，涵盖环境准备、文章元信息、站内链接、构建检查和部署验收。"
 tags: ["blog"]
 categories: ["原创文章"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

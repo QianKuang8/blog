@@ -6,9 +6,6 @@ summary: "端到端基准的分数变了，却说不出为什么；Google 的两
 description: "解读 Google 的行为评估文章：断言中间动作的写法、与端到端基准的分工、开始评估的时机、三步起步法和批量运行。"
 tags: ["evals", "harness-engineering", "agentic-coding"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

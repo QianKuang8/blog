@@ -6,9 +6,6 @@ summary: "Z.ai 用三个推理系统案例说明，Agent 如何把数值偏差�
 description: "解读 GLM Infra Agent 的密集反馈机制，以及 KDA 精度修复、KV Transfer 并发排障和 Kernel 优化背后的验证方法与适用条件。"
 tags: ["model-engineering", "agentic-coding", "harness-engineering"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

@@ -6,9 +6,6 @@ summary: "机器之心报道的开源全景图，用 135 个项目与 OpenRank �
 description: "解读 2025 大模型开源生态全景图的样本口径、应用与基础设施趋势，以及热度指标的使用边界。"
 tags: ["行业动向"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

@@ -6,9 +6,6 @@ summary: "Warp 用执行任务与改进 Skill 两条流程，把 Issue、PR 中�
 description: "解读 Warp 基于 Claude 的 Agent 自我改进机制：领域 Skill、定时反馈归纳、最小修改与人工审核，以及持续改进的证据边界。"
 tags: ["skills", "harness-engineering", "anthropic"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

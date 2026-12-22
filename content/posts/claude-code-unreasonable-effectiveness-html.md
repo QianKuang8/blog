@@ -6,9 +6,6 @@ summary: "从 Claude Code 团队成员的 HTML 实践出发，讨论复杂方案
 description: "从 Claude Code 团队的 HTML 实践看 coding agent 输出格式的演进方向"
 tags: ["agentic-coding", "context-engineering", "anthropic"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

@@ -6,9 +6,6 @@ summary: "Computer History 如何把获准的电脑活动整理成 History，并
 description: "从观察范围、History 生成、Timeline 使用、安全风险和数据控制五个方面，解释 Computer History 如何把电脑活动变成下一步行动的线索。"
 tags: ["agent", "context-engineering"]
 categories: ["原创文章"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

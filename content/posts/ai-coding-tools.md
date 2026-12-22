@@ -6,9 +6,6 @@ summary: "保留一份包含模型、上下文长度、Git 分支和变更统计
 description: "ccstatusline 的组件选择、历史 JSON 配置与 Claude Code 状态栏恢复步骤。"
 tags: ["agentic-coding"]
 categories: ["原创文章"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

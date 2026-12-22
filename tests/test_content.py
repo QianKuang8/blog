@@ -1,29 +1,22 @@
-"""Regression tests for publication contracts, using isolated source/PDF repos."""
+"""Regression tests for the source checks, using isolated repositories. test_articles.py covers rendered articles."""
 
 from pathlib import Path
-from html import escape
 import json
-import os
 import shutil
-import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
 
 import yaml
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 from check_content import style_warnings, validate_content
+from content_model import Repository
 
 
 class ContentValidationTests(unittest.TestCase):
     def setUp(self):
-        # Isolate fixture repos from machine-level hooks and background tracers.
-        git_environment = patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull})
-        git_environment.start()
-        self.addCleanup(git_environment.stop)
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.repo = Path(self.temporary.name)
@@ -35,8 +28,8 @@ class ContentValidationTests(unittest.TestCase):
         self.post = self.repo / "content/posts/example.md"
         self.metadata = {
             "date": "2026-01-01T12:00:00+08:00", "lastmod": "2026-01-02T12:00:00+08:00",
-            "title": "Example", "summary": "Summary", "description": "Description", "author": "Qian",
-            "tags": [], "categories": ["原创文章"], "isCJKLanguage": True, "showToc": True,
+            "title": "Example", "summary": "Summary", "description": "Description",
+            "tags": [], "categories": ["原创文章"],
         }
         self.write_post()
 
@@ -45,9 +38,6 @@ class ContentValidationTests(unittest.TestCase):
 
     def write_post(self, body="Article body.", flow=False):
         self.write_markdown(self.post, self.metadata, body, flow)
-
-    def git(self, directory, *args):
-        return subprocess.check_output(["git", "-C", str(directory), *args], text=True, stderr=subprocess.DEVNULL).strip()
 
     def add_source(self, video=False):
         self.metadata["categories"] = ["视频笔记" if video else "好文分享"]
@@ -63,23 +53,10 @@ class ContentValidationTests(unittest.TestCase):
 
     def add_video(self):
         self.add_source(video=True)
-        self.pdf_root = self.repo / "static/pdfs"
-        self.pdf = self.pdf_root / "standalone/example.pdf"
-        self.pdf.write_bytes(b"%PDF-1.4\nFixture PDF bytes\n")
-        for directory in (self.repo, self.pdf_root):
-            self.git(directory, "init", "-q")
-        self.git(self.pdf_root, "add", "standalone/example.pdf")
-        self.git(self.pdf_root, "-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "Add fixture")
-        self.commit = self.git(self.pdf_root, "rev-parse", "HEAD")
-        self.git(self.repo, "update-index", "--add", "--cacheinfo", f"160000,{self.commit},static/pdfs")
+        self.pdf = self.repo / "static/pdfs/standalone/example.pdf"
+        self.pdf.write_bytes(b"%PDF-1.4\n")
         self.record.update(source_type="video", channel="Example channel", duration="30:00", pdf_path="standalone/example.pdf")
         self.write_markdown(self.source, self.record, "Chapters and evidence.")
-        self.body = (
-            "[Original](https://example.com/original)\n"
-            "[PDF](/pdfs/standalone/example.pdf)\n"
-            f"[Source](https://github.com/QianKuang8/blog-pdfs/blob/{self.commit[:7]}/standalone/example.pdf)\n"
-        )
-        self.write_post(self.body)
 
     def add_image(self, name):
         image = self.repo / "static/images" / name
@@ -95,24 +72,8 @@ class ContentValidationTests(unittest.TestCase):
         self.record.setdefault("image_sources", []).append(entry)
         self.write_markdown(self.source, self.record, "")
 
-    def assert_failure(self, expected, site=None):
-        self.assertIn(expected, "\n".join(validate_content(self.repo, site)))
-
-    def video_urls(self, prefix=""):
-        return [
-            self.record["source_url"], f"{prefix}/pdfs/standalone/example.pdf",
-            f"https://github.com/QianKuang8/blog-pdfs/blob/{self.commit[:7]}/standalone/example.pdf",
-        ]
-
-    def add_video_site(self):
-        site = self.repo / "public"
-        (site / "pdfs/standalone").mkdir(parents=True)
-        (site / "pdfs/standalone/example.pdf").write_bytes(self.pdf.read_bytes())
-        (site / "posts/example").mkdir(parents=True)
-        (site / "posts/example/index.html").write_text(
-            "".join(f'<a href="{escape(url)}">Link</a>' for url in self.video_urls("/blog"))
-        )
-        return site
+    def assert_failure(self, expected):
+        self.assertIn(expected, "\n".join(validate_content(self.repo)))
 
     def test_yaml_block_and_flow_lists_are_supported(self):
         for flow in (False, True):
@@ -220,6 +181,12 @@ class ContentValidationTests(unittest.TestCase):
         extra.unlink()
         self.assertEqual(validate_content(self.repo), [])
 
+    def test_fields_shared_by_every_article_stay_in_the_site_config(self):
+        for key, value in (("author", "Qian"), ("showToc", True), ("isCJKLanguage", True)):
+            with self.subTest(key=key):
+                self.write_markdown(self.post, {**self.metadata, key: value})
+                self.assert_failure(f"unknown frontmatter keys ['{key}']")
+
     def test_unknown_frontmatter_key_fails(self):
         self.metadata["origStatus"] = "available"
         self.write_post()
@@ -234,32 +201,24 @@ class ContentValidationTests(unittest.TestCase):
 
     def test_links_must_not_hardcode_the_site_path(self):
         self.add_image("example.svg")
-        for body in ("![Figure](/blog/images/example.svg)", '<a href="/blog/posts/other/">Other</a>'):
+        for body in ("![Figure](/blog/images/example.svg)", '<a href="/blog/posts/other/">Other</a>', "[Home](/blog)",
+                     "[Other][ref]\n\n[ref]: /blog/posts/other/", '<img\n  alt="Figure"\n  src="/blog/images/example.svg">'):
             with self.subTest(body=body):
                 self.write_post(body)
                 self.assert_failure("hardcodes the site path /blog")
-        self.write_post("![Figure](/images/example.svg)\n\n`[code](/blog/x)`")
+        self.write_post("![Figure](/images/example.svg)\n\n`[code](/blog/x)` [Similar](/blogger/)")
         self.assertEqual(validate_content(self.repo), [])
-
-    def test_images_need_alt_text_and_a_local_file(self):
-        self.write_post("![](/images/example/figure.png)")
-        self.assert_failure("image /images/example/figure.png needs descriptive alt text")
-        self.assert_failure("image file is missing: static/images/example/figure.png")
-        for body in ("![Figure](https://example.com/figure.png)", '<img alt="Figure" src="https://example.com/figure.png">'):
-            with self.subTest(body=body):
-                self.write_post(body)
-                self.assert_failure("must be stored under static/images/")
-        path = self.add_image("example/figure.png")
-        for body in (f"![Figure]({path})", f'<img alt="Figure" src="{path}">', "`![](/images/example/missing.png)`"):
-            with self.subTest(body=body):
-                self.write_post(body + f"\n\n![Figure]({path})")
-                self.assertEqual(validate_content(self.repo), [])
 
     def test_unreferenced_image_file_fails(self):
         self.add_image("example/unused.png")
-        self.assert_failure("static/images/example/unused.png: no page uses this image")
-        self.write_post("![Figure](/images/example/unused.png)")
-        self.assertEqual(validate_content(self.repo), [])
+        for body in ("Article body.", "![Other](/images/example/unused.png.svg)"):
+            with self.subTest(body=body):
+                self.write_post(body)
+                self.assert_failure("static/images/example/unused.png: no page uses this image")
+        for body in ("![Figure](/images/example/unused.png)", "![Figure][ref]\n\n[ref]: /images/example/unused.png"):
+            with self.subTest(body=body):
+                self.write_post(body)
+                self.assertEqual(validate_content(self.repo), [])
 
     def test_source_records_state_their_publication_date(self):
         self.add_source()
@@ -349,52 +308,14 @@ class ContentValidationTests(unittest.TestCase):
     def test_dense_hedging_is_a_warning_not_a_failure(self):
         self.write_post("这不能说明问题，也不等于结论，并不意味着成立，未必如此。" * 3)
         self.assertEqual(validate_content(self.repo), [])
-        self.assertIn("content/posts/example.md", "\n".join(style_warnings(self.repo)))
+        self.assertIn("content/posts/example.md", "\n".join(style_warnings(Repository(self.repo))))
         self.write_post("这一段只解释机制，写出具体条件和结果。" * 3)
-        self.assertEqual(style_warnings(self.repo), [])
+        self.assertEqual(style_warnings(Repository(self.repo)), [])
 
     def test_hidden_files_under_images_are_not_site_images(self):
         for name in (".DS_Store", "example/.DS_Store", ".cache/figure.png"):
             self.add_image(name)
         self.assertEqual(validate_content(self.repo), [])
-
-    def test_sourced_figures_need_an_italic_caption(self):
-        path = self.add_image("example/figure.png")
-        self.write_post(f"![Figure]({path})\n\nPlain paragraph.")
-        self.assertEqual(validate_content(self.repo), [], "original articles may explain figures in the text")
-        self.add_source()
-        self.record_image(path)
-        for caption, ok in (("Plain paragraph.", False), ("**图 1：加粗不算图注。**", False), ("*图 1：原图，来源：[Original](https://example.com/original)。*", True)):
-            with self.subTest(caption=caption):
-                self.write_post(f"![Figure]({path})\n\n{caption}")
-                failures = validate_content(self.repo)
-                self.assertEqual(not failures, ok, failures)
-                if not ok:
-                    self.assert_failure("needs an italic caption paragraph right after it")
-
-    def test_sourced_captions_name_figure_number_and_label(self):
-        path = self.add_image("example/figure.png")
-        self.add_source()
-        self.record_image(path)
-        for caption, message in (("*图：重绘。*", "must start with 图 N："), ("*图 1：原文配图，来源同上。*", "must start with 图 N："),
-                                 ("*根据原文整理。*", "must start with 图 N："), ("*图 2：原图。*", "should be numbered 图 1")):
-            with self.subTest(caption=caption):
-                self.write_post(f"![Figure]({path})\n\n{caption}")
-                self.assert_failure(message)
-        for label in ("原图", "原页面图表截图", "局部截取", "重绘", "本文绘制"):
-            with self.subTest(label=label):
-                self.write_post(f"![Figure]({path})\n\n*图 1：{label}，来源：[Original](https://example.com/original)。*")
-                self.assertEqual(validate_content(self.repo), [])
-
-    def test_article_images_and_image_sources_must_match(self):
-        path = self.add_image("example/figure.png")
-        self.add_source()
-        self.write_post(f"![Figure]({path})\n\n*图 1：原图。*")
-        self.assert_failure(f"image {path} is missing from image_sources in sources/orig/example.md")
-        self.record_image(path)
-        self.assertEqual(validate_content(self.repo), [])
-        self.record_image(self.add_image("example/other.png"))
-        self.assert_failure("image_sources lists /images/example/other.png, but the article does not use it")
 
     def test_title_must_not_repeat_the_original_title(self):
         self.add_source()
@@ -416,24 +337,10 @@ class ContentValidationTests(unittest.TestCase):
         self.write_markdown(archive, self.record, body)
         return archive
 
-    def test_original_images_need_a_choice_when_the_archive_is_cloned(self):
+    def test_empty_image_note_fails(self):
         self.add_source()
-        self.assertEqual(validate_content(self.repo), [], "without the private archive there is nothing to compare")
-        self.write_archive("Text.\n\n![Architecture](https://example.com/architecture.png)\n\n<img src='https://example.com/b.png'>\n")
-        self.assert_failure("content/posts/example.md: the original has 2 image(s) but the article uses none")
         self.write_archive("Text.", image_note="")
         self.assert_failure("sources/orig/example.md: image_note must be a nonempty string")
-        self.write_archive("Text.\n\n![Architecture](https://example.com/architecture.png)\n", image_note="原文只有一张装饰性封面图，不选用。")
-        self.assertEqual(validate_content(self.repo), [])
-        # Video embeds are not images; an article that uses a figure needs no note.
-        self.record.pop("image_note")
-        self.write_archive("Text.\n\n![](https://www.youtube.com/watch?v=abc)\n")
-        self.assertEqual(validate_content(self.repo), [])
-        path = self.add_image("example/figure.png")
-        self.record_image(path)
-        self.write_archive("Text.\n\n![Architecture](https://example.com/architecture.png)\n")
-        self.write_post(f"![Figure]({path})\n\n*图 1：原图，来源：[Original](https://example.com/original)。*")
-        self.assertEqual(validate_content(self.repo), [])
 
     def test_image_placeholders_without_an_address_fail(self):
         self.add_source()
@@ -471,99 +378,22 @@ class ContentValidationTests(unittest.TestCase):
         self.write_post("This old article includes a video transcript.")
         self.assertEqual(validate_content(self.repo), [])
 
-    def test_valid_video_accepts_resolvable_short_commit(self):
-        self.add_video()
-        self.assertEqual(validate_content(self.repo), [])
-
     def test_deleted_video_source(self):
         self.add_video()
         self.source.unlink()
         self.assert_failure("sources/video/example.md")
+
+    def test_missing_pdf(self):
+        self.add_video()
+        self.assertEqual(validate_content(self.repo), [])
+        self.pdf.unlink()
+        self.assert_failure("PDF is missing from static/pdfs")
 
     def test_pdf_path_cannot_escape_submodule(self):
         self.add_video()
         self.record["pdf_path"] = "standalone/../../example.pdf"
         self.write_markdown(self.source, self.record)
         self.assert_failure("pdf_path must be standalone/<slug>.pdf")
-
-    def test_missing_pdf_and_mismatched_links(self):
-        self.add_video()
-        self.write_post(self.body.replace("/pdfs/standalone/example.pdf", "/pdfs/standalone/wrong.pdf").replace(self.commit[:7], "main"))
-        self.assert_failure("missing site PDF link")
-        self.assert_failure("GitHub PDF link must pin a commit")
-        self.pdf.unlink()
-        self.assert_failure("PDF is missing from static/pdfs")
-
-    def test_javascript_url_does_not_count_as_a_site_pdf_link(self):
-        self.add_video()
-        self.write_post(self.body.replace("[PDF](/", "[PDF](javascript:/"))
-        self.assert_failure("missing site PDF link")
-
-    def test_malformed_video_body_link_is_reported(self):
-        self.add_video()
-        self.write_post(self.body + "[Bad link](https://[broken)\n")
-        self.assert_failure("malformed link URL")
-
-    def test_code_and_comments_do_not_satisfy_required_video_links(self):
-        self.add_video()
-        examples = [
-            "\n".join(f"`{line}`" for line in self.body.splitlines()),
-            f"<!--\n{self.body}\n-->",
-            f"```markdown\n{self.body}\n```",
-            f"<pre><code>{self.body}</code></pre>",
-        ]
-        for body in examples:
-            with self.subTest(body=body):
-                self.write_post(body)
-                for kind in ("site PDF", "fixed GitHub PDF", "original video"):
-                    self.assert_failure(f"missing {kind} link")
-
-    def test_unused_reference_definitions_do_not_count_as_links(self):
-        self.add_video()
-        self.write_post("Article body.\n\n" + "\n".join(f"[ref{i}]: {url}" for i, url in enumerate(self.video_urls())))
-        for kind in ("site PDF", "fixed GitHub PDF", "original video"):
-            self.assert_failure(f"missing {kind} link")
-
-    def test_used_full_collapsed_and_shortcut_references_are_supported(self):
-        self.add_video()
-        definitions = "\n".join(f"[ref{i}]: {url}" for i, url in enumerate(self.video_urls()))
-        self.write_post("[Original][REF0]\n\n[ref1][]\n\n[ref2]\n\n" + definitions)
-        self.assertEqual(validate_content(self.repo), [])
-
-    def test_other_pdf_further_reading_is_allowed_but_does_not_replace_own_pdf(self):
-        self.add_video()
-        other_link = "[Further reading](https://github.com/QianKuang8/blog-pdfs/blob/main/standalone/other.pdf)\n"
-        self.write_post(self.body + other_link)
-        self.assertEqual(validate_content(self.repo), [])
-        self.write_post(self.body.replace(self.video_urls()[2], "https://example.com/unrelated") + other_link)
-        self.assert_failure("missing fixed GitHub PDF link")
-
-    def test_rendered_page_must_contain_real_video_anchors(self):
-        self.add_video()
-        site = self.add_video_site()
-        page = site / "posts/example/index.html"
-        anchors = page.read_text()
-        self.assertEqual(validate_content(self.repo, site), [])
-        for html in (f"<pre><code>{anchors}</code></pre>", f"<!--{anchors}-->", escape(anchors)):
-            with self.subTest(html=html):
-                page.write_text(html)
-                for kind in ("site PDF", "fixed GitHub PDF", "original video"):
-                    self.assert_failure(f"rendered page: missing {kind} link", site)
-
-    def test_fixed_link_must_match_current_pdf_bytes(self):
-        self.add_video()
-        self.pdf.write_bytes(b"%PDF-1.4\nChanged PDF bytes\n")
-        self.git(self.pdf_root, "add", "standalone/example.pdf")
-        self.git(self.pdf_root, "-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "Update PDF")
-        self.assert_failure("GitHub PDF link points to different PDF bytes")
-
-    def test_generated_pdf_bytes_are_compared(self):
-        self.add_video()
-        site = self.add_video_site()
-        output_pdf = site / "pdfs/standalone/example.pdf"
-        self.assertEqual(validate_content(self.repo, site), [])
-        output_pdf.write_bytes(b"corrupt")
-        self.assert_failure("generated PDF is missing or differs", site)
 
 
 if __name__ == "__main__":

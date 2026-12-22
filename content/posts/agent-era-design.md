@@ -6,9 +6,6 @@ summary: "Agent 可以迅速生成界面、图像与代码，却不会自动决�
 description: "解读 Stephen Haney 对 Agent 原生画布、新 Agent 栈、AI 设计俗套、品味与信任的判断"
 tags: ["agent"]
 categories: ["视频笔记"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

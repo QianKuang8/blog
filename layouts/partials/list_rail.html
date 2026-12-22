@@ -7,15 +7,8 @@
       {{- with site.GetPage "/topics" }}<a href="{{ .RelPermalink }}">总览 →</a>{{ end }}
     </div>
     <ul>
-      {{- range hugo.Data.reading_paths.paths }}
-        {{- $path := . }}
-        {{- $count := 0 }}
-        {{- range .groups }}{{ $count = add $count (len .entries) }}{{ end }}
-        {{- with site.GetPage .topic }}
-      <li><a href="{{ .RelPermalink }}" title="{{ .Params.summary | default .Description }}" aria-label="{{ .Title }}，{{ $count }} 篇文章"><span>{{ replaceRE "：.*$| ?(阅读路径|课程笔记目录)$" "" .Title }}</span><span class="bc-panel-count" aria-hidden="true">{{ $count }}</span></a></li>
-        {{- else }}
-          {{- errorf "reading path topic %q does not exist" $path.topic }}
-        {{- end }}
+      {{- range partialCached "reading_path_index.html" site }}
+      <li><a href="{{ .topic.RelPermalink }}" title="{{ .topic.Params.summary | default .topic.Description }}" aria-label="{{ .topic.Title }}，{{ .count }} 篇文章"><span>{{ .label }}</span><span class="bc-panel-count" aria-hidden="true">{{ .count }}</span></a></li>
       {{- end }}
     </ul>
   </nav>

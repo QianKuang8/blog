@@ -6,9 +6,6 @@ summary: "企业先用 eval 明确合格标准，再把纠错与业务结果用�
 description: "解读 Stanford MS&E 435 Week 6 讲座：通用模型与企业知识的结构性距离、RLVR、DoorDash 案例、持续学习与三层系统协同"
 tags: ["context-engineering", "行业动向"]
 categories: ["视频笔记"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: pending
 ---
 

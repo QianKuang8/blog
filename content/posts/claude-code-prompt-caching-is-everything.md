@@ -6,9 +6,6 @@ summary: "提示顺序、模式切换、工具加载与会话压缩都会改变�
 description: "解读 Claude Code 的缓存前缀布局、动态状态消息、工具延迟加载和上下文分叉。"
 tags: ["agentic-coding", "context-engineering", "caching-and-cost"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

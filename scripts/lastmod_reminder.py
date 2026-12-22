@@ -16,7 +16,7 @@ import sys
 
 import yaml
 
-from check_content import FRONTMATTER
+from content_model import FRONTMATTER
 
 
 TEXT_FIELDS = ("summary", "description")

@@ -10,6 +10,7 @@ import unittest
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 import check_site
+from content_model import Repository
 from site_output import Page, Site
 
 
@@ -49,10 +50,11 @@ class SiteFixture(unittest.TestCase):
         return Site(self.root)
 
     def posts(self):
-        return check_site.generated_posts(self.site(), self.repo, [])
+        return check_site.generated_posts(self.site(), self.repository(), [])
 
-    def categories(self):
-        return check_site.load_categories(self.repo)
+    def repository(self):
+        """A fresh view: Repository reads each file once."""
+        return Repository(self.repo)
 
 
 class CanonicalTests(SiteFixture):
@@ -75,6 +77,10 @@ class CanonicalTests(SiteFixture):
             with self.subTest(html=html):
                 self.write("posts/page/2/index.html", html)
                 self.assertEqual(len(self.failures()), 1)
+
+    def test_canonical_on_another_site_is_rejected(self):
+        self.write("posts/one/index.html", '<link rel="canonical" href="https://other.test/posts/one/">')
+        self.assertEqual(len(self.failures()), 1)
 
     def test_redirect_names_its_replacement(self):
         self.write("tags/old/index.html", '<meta http-equiv="refresh" content="0; url=/blog/categories/new/"><link rel="canonical" href="https://example.org/blog/categories/new/">')
@@ -172,7 +178,7 @@ class ArticleTests(SiteFixture):
 
     def type_failures(self):
         failures = []
-        check_site.check_article_types(self.site(), self.repo, self.posts(), self.categories(), failures)
+        check_site.check_article_types(self.site(), self.posts(), failures)
         return failures
 
     def test_category_labels_and_book_type(self):
@@ -187,7 +193,7 @@ class ArticleTests(SiteFixture):
 
     def source_line_failures(self):
         failures = []
-        check_site.check_source_lines(self.site(), self.repo, self.posts(), self.categories(), failures)
+        check_site.check_source_lines(self.site(), self.posts(), failures)
         return failures
 
     def test_source_line_links_the_source_record_once(self):
@@ -222,7 +228,7 @@ class ArticleTests(SiteFixture):
     def test_copy_buttons_copy_the_post_and_its_original(self):
         def failures():
             found = []
-            check_site.check_copy_buttons(self.site(), self.repo, self.posts(), self.categories(), found)
+            check_site.check_copy_buttons(self.site(), self.posts(), found)
             return found
         self.write_source("content/posts/reading.md", "---\ntitle: 解读\ncategories: ['好文分享']\n---\nArticle\n")
         self.write_source("sources/orig/reading.md", "---\ntitle: Original\nsource_url: https://example.com/original\n---\n")
@@ -238,7 +244,7 @@ class ArticleTests(SiteFixture):
     def search_failures(self, index):
         self.write("index.json", json.dumps(index, ensure_ascii=False))
         failures = []
-        check_site.check_search_index(self.site(), self.repo, self.posts(), self.categories(), failures)
+        check_site.check_search_index(self.site(), self.posts(), failures)
         return failures
 
     def search_item(self, slug, category):
@@ -283,7 +289,7 @@ class ReadingPathTests(SiteFixture):
 
     def failures(self):
         failures = []
-        check_site.check_reading_paths(self.site(), self.repo, failures)
+        check_site.check_reading_paths(self.site(), self.repository(), failures)
         return failures
 
     def test_bidirectional_path_with_next_read(self):
@@ -328,7 +334,7 @@ class RelatedPostTests(SiteFixture):
 
     def failures(self):
         failures = []
-        check_site.check_related_posts(self.site(), self.repo, self.posts(), failures)
+        check_site.check_related_posts(self.site(), self.repository(), self.posts(), failures)
         return failures
 
     def test_posts_sharing_topic_tags_link_each_other(self):
@@ -428,7 +434,7 @@ class LearningListTests(SiteFixture):
 
     def failures(self):
         failures = []
-        check_site.check_learning_list(self.site(), self.repo, self.posts(), failures)
+        check_site.check_learning_list(self.site(), self.repository(), self.posts(), failures)
         return failures
 
     def assert_failure(self, expected):
@@ -461,7 +467,7 @@ class LearningListTests(SiteFixture):
                 self.assert_failure("ordinary article URL")
 
     def test_article_pages_reject_learning_controls(self):
-        for control in ('<section data-learning-record hidden></section>', '<span data-learning-status="done">已学习</span>', self.edit_link("waiting")):
+        for control in ('<span data-learning-status="done">已学习</span>', self.edit_link("waiting")):
             with self.subTest(control=control):
                 self.write("posts/waiting/index.html", self.nav + control)
                 self.assert_failure("should not contain learning controls")
@@ -498,7 +504,7 @@ class LegacyEntryTests(SiteFixture):
 
     def failures(self):
         failures = []
-        check_site.check_legacy_entries(self.site(), self.repo, failures)
+        check_site.check_legacy_entries(self.site(), self.repository(), failures)
         return failures
 
     def test_retired_entries_keep_working(self):
@@ -525,6 +531,20 @@ class PageParserTests(unittest.TestCase):
         page = Page('<section data-learning-group="pending"><ol><li><a href="/a/">A</a></li></ol></section><a href="/b/">B</a>')
         self.assertEqual([text for _, text in page.learning_groups[0]["links"]], ["A"])
         self.assertEqual([text for _, text in page.links], ["A", "B"])
+
+    def test_figures_take_the_original_file_and_the_italic_paragraph_after_them(self):
+        body = (
+            '<p><img alt="Outside" src="/x.png"></p><div class="post-content prose">'
+            '<p><a class="bc-image-link" href="/images/a.png"><img src="/images/a_720.webp" alt="A"></a></p><p><em>图 1：<strong>原图</strong>。</em></p>'
+            '<p><img src="/images/b.png" alt="B"></p><h2>Heading</h2><p><em>Not a caption.</em></p>'
+            '<div><p><img src="/images/c.png" alt></p></div><p><em>Italic</em> and plain.</p>'
+            '<pre><code><img src="/images/d.png"><a href="/inert/">x</a></code></pre><p><a href="/kept/">Kept</a></p>'
+            '</div><p><a href="/after/">After</a></p>'
+        )
+        page = Page(body)
+        self.assertEqual([(figure.alt, figure.source, figure.caption) for figure in page.figures],
+                         [("A", "/images/a.png", "图 1：原图。"), ("B", "/images/b.png", ""), ("", "/images/c.png", "")])
+        self.assertEqual(page.body_links, ["/images/a.png", "/kept/"])
 
 
 if __name__ == "__main__":

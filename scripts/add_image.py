@@ -27,7 +27,7 @@ from urllib.request import urlopen
 
 import yaml
 
-from check_content import FRONTMATTER, figures, is_http_url, public_record
+from content_model import FRONTMATTER, is_http_url, pages_using, public_record
 from new_post import LOCAL, SLUG
 
 
@@ -160,8 +160,7 @@ def remove_image(repo: Path, slug: str, name: str, note: str | None = None) -> s
     if len(files) != 1:
         raise ValueError(f"no single image named {name} in static/images/{slug}/")
     path = f"/images/{slug}/{files[0].name}"
-    users = [page.relative_to(repo).as_posix() for page in sorted((repo / "content").rglob("*.md"))
-             if any(destination == path for _, destination, _ in figures(page.read_text(encoding="utf-8")))]
+    users = [page.relative_to(repo).as_posix() for page in pages_using(repo, path)]
     if users:
         raise ValueError(f"{path} is still used by {', '.join(users)}; remove the figure and its caption there first, then renumber the remaining captions")
     text = without_image_source(archive.read_text(encoding="utf-8"), path, note)
@@ -194,7 +193,7 @@ def main() -> int:
             return 1
         print(f"removed static{path} and its image_sources entry in sources/archive/orig/{args.slug}.md and sources/orig/{args.slug}.md")
         post = REPO / "content/posts" / f"{args.slug}.md"
-        if post.is_file() and not figures(post.read_text(encoding="utf-8")) and args.image_note is None:
+        if post.is_file() and "/images/" not in post.read_text(encoding="utf-8") and args.image_note is None:
             print("the article now has no figures: if the original has images, rerun with --image-note or add image_note to the archive")
         return 0
     if not args.source or not args.title:

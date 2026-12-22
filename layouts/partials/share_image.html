@@ -2,17 +2,8 @@
   card base (assets/share/base.png: paper background, site mark and name) and published as
   share/<slug>.jpg. Posts without a raster figure (none, or only SVG) and all other pages use the
   site card. A title on the card would need a CJK font shipped in the repository, so there is none. */ -}}
-{{- $image := "site-card.png" -}}
-{{- with site.Params.images }}{{ $image = index . 0 }}{{ end -}}
-{{- $custom := false -}}
-{{- with .Params.images }}{{ $image = index . 0 }}{{ $custom = true }}{{ end -}}
-{{- with .Params.cover.image -}}
-  {{- $image = . -}}
-  {{- $custom = true -}}
-  {{- if $.Params.cover.relative }}{{ $image = printf "%s%s" $.RelPermalink . }}{{ end -}}
-{{- end -}}
-{{- $url := $image | absURL -}}
-{{- if and (not $custom) .IsPage (eq .Section "posts") -}}
+{{- $url := index site.Params.images 0 | absURL -}}
+{{- if and .IsPage (eq .Section "posts") -}}
   {{- $figure := false -}}
   {{- range findRESubmatch `!\[[^\]]*\]\(/(images/[^)\s]+\.(?:png|jpe?g|webp))` .RawContent -}}
     {{- if not $figure }}{{ with resources.Get (index . 1) }}{{ $figure = . }}{{ end }}{{ end -}}

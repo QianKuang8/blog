@@ -6,9 +6,6 @@ summary: "Matt Pocock 用五个 Skills 串起追问、PRD、任务拆分、TDD �
 description: "解读五个 Agent Skills 的职责、纵向任务切片、测试循环和模块边界，区分实践经验与效果证据。"
 tags: ["skills", "agentic-coding"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

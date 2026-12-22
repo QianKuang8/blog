@@ -6,9 +6,6 @@ summary: "Eugene Yan 把产品评估拆成三步：用二元标签标注一份�
 description: "解读 Eugene Yan 的产品评估三步法：二元标签与失败样本、评估器的拆分与校准指标、评估框架接入实验流程和样本量估算。"
 tags: ["evals"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 ---
 
 Eugene Yan 在 2025 年 11 月的[《Product Evals in Three Simple Steps》](https://eugeneyan.com/writing/product-evals/)里，把反复跟人讲的产品评估做法写成三步：先标注一小份数据，再让 LLM 评估器与人工标注对齐，最后搭一个评估框架，每改一次配置就跑一遍实验和评估。三步要解决的是同一件事：让 LLM 评估器可信到能代替每次改动后的人工标注，团队才能快速迭代。文章很短，但每一步都给了可以照做的数字和取舍。

@@ -14,7 +14,8 @@ import yaml
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
-from check_content import read_markdown, validate_content
+from check_content import validate_content
+from content_model import read_markdown
 from add_image import add_image, image_format, remove_image, with_image_source, without_image_source
 from lastmod_reminder import reminders
 from new_post import author_name, create_post, published_date
@@ -104,12 +105,12 @@ class NewPostTests(unittest.TestCase):
         self.assertNotIn("youtube", text)
         self.assertIn("不沿用原题", text)
         self.assertIn("提取结果里没有图片", (self.repo / "content/posts/product-evals.md").read_text(encoding="utf-8"))
-        # Publishing the draft as generated is caught: the original title, the lost image address and the missing figure choice.
+        # Publishing the draft as generated is caught: the original title and the lost image address
+        # (test_articles.py covers the missing figure choice).
         draft.write_text(text.replace("draft: true\n", "").replace('summary: ""', 'summary: "S"').replace('description: ""', 'description: "D"'), encoding="utf-8")
         failures = "\n".join(validate_content(self.repo))
         self.assertIn("content/posts/pictures.md: title repeats the original title", failures)
         self.assertIn("sources/archive/orig/pictures.md: 1 image placeholder(s) have no address", failures)
-        self.assertIn("content/posts/pictures.md: the original has 2 image(s) but the article uses none", failures)
 
     def test_publication_dates_and_authors_are_read_from_common_formats(self):
         for value, expected in (("2026-03-11T08:00:00Z", "2026-03-11"), ("March 11, 2026", "2026-03-11"),
@@ -221,6 +222,16 @@ class AddImageTests(unittest.TestCase):
             remove_image(self.repo, "product-evals", "loop")
         self.assertTrue((self.repo / "static/images/product-evals/loop.png").exists())
         self.assertEqual(len(read_markdown(self.archive)[0]["image_sources"]), 1)
+
+    def test_remove_notices_reference_and_html_images(self):
+        path, _ = self.add()
+        post = self.repo / "content/posts/product-evals.md"
+        original = post.read_text(encoding="utf-8")
+        for markup in (f"![Eval loop][loop]\n\n[loop]: {path}\n", f'<img\n  src="{path}" alt="Eval loop">\n'):
+            with self.subTest(markup=markup):
+                post.write_text(original + "\n" + markup, encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "still used by"):
+                    remove_image(self.repo, "product-evals", "loop")
 
     def test_removes_entries_in_either_indentation_and_replaces_the_note(self):
         entries = "  - title: Old\n    path: /images/x/old.png\n  - title: New\n    path: /images/x/new.png\n"

@@ -6,9 +6,6 @@ summary: "OpenAI 对 SWE-bench Verified 的审查发现，部分隐藏测试会�
 description: "解读 SWE-bench Verified 审计的样本范围、过窄与过宽测试、污染探测及评测替代方案的边界。"
 tags: ["evals", "agentic-coding", "openai"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

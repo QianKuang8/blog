@@ -6,9 +6,6 @@ summary: "Prompt caching 复用相同前缀的计算，auto-caching 则随对话
 description: "解读 Claude prompt auto-caching 的前缀复用、缓存断点与上下文布局。"
 tags: ["context-engineering", "caching-and-cost", "harness-engineering"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

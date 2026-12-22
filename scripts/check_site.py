@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate generated Hugo output: links, canonical URLs, search index and navigation data."""
+"""Validate generated Hugo output: articles, links, canonical URLs, search index and navigation data."""
 
 from __future__ import annotations
 
@@ -11,9 +11,8 @@ import sys
 from urllib.parse import unquote, urljoin, urlsplit
 from xml.etree import ElementTree
 
-import yaml
-
-from check_content import aware_datetime, load_categories, post_paths, post_slug, read_markdown
+from check_articles import check_articles
+from content_model import Post, Repository, aware_datetime
 from site_output import Site
 
 
@@ -25,28 +24,17 @@ REQUIRED_OUTPUTS = (
 LEARNING_GROUPS = ("pending", "done", "unmarked")
 
 
-def generated_posts(site: Site, repo: Path, failures: list[str]) -> list[dict]:
-    """Source metadata for the posts in this build (drafts, future and expired posts may be absent)."""
-    posts = []
-    for path in post_paths(repo):
-        try:
-            metadata, _ = read_markdown(path)
-        except (OSError, ValueError, TypeError, yaml.YAMLError) as error:
-            failures.append(f"{path.relative_to(repo)}: {error}")
-            continue
-        slug = post_slug(path, metadata)
-        output = f"posts/{slug}/index.html"
-        if site.exists(output):
-            terms = metadata.get("categories")
-            term = terms[0] if isinstance(terms, list) and len(terms) == 1 else None
-            posts.append({"source": path, "slug": slug, "output": output, "metadata": metadata, "term": term})
+def generated_posts(site: Site, repo: Repository, failures: list[str]) -> list[Post]:
+    """The posts in this build (drafts, future and expired posts may be absent)."""
+    failures.extend(f"{path.relative_to(repo.root)}: {message}" for path, message in repo.unreadable_posts.items())
+    posts = [post for post in repo.posts if site.exists(post.output)]
     if not posts:
         failures.append("posts: no article pages were generated")
     return posts
 
 
-def check_required_outputs(site: Site, categories: dict, failures: list[str]) -> None:
-    for path in (*REQUIRED_OUTPUTS, *(f"categories/{term}/index.html" for term in categories)):
+def check_required_outputs(site: Site, repo: Repository, failures: list[str]) -> None:
+    for path in (*REQUIRED_OUTPUTS, *(f"categories/{term}/index.html" for term in repo.categories)):
         if not site.exists(path):
             failures.append(f"{path}: should be generated")
 
@@ -58,8 +46,8 @@ def check_canonicals(site: Site, failures: list[str]) -> None:
         if len(page.canonical_urls) != 1:
             failures.append(f"{path}: should have exactly one canonical URL")
             continue
-        # Redirects name their replacement; a canonical on another site is a deliberate choice.
-        if page.is_redirect or site.resolve(page.canonical_url) is None:
+        # Redirects name their replacement.
+        if page.is_redirect:
             continue
         if not site.same_url(page.canonical_url, site.url_of(path)):
             failures.append(f"{path}: canonical URL should be {site.url_of(path)}")
@@ -117,8 +105,8 @@ def check_sitemap(site: Site, failures: list[str]) -> None:
             failures.append(f"sitemap.xml: {url} is noindex or a redirect; exclude it with sitemap.disable")
 
 
-def check_structured_data(site: Site, posts: list[dict], failures: list[str]) -> None:
-    articles_pages = {post["output"] for post in posts}
+def check_structured_data(site: Site, posts: list[Post], failures: list[str]) -> None:
+    articles_pages = {post.output for post in posts}
     for path in site.html_paths():
         items = []
         for script in site.page(path).json_ld:
@@ -143,7 +131,7 @@ def check_structured_data(site: Site, posts: list[dict], failures: list[str]) ->
             failures.append(f"{path}: BlogPosting needs real datePublished <= dateModified with timezones")
 
 
-def check_search_index(site: Site, repo: Path, posts: list[dict], categories: dict, failures: list[str]) -> None:
+def check_search_index(site: Site, posts: list[Post], failures: list[str]) -> None:
     try:
         index = json.loads(site.read("index.json"))
     except json.JSONDecodeError as error:
@@ -152,17 +140,9 @@ def check_search_index(site: Site, repo: Path, posts: list[dict], categories: di
     if not isinstance(index, list):
         failures.append("index.json: should contain a list")
         return
-    expected = {
-        unquote(site.url_of(post["output"])): categories[post["term"]]["label"]
-        for post in posts if post["term"] in categories
-    }
+    expected = {unquote(site.url_of(post.output)): post.category["label"] for post in posts if post.category}
     # Search also matches the original's title, so each article carries its source record's title.
-    sources = {}
-    for post in posts:
-        source = (categories.get(post["term"]) or {}).get("source")
-        record = repo / "sources" / str(source) / f"{post['slug']}.md"
-        title = read_markdown(record)[0].get("title") if source and record.is_file() else None
-        sources[unquote(site.url_of(post["output"]))] = title or ""
+    sources = {unquote(site.url_of(post.output)): post.record.get("title") or "" for post in posts}
     seen = []
     for number, item in enumerate(index):
         fields = ("title", "content", "summary", "permalink", "category", "date")
@@ -193,58 +173,50 @@ def check_search_index(site: Site, repo: Path, posts: list[dict], categories: di
         failures.append(f"index.json: missing article {url}")
 
 
-def check_article_types(site: Site, repo: Path, posts: list[dict], categories: dict, failures: list[str]) -> None:
+def check_article_types(site: Site, posts: list[Post], failures: list[str]) -> None:
     """Article type labels derive from data/categories.json and book source records."""
     for post in posts:
-        if any(str(key).lower() == "hidemeta" and value is True for key, value in post["metadata"].items()):
+        if post.category is None:
+            failures.append(f"{post.output}: needs exactly one registered category")
             continue
-        config = categories.get(post["term"])
-        if config is None:
-            failures.append(f"{post['output']}: unsupported category {post['term']}")
-            continue
-        label = config.get("articleType") or config["label"]
-        record = repo / "sources" / str(config.get("source")) / f"{post['slug']}.md"
-        if config.get("bookType") and record.is_file() and read_markdown(record)[0].get("source_type") == "book":
-            label = config["bookType"]
+        term = post.category["term"]
+        label = post.category.get("articleType") or post.category["label"]
+        if post.is_book and post.category.get("bookType"):
+            label = post.category["bookType"]
         links = [
-            (attrs, text) for attrs, text in site.page(post["output"]).links
+            (attrs, text) for attrs, text in site.page(post.output).links
             if "article-type" in (attrs.get("class") or "").split()
         ]
-        if len(links) != 1 or links[0][0].get("data-category-term") != post["term"] or links[0][1] != label:
-            failures.append(f"{post['output']}: should show one article type {label} for category {post['term']}")
-        elif site.resolve(links[0][0].get("href") or "", post["output"]) != f"categories/{post['term']}/index.html":
-            failures.append(f"{post['output']}: article type should link to categories/{post['term']}/")
+        if len(links) != 1 or links[0][0].get("data-category-term") != term or links[0][1] != label:
+            failures.append(f"{post.output}: should show one article type {label} for category {term}")
+        elif site.resolve(links[0][0].get("href") or "", post.output) != f"categories/{term}/index.html":
+            failures.append(f"{post.output}: article type should link to categories/{term}/")
 
 
-def check_source_lines(site: Site, repo: Path, posts: list[dict], categories: dict, failures: list[str]) -> None:
+def check_source_lines(site: Site, posts: list[Post], failures: list[str]) -> None:
     """A post with a source record links it once under the heading; other posts show no source line."""
     for post in posts:
-        source = (categories.get(post["term"]) or {}).get("source")
-        record = repo / "sources" / str(source) / f"{post['slug']}.md"
-        url = read_markdown(record)[0].get("source_url") if source and record.is_file() else None
-        links = [unquote(attrs.get("href") or "") for attrs, _ in site.page(post["output"]).links_with("data-source-link")]
+        url = post.record.get("source_url")
+        links = [unquote(attrs.get("href") or "") for attrs, _ in site.page(post.output).links_with("data-source-link")]
         if links != ([unquote(url)] if url else []):
-            failures.append(f"{post['output']}: source line should link {url} once" if url else f"{post['output']}: should not show a source line")
+            failures.append(f"{post.output}: source line should link {url} once" if url else f"{post.output}: should not show a source line")
 
 
-def check_copy_buttons(site: Site, repo: Path, posts: list[dict], categories: dict, failures: list[str]) -> None:
+def check_copy_buttons(site: Site, posts: list[Post], failures: list[str]) -> None:
     """Each post copies "title URL" of itself, and of its original when it has a source record."""
     for post in posts:
-        expected = [f"{post['metadata'].get('title')} {unquote(site.url_of(post['output']))}"]
-        source = (categories.get(post["term"]) or {}).get("source")
-        record = repo / "sources" / str(source) / f"{post['slug']}.md"
-        if source and record.is_file() and (data := read_markdown(record)[0]).get("source_url"):
-            expected.append(f"{data.get('title')} {data['source_url']}")
-        actual = [unquote(text) for text in site.page(post["output"]).copy_texts]
+        expected = [f"{post.metadata.get('title')} {unquote(site.url_of(post.output))}"]
+        if url := post.record.get("source_url"):
+            expected.append(f"{post.record.get('title')} {url}")
+        actual = [unquote(text) for text in site.page(post.output).copy_texts]
         if sorted(actual) != sorted(unquote(text) for text in expected):
-            failures.append(f"{post['output']}: copy buttons should copy {expected}, found {actual}")
+            failures.append(f"{post.output}: copy buttons should copy {expected}, found {actual}")
 
 
-def check_reading_paths(site: Site, repo: Path, failures: list[str]) -> None:
+def check_reading_paths(site: Site, repo: Repository, failures: list[str]) -> None:
     """Topic directories, backlinks, previous and next reads follow data/reading_paths.json."""
-    definitions = json.loads((repo / "data/reading_paths.json").read_text(encoding="utf-8"))
     memberships: dict[str, list[str]] = {}
-    for definition in definitions["paths"]:
+    for definition in repo.reading_paths:
         topic = definition["topic"].strip("/")
         topic_slug = topic.rsplit("/", 1)[-1]
         posts = [entry["post"].strip("/") for group in definition["groups"] for entry in group["entries"]]
@@ -273,30 +245,30 @@ def check_reading_paths(site: Site, repo: Path, failures: list[str]) -> None:
             failures.append(f"{post}: reading navigation should match its topic memberships")
 
 
-def check_related_posts(site: Site, repo: Path, posts: list[dict], failures: list[str]) -> None:
+def check_related_posts(site: Site, repo: Repository, posts: list[Post], failures: list[str]) -> None:
     """Related posts share a topic tag, skip next reads, and appear whenever a candidate exists."""
-    sources = set(json.loads((repo / "data/tag_groups.json").read_text(encoding="utf-8")).get("sources", []))
-    topics = {post["output"]: set(post["metadata"].get("tags") or []) - sources for post in posts}
+    sources = set(repo.tag_groups.get("sources", []))
+    topics = {post.output: set(post.metadata.get("tags") or []) - sources for post in posts}
     for post in posts:
-        page = site.page(post["output"])
-        nexts = {site.resolve(attrs.get("href") or "", post["output"]) for attrs, _ in page.links_with("data-reading-path-next")}
-        related = [site.resolve(attrs.get("href") or "", post["output"]) for attrs, _ in page.links_with("data-related-post")]
-        candidates = {output for output, tags in topics.items() if tags & topics[post["output"]]} - {post["output"]} - nexts
+        page = site.page(post.output)
+        nexts = {site.resolve(attrs.get("href") or "", post.output) for attrs, _ in page.links_with("data-reading-path-next")}
+        related = [site.resolve(attrs.get("href") or "", post.output) for attrs, _ in page.links_with("data-related-post")]
+        candidates = {output for output, tags in topics.items() if tags & topics[post.output]} - {post.output} - nexts
         if len(related) > 3 or len(related) != len(set(related)):
-            failures.append(f"{post['output']}: related posts should list at most three distinct articles")
+            failures.append(f"{post.output}: related posts should list at most three distinct articles")
         for target in related:
             if target not in candidates:
-                failures.append(f"{post['output']}: related post {target} should be another article sharing a topic tag, not a next read")
+                failures.append(f"{post.output}: related post {target} should be another article sharing a topic tag, not a next read")
         if candidates and not related:
-            failures.append(f"{post['output']}: related posts are missing although other articles share its topic tags")
+            failures.append(f"{post.output}: related posts are missing although other articles share its topic tags")
 
 
-def check_post_neighbours(site: Site, posts: list[dict], failures: list[str]) -> None:
+def check_post_neighbours(site: Site, posts: list[Post], failures: list[str]) -> None:
     """Each article links the closest older and newer articles; articles sharing its date may sit on either side."""
     date_of = {}
     for post in posts:
         try:
-            date_of[post["output"]] = aware_datetime(post["metadata"].get("date"))
+            date_of[post.output] = aware_datetime(post.metadata.get("date"))
         except (ValueError, TypeError):
             continue  # check_content.py reports dates without a timezone.
     for output, date in date_of.items():
@@ -314,11 +286,10 @@ def check_post_neighbours(site: Site, posts: list[dict], failures: list[str]) ->
                 failures.append(f"{output}: {side} article should be the closest in time, not {links[0]}")
 
 
-def check_learning_list(site: Site, repo: Path, posts: list[dict], failures: list[str]) -> None:
+def check_learning_list(site: Site, repo: Repository, posts: list[Post], failures: list[str]) -> None:
     """Learning state comes from source metadata; article pages stay free of it."""
-    config = yaml.safe_load((repo / "config/_default/config.yaml").read_text(encoding="utf-8"))
-    edit_base = config["params"]["contentEditURL"].rstrip("/")
-    status_of = {post["slug"]: post["metadata"].get("learning_status", "unmarked") for post in posts}
+    edit_base = repo.config["params"]["contentEditURL"].rstrip("/")
+    status_of = {post.slug: post.metadata.get("learning_status", "unmarked") for post in posts}
     page = site.page("learning/index.html")
     groups = [group["attrs"].get("data-learning-group") for group in page.learning_groups]
     if sorted(groups) != sorted(LEARNING_GROUPS):
@@ -345,18 +316,18 @@ def check_learning_list(site: Site, repo: Path, posts: list[dict], failures: lis
     for attrs, _ in page.links_with("data-learning-edit"):
         edits.setdefault(attrs["data-learning-edit"] or "", []).append(unquote(attrs.get("href") or ""))
     for post in posts:
-        expected = f"{edit_base}/{post['source'].relative_to(repo / 'content').as_posix()}"
-        if edits.get(post["slug"]) != [expected]:
-            failures.append(f"learning/index.html: {post['slug']} needs one GitHub edit link to {expected}")
-        if site.page(post["output"]).learning_controls:
-            failures.append(f"{post['output']}: article pages should not contain learning controls or status")
+        expected = f"{edit_base}/{post.path.relative_to(repo.root / 'content').as_posix()}"
+        if edits.get(post.slug) != [expected]:
+            failures.append(f"learning/index.html: {post.slug} needs one GitHub edit link to {expected}")
+        if site.page(post.output).learning_controls:
+            failures.append(f"{post.output}: article pages should not contain learning controls or status")
     pending = str(sum(status == "pending" for status in status_of.values()))
     nav = site.page("index.html").links_with("data-learning-nav")
     if len(nav) != 1 or nav[0][0].get("data-pending-count") != pending or site.resolve(nav[0][0].get("href") or "", "index.html") != "learning/index.html":
         failures.append(f"index.html: sidebar should link to the learning list with pending count {pending}")
 
 
-def check_legacy_entries(site: Site, repo: Path, failures: list[str]) -> None:
+def check_legacy_entries(site: Site, repo: Repository, failures: list[str]) -> None:
     """Retired entries keep working: /posts/ redirects to the home page, retired tag pages redirect
     to a category or keep listing their posts."""
     for path in ("posts/index.html", *sorted(
@@ -366,8 +337,8 @@ def check_legacy_entries(site: Site, repo: Path, failures: list[str]) -> None:
         page = site.page(path) if site.exists(path) else None
         if not (page and page.is_redirect and site.same_url(page.canonical_url, site.url_of(target)) and site.exists(target)):
             failures.append(f"{path}: should redirect to {site.url_of(target)}")
-    for index in sorted((repo / "content/tags").glob("*/_index.md")):
-        metadata, _ = read_markdown(index)
+    for index in sorted((repo.root / "content/tags").glob("*/_index.md")):
+        metadata, _ = repo.read(index)
         tag = index.parent.name
         if category := metadata.get("legacyCategory"):
             pagers = sorted(
@@ -386,25 +357,25 @@ def check_legacy_entries(site: Site, repo: Path, failures: list[str]) -> None:
                 failures.append(f"{path}: should keep linking to posts/{slug}/")
 
 
-def check_site(site_dir: Path, repo: Path = REPO, base_url: str | None = None) -> list[str]:
+def check_site(site_dir: Path, repo: Repository | None = None, base_url: str | None = None) -> list[str]:
     failures: list[str] = []
     site = Site(site_dir)
-    config = yaml.safe_load((repo / "config/_default/config.yaml").read_text(encoding="utf-8"))
-    expected_home = base_url or config["baseURL"]
+    repo = repo or Repository(REPO)
+    expected_home = base_url or repo.config["baseURL"]
     if site.home_url.rstrip("/") != expected_home.rstrip("/"):
         return [f"index.html: canonical URL should be the site base URL {expected_home}"]
-    categories = load_categories(repo)
     posts = generated_posts(site, repo, failures)
-    check_required_outputs(site, categories, failures)
+    check_articles(site, repo, failures)
+    check_required_outputs(site, repo, failures)
     check_canonicals(site, failures)
-    check_languages(site, config.get("languageCode"), failures)
+    check_languages(site, repo.config.get("languageCode"), failures)
     check_local_references(site, failures)
     check_sitemap(site, failures)
     check_structured_data(site, posts, failures)
-    check_search_index(site, repo, posts, categories, failures)
-    check_article_types(site, repo, posts, categories, failures)
-    check_source_lines(site, repo, posts, categories, failures)
-    check_copy_buttons(site, repo, posts, categories, failures)
+    check_search_index(site, posts, failures)
+    check_article_types(site, posts, failures)
+    check_source_lines(site, posts, failures)
+    check_copy_buttons(site, posts, failures)
     check_reading_paths(site, repo, failures)
     check_related_posts(site, repo, posts, failures)
     check_post_neighbours(site, posts, failures)

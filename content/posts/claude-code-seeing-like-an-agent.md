@@ -6,9 +6,6 @@ summary: "Claude Code 团队通过提问工具、任务管理和搜索接口的�
 description: "解读 AskUserQuestion、TodoWrite 到 Tasks、渐进披露和 Guide 子 Agent 的设计经验。"
 tags: ["agentic-coding", "agent", "harness-engineering"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

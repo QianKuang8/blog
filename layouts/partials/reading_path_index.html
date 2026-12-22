@@ -1,0 +1,15 @@
+{{- /* Every reading path in data/reading_paths.json as a dict: its definition (path), topic page (topic),
+  short name for navigation (label) and number of articles (count). The same for all pages, so
+  callers use partialCached. */ -}}
+{{- $index := slice -}}
+{{- range $path := hugo.Data.reading_paths.paths -}}
+  {{- $count := 0 -}}
+  {{- range .groups }}{{ $count = add $count (len .entries) }}{{ end -}}
+  {{- with site.GetPage .topic -}}
+    {{- $label := replaceRE "：.*$| ?(阅读路径|课程笔记目录)$" "" .Title -}}
+    {{- $index = $index | append (dict "path" $path "topic" . "label" $label "count" $count) -}}
+  {{- else -}}
+    {{- errorf "reading path topic %q does not exist" $path.topic -}}
+  {{- end -}}
+{{- end -}}
+{{- return $index -}}

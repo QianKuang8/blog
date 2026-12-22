@@ -12,10 +12,6 @@
   --line: rgba(33, 32, 28, .12);
   --surface: #efede8;
   --elev: #fff;
-  --primary: var(--ink);
-  --secondary: var(--muted);
-  --border: var(--line);
-  --code-bg: var(--surface);
   /* Type scale: meta, interface, secondary copy, list copy, article body, then three title sizes. */
   --fs-xs: 12px;
   --fs-sm: 13px;

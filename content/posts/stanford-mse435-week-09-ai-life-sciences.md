@@ -6,9 +6,6 @@ summary: "Chai 改进分子候选，通用 Agent 组织工具、实验与反馈�
 description: "解读 Stanford MS&E 435 Week 9：分子 CAD、Claude 研发外循环、药物发现全链条、zero-shot 设计、实验杰文斯悖论与工具经济"
 tags: ["model-engineering", "行业动向"]
 categories: ["视频笔记"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: pending
 ---
 

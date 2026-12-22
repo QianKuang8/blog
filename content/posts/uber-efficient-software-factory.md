@@ -6,9 +6,6 @@ summary: "Uber 把 Agent 成本拆到模型选择、工具调用和上下文路�
 description: "解读 Uber 软件工厂如何通过真实任务评测、Code-mode 和上下文工程降低 Agent 成本，并分析这些做法的适用条件。"
 tags: ["caching-and-cost", "harness-engineering", "context-engineering", "uber"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

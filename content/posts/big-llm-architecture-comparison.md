@@ -6,9 +6,6 @@ summary: "GQA、MLA、MoE 和混合注意力优化的是不同资源。本文从
 description: "基于 Sebastian Raschka 的架构比较，解释注意力、MoE、归一化与多 token 预测的机制边界。"
 tags: ["model-engineering", "行业动向"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

@@ -6,9 +6,6 @@ summary: "Riba 对 skill-creator 的拆解展示了两条评估线：Skill 能�
 description: "解读 2026 年 2 月版 skill-creator 的任务评估、基准比较、描述优化与人工反馈。"
 tags: ["skills", "evals"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

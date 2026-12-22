@@ -6,9 +6,6 @@ summary: "Muse 把执行环境、凭证和授权放进彼此隔离的组件。�
 description: "解读 Meta Muse 的 runtime cell、Sentinel 授权、凭证替身、tainted egress 和浏览器防护，分析个人 Agent 的权限划分与工程取舍。"
 tags: ["agent", "harness-engineering"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 ---
 
 一个能读邮件、操作浏览器和执行 shell 的个人 Agent，会同时接触私人数据与外部不可信内容。一封邮件或一个网页里的恶意指令，可能诱导它调用原本合法的工具。即使模型已经接受反提示注入训练，系统仍要回答：当模型判断出错，谁能阻止下一步动作？

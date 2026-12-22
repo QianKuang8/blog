@@ -7,7 +7,7 @@ import argparse
 from pathlib import Path
 import sys
 
-from check_content import public_record
+from content_model import public_record
 
 
 REPO = Path(__file__).resolve().parents[1]

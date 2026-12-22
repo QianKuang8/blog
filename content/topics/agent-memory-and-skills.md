@@ -3,12 +3,9 @@ title: "Agent 记忆与 Skill 阅读路径"
 description: "从 Computer History、文件上下文和桌面演示，读到 Skill 的组织、复用与评估。"
 summary: "围绕找回工作与复用方法，分清活动历史、当前上下文和 Skill 各自承担什么作用。"
 lastmod: '2026-10-29T17:24:00+08:00'
-hideMeta: true
-showToc: true
-isCJKLanguage: true
 ---
 
-午饭后怎样接着做上午的工作？每周重复的操作，又怎样变成下次可以调用的方法？这条路径的 10 篇文章先看 Agent 怎样找回工作线索，再看方法怎样写成 Skill、组织和复用，最后看怎样检查一份 Skill 是否有效。
+午饭后怎样接着做上午的工作？每周重复的操作，又怎样变成下次可以调用的方法？这条路径的 {{< reading_path_count >}} 篇文章先看 Agent 怎样找回工作线索，再看方法怎样写成 Skill、组织和复用，最后看怎样检查一份 Skill 是否有效。
 
 ## 先分清几篇相近的文章
 

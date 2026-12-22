@@ -6,9 +6,6 @@ summary: "从产物、Harness 和模型参数三类改进对象出发，理解�
 description: "解读 Agent 自进化的三类路径、RHI 的反馈机制，以及判断收益能否迁移、是否具有递归性质的评测边界。"
 tags: ["agent", "harness-engineering"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 ---
 
 Agent 修复代码后测试通过，把失败经验写进 Skill，或者生成训练数据并更新参数，都可能被称为“自进化”。这些过程改变的对象和能证明的事情各不相同。把它们放在一起讨论之前，需要知道：什么被改了，改动由什么反馈驱动，又怎样确认后续任务确实受益。

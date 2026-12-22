@@ -6,9 +6,6 @@ summary: "整理 Skill Creator、Superpowers、Grill Me 与个人 GitHub KB 的�
 description: "面向重复工作选择 Agent Skills，并保留一个本地 GitHub 仓库知识库的历史创建需求。"
 tags: ["skills"]
 categories: ["原创文章"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

@@ -6,9 +6,6 @@ summary: "从 Tibo 的访谈出发，沿产品编排、推理基础设施和反�
 description: "解读 Tibo 关于 AI agent、ChatGPT 与 Codex 合流、系统级递归改进、ultra-fast 和能力普及的访谈"
 tags: ["agent", "行业动向"]
 categories: ["视频笔记"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

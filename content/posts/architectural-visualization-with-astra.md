@@ -6,9 +6,6 @@ summary: "Thomas Ricouard 让 Astra 从一句描述起，在 Blender 里建出�
 description: "解读 OpenAI 的 Astra 建筑可视化案例：平面图、几何视图、渲染自查、镜头导览和 Blender 到 Unreal 的迁移各自检查什么。"
 tags: ["agentic-coding", "harness-engineering", "openai"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

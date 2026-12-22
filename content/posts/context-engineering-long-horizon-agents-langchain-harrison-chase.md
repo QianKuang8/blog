@@ -6,9 +6,6 @@ summary: "长程 Agent 每一步都可能改变后续输入。Harrison Chase 从
 description: "基于 Harrison Chase 访谈转录，解读长程 Agent 的上下文管理、评估反馈和工作区交互。"
 tags: ["agent", "context-engineering", "harness-engineering"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

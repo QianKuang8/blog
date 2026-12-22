@@ -6,9 +6,6 @@ summary: "从 Anthropic 的成本优化文章出发，理解缓存复用、提�
 description: "围绕 Claude Platform 的缓存、指令与 effort，梳理任务成本的来源、评估方法和适用边界。"
 tags: ["context-engineering", "prompt-engineering", "caching-and-cost", "anthropic"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

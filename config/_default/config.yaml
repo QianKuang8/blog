@@ -1,5 +1,6 @@
 baseURL: https://qiankuang8.github.io/blog/
 defaultContentLanguage: zh
+hasCJKLanguage: true
 languageCode: zh-CN
 title: Qian's Blog
 pagination:
@@ -11,6 +12,9 @@ buildFuture: false
 buildExpired: false
 capitalizeListTitles: false
 disableKinds: ["rss"] # the site has no RSS feed by decision; see AGENTS.md
+
+build:
+  noJSConfigInAssets: true # an editor aid that js.Build would otherwise write into assets/
 
 markup:
   goldmark:
@@ -31,6 +35,7 @@ params:
   images: ["site-card.png"]
   DateFormat: "2006-01-02"
   ShowReadingTime: true
+  showToc: true
 
   homeInfoParams:
     Content: "记录 AI 工程、Coding Agent、Context Engineering 和一些个人折腾。"

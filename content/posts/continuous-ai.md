@@ -6,9 +6,6 @@ summary: "GitHub Next 用 Continuous AI 描述持续参与文档、Issue 和 CI 
 description: "解读 Continuous AI 的事件驱动协作、Actions 与模型调用分工，以及人工监督边界。"
 tags: ["agent", "行业动向", "github"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

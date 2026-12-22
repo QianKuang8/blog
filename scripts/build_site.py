@@ -10,6 +10,7 @@ import sys
 import tempfile
 
 from check_content import style_warnings, validate_content
+from content_model import Repository
 
 
 def build_site(repo: Path, base_url: str | None = None) -> None:
@@ -17,10 +18,11 @@ def build_site(repo: Path, base_url: str | None = None) -> None:
     destination = repo / "public"
     if destination.is_symlink() or (destination.exists() and not destination.is_dir()):
         raise ValueError("public must be a directory, not a symlink or file")
-    failures = validate_content(repo, base_url=base_url)
+    source = Repository(repo)
+    failures = validate_content(source, base_url)
     if failures:
         raise ValueError("Content validation failed:\n" + "\n".join(f"- {failure}" for failure in failures))
-    for warning in style_warnings(repo):
+    for warning in style_warnings(source):
         print(f"Style warning: {warning}", file=sys.stderr)
     # Keep staging beside public so renames stay on the same filesystem.
     with tempfile.TemporaryDirectory(prefix=".public-build-", dir=repo) as staging:
@@ -30,9 +32,6 @@ def build_site(repo: Path, base_url: str | None = None) -> None:
         if base_url:
             command.extend(["--baseURL", base_url])
         subprocess.run(command, cwd=repo, check=True)
-        failures = validate_content(repo, output, base_url)
-        if failures:
-            raise ValueError("Content validation failed:\n" + "\n".join(f"- {failure}" for failure in failures))
         check = [sys.executable, str(repo / "scripts/check_site.py"), str(output)]
         if base_url:
             check.extend(["--base-url", base_url])

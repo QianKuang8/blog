@@ -6,9 +6,6 @@ summary: "Lulu Cheng Meservey 用跨文化经历和公司案例解释，怎样�
 description: "解读 Lulu Cheng Meservey 的沟通战略：Go Direct、宣言作为承诺装置、Jetsons 原则、真实性信号与长期复利"
 tags: []
 categories: ["视频笔记"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: pending
 ---
 

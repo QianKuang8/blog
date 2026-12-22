@@ -6,9 +6,6 @@ summary: "换用 GPT-6 Astra 时，OpenAI 建议重新检查积累下来的 Skil
 description: "解读 OpenAI 关于 GPT-6 Astra 的指令整理建议：Skill 描述与渐进披露、AGENTS.md 的按需读取与授权、限制性措辞的调整，以及用完成标准避免过早停下。"
 tags: ["skills", "prompt-engineering", "context-engineering", "openai"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

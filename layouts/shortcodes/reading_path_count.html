@@ -1,0 +1,3 @@
+{{- /* Number of articles in this topic's reading path, for use in the page's own text. */ -}}
+{{- $path := index (where (partialCached "reading_path_index.html" site) "topic.Path" .Page.Path) 0 -}}
+{{- $path.count -}}

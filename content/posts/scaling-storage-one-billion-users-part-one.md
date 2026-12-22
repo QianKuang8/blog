@@ -6,9 +6,6 @@ summary: "Habitat 从共享客户端库改成独立服务时，团队明知 Pyth
 description: "解读 OpenAI Habitat 存储平台系列的第一篇：从客户端库改成服务的原因、Python 服务的尾延迟排查、连接池与下游连接压力、受限的 NoSQL API，以及改写成 Rust 的结果。"
 tags: ["架构迁移", "openai"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

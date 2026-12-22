@@ -6,9 +6,6 @@ summary: "OpenAI 的内部产品实验把工具、知识、架构约束和反馈
 description: "解读 OpenAI 2026 年 2 月的 Harness Engineering 实验，包括运行反馈、仓库知识和持续治理。"
 tags: ["harness-engineering", "agentic-coding", "openai"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

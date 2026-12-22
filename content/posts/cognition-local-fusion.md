@@ -6,9 +6,6 @@ summary: "Cognition 的 Fusion 让规划审查与代码执行分工，并保留�
 description: "解读 Devin Fusion 的 Lead–Sidekick 架构，讨论双 Agent 如何交换任务与结果，以及怎样结合质量衡量降本收益。"
 tags: ["agentic-coding", "harness-engineering", "caching-and-cost"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

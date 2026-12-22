@@ -6,9 +6,6 @@ summary: "Cursor 从请求组装、缓存复用和子 Agent 委派入手，报�
 description: "解读 Cursor 的系统提示精简、工具按需加载、缓存前缀布局、稀疏行号和子 Agent 调度取舍。"
 tags: ["context-engineering", "harness-engineering", "caching-and-cost", "cursor"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 ---
 
 Agent 连续工作几十轮时，一段工具说明、一份文件内容或一次探索记录，可能随历史被反复送入模型。长任务的成本因此取决于每轮请求装入了什么、哪些内容能复用，以及中间过程是否一直留在主会话里。

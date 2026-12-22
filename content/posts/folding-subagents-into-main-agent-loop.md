@@ -6,9 +6,6 @@ summary: "Anthropic 的 Applied AI 团队发现，企业常让每个团队各建
 description: "解读 Anthropic 关于何时把子 Agent 并入主循环的建议：子 Agent 的适用条件、单 Agent 循环的设计、Skill 与工具的分工，以及分阶段迁移时的评估方法。"
 tags: ["agent", "context-engineering", "skills", "anthropic"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 ---
 
 子 Agent 有自己的上下文、工具和指令，擅长验证、并行工作和按模块隔离权限，Anthropic 自己的多 Agent 研究系统也在用。但 Diane Sarkis 在[《Building agents: When to fold subagents into your main agent loop》](https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop)里写到，Anthropic 的 Applied AI 团队在企业部署中反复看到另一种情况：把路由器、规划器和领域子 Agent 并入主循环，效果反而更好。在几家企业部署的对比里，带 Skill 的单 Agent 在质量上常常同时胜过“一个提示词包办一切”和子 Agent 两种设计，单任务的成本和延迟也常常更低。

@@ -6,9 +6,6 @@ summary: "Router 维护跨任务的连续性，Worker 隔离执行，已归属�
 description: "解读 Super-agent 的双层架构、事件直通、上下文召回、异步交互与持久运行，并核对其调度实验的适用条件。"
 tags: ["agent", "harness-engineering", "context-engineering"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 ---
 
 一个 Agent 能独立修复问题之后，人仍可能忙于另一类工作：在群聊、代码评审和多个会话之间找回进度，转述刚刚改变的要求，再提醒正在执行的任务。DeepSeek Harness 团队的 [Super-agent 设计探索：迈向更自主的 Agent 系统](https://mp.weixin.qq.com/s/zoS7GlReWPhfCjENGxXCdg) 关注的正是这部分组织成本。文章由 Yujia Qiao 撰写，讨论团队内部实践形成的架构思路；微信原页无法访问，本文依据 [UIED 同文转载](https://www.uied.cn/posts/922127) 阅读。

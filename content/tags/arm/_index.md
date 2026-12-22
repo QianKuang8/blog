@@ -1,4 +1,3 @@
 ---
 title: "ARM"
-hideMeta: true
 ---

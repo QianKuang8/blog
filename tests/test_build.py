@@ -33,11 +33,8 @@ lastmod: '2026-01-01T12:00:00+08:00'
 title: Example
 summary: Summary
 description: Description
-author: Qian
 categories: [原创文章]
 tags: []
-isCJKLanguage: true
-showToc: true
 ---
 Article body.
 """

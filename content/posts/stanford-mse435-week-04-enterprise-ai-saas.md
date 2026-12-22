@@ -6,9 +6,6 @@ summary: "连接器原型两天可写，生产交付原先仍需九个月。Ghod
 description: "解读 Stanford MS&E 435 Week 4：AGI 与企业价值差距、软件已死命题、生产率悖论、Amdahl 定律与价值栈"
 tags: ["agent", "行业动向"]
 categories: ["视频笔记"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: pending
 ---
 

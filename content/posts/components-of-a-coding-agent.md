@@ -6,9 +6,6 @@ summary: "仓库上下文、稳定提示、工具校验、输出压缩、会话�
 description: "解读 Components of A Coding Agent 的上下文、工具、缓存、会话状态和限定范围的委派。"
 tags: ["agentic-coding", "agent", "context-engineering"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

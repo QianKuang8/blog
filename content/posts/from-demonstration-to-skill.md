@@ -6,9 +6,6 @@ summary: "比较 Codex Record & Replay 与 Claude Record a Skill 如何把一次
 description: "从录制证据、Skill 生成、再次执行和安全边界四个方面，比较 Codex Record & Replay 与 Claude Record a Skill。"
 tags: ["skills", "agent"]
 categories: ["原创文章"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

@@ -6,9 +6,6 @@ summary: "Anthropic 用前端设计和全栈应用实验，展示独立 evaluato
 description: "分析长时间应用开发中的 evaluator 校准、sprint contract、上下文交接与 Harness 简化实验。"
 tags: ["harness-engineering", "agentic-coding", "agent", "anthropic"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

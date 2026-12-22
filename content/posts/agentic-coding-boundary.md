@@ -6,9 +6,6 @@ summary: "tisonkun 从实际开发出发讨论过度抽象、测试指标和隐�
 description: "解读 Agentic Coding 在复杂度控制、行为验证、领域知识和代码审查上的限制。"
 tags: ["agentic-coding", "harness-engineering"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

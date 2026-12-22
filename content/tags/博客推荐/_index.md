@@ -1,7 +1,6 @@
 ---
 title: "推荐资源（历史入口）"
 description: "“博客推荐”标签已停用，这里保留原有文章入口。"
-hideMeta: true
 aliases: ["/tags/博客推荐/page/1/"]
 legacyPosts: ["five-agent-skills-i-use-every-day", "prompt-engineering-guide"]
 ---

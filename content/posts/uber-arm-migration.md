@@ -6,9 +6,6 @@ summary: "为了在 Arm 上构建第一个服务，Uber 先用 Bazel 依次重�
 description: "解读 Uber 两篇 Arm 迁移文章：构建栈引导、双架构原生构建、仓库与镜像清理、四种检查手段和目标状态驱动的分批迁移。"
 tags: ["arm", "架构迁移", "uber"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 

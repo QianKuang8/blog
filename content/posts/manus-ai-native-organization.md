@@ -6,9 +6,6 @@ summary: 'Manus 联合创始人张涛复盘研发、产品和市场团队的改�
 description: '解读 Manus 的 AI Native 组织实践：Mono 统一入口、产品经理端到端交付、市场数字同事、共享 Session，以及人均 1 万美元的 AI 开销。'
 tags: ['agent', 'agentic-coding']
 categories: ['好文分享']
-author: 'Qian'
-isCJKLanguage: true
-showToc: true
 ---
 
 9 月 Manus 全力开发 Manus 2.0 时，联合创始人张涛给工程师提了几条需求和 Bug，过一会儿去问进展，看到对方电脑上开着一排 Codex 和 Manus 的 Session。随便点开一个，输入就是他刚在 Slack 上发的需求原文，一字未改。他随后发现，工程师同时推进十几、二十个需求已经是常态。

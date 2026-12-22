@@ -6,9 +6,6 @@ summary: "多 Agent 能同时展开工作，但交付质量还取决于结果交
 description: "从任务产物、上下文分工、状态机、关键路径与独立验证，解读 Agent Team 到 Agent Swarm 的工程取舍。"
 tags: ["agent", "harness-engineering", "context-engineering"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 ---
 
 多个 Agent 同时查资料容易理解；同时写一篇文章、修改一个代码库，最后怎样得到一致的结果？周星星的《Multi-Agent 的新趋势：从 Agent Team 到 Agent Swarm》围绕这个问题梳理了不同系统的尝试。本文依据[青稞社区转载](https://qingkeai.online/blog/%20Multi-Agent-form-Agent-to-Swarm)，并回查其中四份一手材料，重点讨论并行产出之后的交付。

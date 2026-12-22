@@ -6,9 +6,6 @@ summary: "周星星认为 Antigravity CLI 的六种内置编排用途区分清�
 description: "结合原文的验证码、领券、订单导出和结算后端等案例，解读 Antigravity CLI 六种内置 Agent 编排的上下文分配、调度方式与验收安排。"
 tags: ["agentic-coding", "harness-engineering"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 ---
 
 让 AI 在一个会话里写代码，相当于让一个模型单干。任务一复杂，就要靠 Agent 编排让大小不同的模型或多个 Agent 分工：谁定方向、谁分头跑腿、谁挑错验收，同时还要算成本。周星星的看法是，任务形状不同，需要的编排方式完全不同，不存在一套万能解。

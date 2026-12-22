@@ -6,9 +6,6 @@ summary: "全景图 2.0 收录 114 个项目，但名单变化同时受到采样
 description: "解读机器之心的大模型开源生态报道，关注图谱方法、系统分层和指标解释边界。"
 tags: ["行业动向", "agent"]
 categories: ["好文分享"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 learning_status: done
 ---
 
