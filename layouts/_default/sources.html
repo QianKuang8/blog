@@ -1,0 +1,50 @@
+{{- define "main" -}}
+{{- /* Every article with a source record, grouped by publisher or channel; articles by people
+  outside data/publishers.json are grouped by author. Then authors who appear at least twice. */ -}}
+{{- $groups := dict -}}
+{{- $authors := dict -}}
+{{- $total := 0 -}}
+{{- range $page := (where site.RegularPages "Section" "posts").ByDate.Reverse -}}
+  {{- with partial "source_info.html" $page -}}
+    {{- $total = add $total 1 -}}
+    {{- $item := dict "page" $page "info" . -}}
+    {{- $groups = merge $groups (dict .group (index $groups .group | default slice | append $item)) -}}
+    {{- range .authors }}{{ $authors = merge $authors (dict . (index $authors . | default slice | append $item)) }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- $many := slice -}}
+{{- $single := slice -}}
+{{- range $name, $items := $groups -}}
+  {{- $entry := dict "name" (index $items 0 "info" "group") "items" $items "count" (len $items) -}}
+  {{- if gt (len $items) 1 }}{{ $many = $many | append $entry }}{{ else }}{{ $single = $single | append $entry }}{{ end -}}
+{{- end -}}
+<header class="page-head">
+  <h1>{{ .Title }}</h1>
+  <p>{{ $total }} 篇解读与笔记的原始来源，按机构、频道或作者归类。</p>
+</header>
+<div class="column">
+  {{- range sort $many "count" "desc" }}
+  <section class="source-group" id="{{ .name | anchorize }}">
+    <h2>{{ .name }}<span class="count">{{ .count }}</span></h2>
+    <ul>{{ range .items }}{{ partial "source_item.html" . }}{{ end }}</ul>
+  </section>
+  {{- end }}
+  <section class="source-group">
+    <h2>只有一篇的来源<span class="count">{{ len $single }}</span></h2>
+    <ul>{{ range sort $single "name" }}{{ $name := .name }}{{ range .items }}{{ partial "source_item.html" (merge . (dict "name" $name)) }}{{ end }}{{ end }}</ul>
+  </section>
+  <section class="source-group">
+    <h2>跨来源的作者</h2>
+    <ul>
+      {{- range $name, $items := $authors }}
+        {{- $elsewhere := false }}
+        {{- range $items }}{{ if ne (lower .info.group) (lower $name) }}{{ $elsewhere = true }}{{ end }}{{ end }}
+        {{- if and (gt (len $items) 1) $elsewhere }}
+      <li><strong>{{ range (index $items 0).info.authors }}{{ if eq (lower .) (lower $name) }}{{ . }}{{ end }}{{ end }}</strong>
+        <ul>{{ range $items }}<li><a href="{{ .page.RelPermalink }}">{{ .page.Title }}</a></li>{{ end }}</ul></li>
+        {{- end }}
+      {{- end }}
+    </ul>
+  </section>
+</div>
+{{- end -}}

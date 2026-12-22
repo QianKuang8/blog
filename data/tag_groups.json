@@ -5,7 +5,5 @@
     {"id": "models", "title": "模型与产业", "tags": ["model-engineering", "行业动向"]},
     {"id": "software", "title": "软件工程", "tags": ["software-design", "架构迁移", "arm"]}
   ],
-  "sources": ["anthropic", "openai", "langchain", "cursor", "github", "uber", "latent-space"],
-  "other": ["blog", "init"],
-  "retired": ["视频笔记", "博客推荐"]
+  "other": ["blog", "init"]
 }

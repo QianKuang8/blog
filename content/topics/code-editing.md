@@ -1,6 +1,6 @@
 ---
 title: "代码编辑阅读路径"
-description: "从编辑格式、快速应用到下一处编辑预测，串起 Qian's blog 中关于 AI 代码编辑的文章。"
+description: "从编辑格式、快速应用到下一处编辑预测，串起 Qian's Blog 中关于 AI 代码编辑的文章。"
 summary: "模型想好怎样改代码以后，修改怎样准确写回文件、怎样快速应用，下一处编辑又怎样预测。"
 lastmod: "2026-10-26T16:46:44+08:00"
 ---
@@ -13,10 +13,10 @@ lastmod: "2026-10-26T16:46:44+08:00"
 
 | 文章 | 原文 | 侧重 |
 | --- | --- | --- |
-| [Copilot Next Edit Suggestions]({{< relref "/posts/copilot-next-edit-suggestions.md" >}}) | GitHub Next，2023-11 | 原型阶段的交互问题：建议粒度、展示顺序和延迟怎样影响开发者逐步接受 |
-| [Zed Edit Prediction]({{< relref "/posts/zed-edit-prediction.md" >}}) | Antonio Scandurra（Zed），2025-02 | 一个开放模型的完整做法：重写光标附近的片段，监督微调之后再用偏好训练（DPO）抑制误改，靠推测解码和就近部署压低延迟 |
-| [Augment Next Edit]({{< relref "/posts/augment-next-edit.md" >}}) | Jiayi Wei（Augment），2025-02 | 大型代码库里的跨文件建议：意图推断、专用检索器定位、紧凑 diff 生成三段处理 |
-| [Continue Instinct]({{< relref "/posts/continue-instinct.md" >}}) | Adarsh Iyer（Continue），2025-09 | 训练数据从哪里来：把真实编辑序列整理成样本，再用多语言转换和稀疏微调训练 7B 模型 |
+| [Copilot Next Edit Suggestions]({{< relref "/posts/copilot-next-edit-suggestions" >}}) | GitHub Next，2023-11 | 原型阶段的交互问题：建议粒度、展示顺序和延迟怎样影响开发者逐步接受 |
+| [Zed Edit Prediction]({{< relref "/posts/zed-edit-prediction" >}}) | Antonio Scandurra（Zed），2025-02 | 一个开放模型的完整做法：重写光标附近的片段，监督微调之后再用偏好训练（DPO）抑制误改，靠推测解码和就近部署压低延迟 |
+| [Augment Next Edit]({{< relref "/posts/augment-next-edit" >}}) | Jiayi Wei（Augment），2025-02 | 大型代码库里的跨文件建议：意图推断、专用检索器定位、紧凑 diff 生成三段处理 |
+| [Continue Instinct]({{< relref "/posts/continue-instinct" >}}) | Adarsh Iyer（Continue），2025-09 | 训练数据从哪里来：把真实编辑序列整理成样本，再用多语言转换和稀疏微调训练 7B 模型 |
 
 四篇按发布时间排列：Copilot 是提出问题的原型，Zed 和 Continue 公开了模型，Augment 介绍的是产品内部的处理链。Continue 的评估直接拿 Zed 的 Zeta 作对照，两者都基于 Qwen2.5-Coder-7B，可以对照着读。
 
@@ -37,4 +37,4 @@ lastmod: "2026-10-26T16:46:44+08:00"
 ## 继续探索
 
 - [code-editing 标签]({{< relref "/tags/code-editing" >}})
-- [Coding Agent 阅读路径]({{< relref "/topics/coding-agent.md" >}})：继续看编辑之外的执行循环、产品工作流与验收。
+- [Coding Agent 阅读路径]({{< relref "/topics/coding-agent" >}})：继续看编辑之外的执行循环、产品工作流与验收。

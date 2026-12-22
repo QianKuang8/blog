@@ -11,7 +11,7 @@
   {{- end -}}
 {{- end -}}
 {{- if or $older $newer }}
-<nav class="bc-neighbours" aria-label="按时间浏览相邻文章">
+<nav class="neighbours" aria-label="按时间浏览相邻文章">
   <div>
     {{- with $older }}<a href="{{ .RelPermalink }}" rel="prev" data-post-older><span>← 较早一篇</span><strong>{{ .Title }}</strong></a>{{ end -}}
   </div>

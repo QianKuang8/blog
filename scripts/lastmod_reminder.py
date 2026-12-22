@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Remind, without blocking, when a staged article or topic changes its text but keeps lastmod.
 
-AGENTS.md: editing the summary, description or body updates lastmod; title,
+AGENTS.md: editing the summary or body updates lastmod; title,
 tag, category, learning-status and formatting changes keep it. Title-only and
 whitespace-only body changes therefore do not trigger a reminder. Run from the
 pre-commit hook in scripts/hooks/ (enable with `git config core.hooksPath scripts/hooks`).
@@ -19,7 +19,7 @@ import yaml
 from content_model import FRONTMATTER
 
 
-TEXT_FIELDS = ("summary", "description")
+TEXT_FIELDS = ("summary", "description")  # topic pages also have a description
 
 
 def git(repo: Path, *args: str) -> str:
@@ -38,11 +38,11 @@ def split(text: str) -> tuple[dict, str] | None:
 
 
 def reminders(repo: Path) -> list[str]:
-    """Staged modifications of posts and topic pages whose text changed while lastmod did not."""
-    staged = git(repo, "diff", "--cached", "--name-only", "--diff-filter=M", "--", "content/posts", "content/topics")
+    """Staged modifications of articles, topic and concept pages whose text changed while lastmod did not."""
+    staged = git(repo, "diff", "--cached", "--name-only", "--diff-filter=M", "--", "content/posts", "content/topics", "content/concepts")
     found = []
     for path in staged.splitlines():
-        if not path.endswith(".md") or path.endswith("_index.md"):
+        if not path.endswith(".md") or path.endswith("_index.md") or Path(path).name.startswith("source"):
             continue
         before, after = split(git(repo, "show", f"HEAD:{path}")), split(git(repo, "show", f":{path}"))
         if before is None or after is None or str(before[0].get("lastmod")) != str(after[0].get("lastmod")):

@@ -20,15 +20,15 @@ class ContentValidationTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.repo = Path(self.temporary.name)
-        for directory in ("content/posts", "sources/orig", "sources/video", "config/_default", "data", "static/pdfs/standalone"):
+        for directory in ("content/posts/example", "config/_default", "data", "static/pdfs/standalone"):
             (self.repo / directory).mkdir(parents=True)
         for name in ("categories.json", "tag_groups.json"):
             shutil.copy(REPO / "data" / name, self.repo / "data" / name)
         (self.repo / "config/_default/config.yaml").write_text("baseURL: https://example.com/blog/\n")
-        self.post = self.repo / "content/posts/example.md"
+        self.post = self.repo / "content/posts/example/index.md"
         self.metadata = {
             "date": "2026-01-01T12:00:00+08:00", "lastmod": "2026-01-02T12:00:00+08:00",
-            "title": "Example", "summary": "Summary", "description": "Description",
+            "title": "Example", "summary": "Summary",
             "tags": [], "categories": ["原创文章"],
         }
         self.write_post()
@@ -41,7 +41,8 @@ class ContentValidationTests(unittest.TestCase):
 
     def add_source(self, video=False):
         self.metadata["categories"] = ["视频笔记" if video else "好文分享"]
-        self.source = self.repo / "sources" / ("video" if video else "orig") / "example.md"
+        self.metadata["learning_status"] = "pending"
+        self.source = self.post.parent / "source.md"
         self.record = {
             "title": "Original", "source_url": "https://example.com/original",
             "retrieved_at": "2026-01-01T12:00:00+08:00", "description": "Original description",
@@ -58,11 +59,9 @@ class ContentValidationTests(unittest.TestCase):
         self.record.update(source_type="video", channel="Example channel", duration="30:00", pdf_path="standalone/example.pdf")
         self.write_markdown(self.source, self.record, "Chapters and evidence.")
 
-    def add_image(self, name):
-        image = self.repo / "static/images" / name
-        image.parent.mkdir(parents=True, exist_ok=True)
-        image.write_bytes(b"<svg xmlns='http://www.w3.org/2000/svg'/>")
-        return f"/images/{name}"
+    def add_image(self, name="figure.svg"):
+        (self.post.parent / name).write_bytes(b"<svg xmlns='http://www.w3.org/2000/svg'/>")
+        return name
 
     def record_image(self, path, **changes):
         entry = {
@@ -110,6 +109,14 @@ class ContentValidationTests(unittest.TestCase):
         self.post.write_text(self.post.read_text().replace("---\n", "---\ntitle: Duplicate\n", 1))
         self.assert_failure("duplicate YAML key: title")
 
+    def test_published_articles_must_not_be_modified_in_the_future(self):
+        self.metadata["lastmod"] = "2999-01-01T12:00:00+08:00"
+        self.write_post()
+        self.assert_failure("content/posts/example/index.md: lastmod must not be in the future")
+        self.metadata["date"] = self.metadata["lastmod"]
+        self.write_post()
+        self.assertEqual(validate_content(self.repo), [], "a scheduled article may carry its future date")
+
     def test_incomplete_draft_is_allowed_but_string_draft_is_not(self):
         self.write_markdown(self.post, {"draft": True}, "")
         self.assertEqual(validate_content(self.repo), [])
@@ -129,10 +136,21 @@ class ContentValidationTests(unittest.TestCase):
             with self.subTest(status=status):
                 self.metadata["learning_status"] = status
                 self.write_post()
-                self.assertEqual(validate_content(self.repo), [
-                    "content/posts/example.md: learning_status must be pending or done; "
-                    "omit the field for an unmarked article"
-                ])
+                self.assertEqual(validate_content(self.repo), ["content/posts/example/index.md: learning_status must be pending or done"])
+
+    def test_sourced_articles_need_a_learning_status(self):
+        self.add_source()
+        del self.metadata["learning_status"]
+        self.write_post()
+        self.assert_failure("learning_status is required for articles with a source")
+
+    def test_takeaway_is_optional_text(self):
+        for takeaway, valid in (("", True), ("一句收获", True), (None, False), (["x"], False)):
+            with self.subTest(takeaway=takeaway):
+                self.metadata["takeaway"] = takeaway
+                self.write_post()
+                failures = validate_content(self.repo)
+                self.assertEqual(failures, []) if valid else self.assertIn("takeaway must be a string", "\n".join(failures))
 
     def test_learning_status_follows_explicit_draft_exemption(self):
         self.write_markdown(self.post, {"draft": True, "learning_status": "unfinished"}, "")
@@ -145,7 +163,7 @@ class ContentValidationTests(unittest.TestCase):
         self.add_source()
         self.assertEqual(validate_content(self.repo), [])
         self.source.unlink()
-        self.assert_failure("sources/orig/example.md")
+        self.assert_failure("content/posts/example/source.md")
 
     def test_source_metadata_is_required(self):
         self.add_source()
@@ -167,22 +185,37 @@ class ContentValidationTests(unittest.TestCase):
         self.write_markdown(self.source, self.record, "")
         self.assert_failure("source record body must not be empty")
 
-    def test_unused_source_record_fails_unless_related(self):
+    def test_related_records_are_checked_like_the_main_one(self):
         self.add_source()
-        extra = self.repo / "sources/orig/example-part-two.md"
-        self.write_markdown(extra, {**self.record, "title": "Part two"}, "")
-        self.assert_failure("sources/orig/example-part-two.md: no article uses this source record")
-        self.record["related_sources"] = ["example-part-two"]
-        self.write_markdown(self.source, self.record, "")
+        related = self.post.parent / "source-part-two.md"
+        self.write_markdown(related, {**self.record, "title": "Part two"}, "")
         self.assertEqual(validate_content(self.repo), [])
-        del self.record["related_sources"]
-        self.write_markdown(self.source, self.record, "")
-        self.write_markdown(self.post, {"draft": True, "categories": ["好文分享"]}, "")
-        extra.unlink()
-        self.assertEqual(validate_content(self.repo), [])
+        self.write_markdown(related, {**self.record, "title": ""}, "")
+        self.assert_failure("content/posts/example/source-part-two.md: title must be a nonempty string")
+
+    def test_an_articles_folder_holds_only_its_own_files(self):
+        self.add_image("unused.svg")
+        self.assert_failure("content/posts/example/unused.svg: the article does not use this image")
+        self.write_post("![Other](very-unused.svg)")
+        self.assert_failure("content/posts/example/unused.svg: the article does not use this image")
+        for body in ("![Figure](unused.svg)", "![Figure][ref]\n\n[ref]: unused.svg", '<img alt="Figure" src="unused.svg">'):
+            with self.subTest(body=body):
+                self.write_post(body)
+                self.assertEqual(validate_content(self.repo), [])
+        self.add_image(".DS_Store")
+        self.assertEqual(validate_content(self.repo), [], "hidden files are not published")
+        (self.post.parent / "notes.md").write_text("Notes")
+        self.assert_failure("content/posts/example/notes.md: an article's folder holds")
+        (self.post.parent / "notes.md").unlink()
+        self.write_markdown(self.post.parent / "source.md", {"title": "Original"}, "")
+        self.assert_failure("content/posts/example/source.md: articles of this category have no source record")
+
+    def test_an_article_outside_a_folder_is_reported(self):
+        self.write_markdown(self.repo / "content/posts/loose.md", self.metadata)
+        self.assert_failure("content/posts/loose.md: an article is a folder: move it to content/posts/loose/index.md")
 
     def test_fields_shared_by_every_article_stay_in_the_site_config(self):
-        for key, value in (("author", "Qian"), ("showToc", True), ("isCJKLanguage", True)):
+        for key, value in (("author", "Qian"), ("showToc", True), ("description", "Same as the summary")):
             with self.subTest(key=key):
                 self.write_markdown(self.post, {**self.metadata, key: value})
                 self.assert_failure(f"unknown frontmatter keys ['{key}']")
@@ -192,33 +225,20 @@ class ContentValidationTests(unittest.TestCase):
         self.write_post()
         self.assert_failure("unknown frontmatter keys ['origStatus']")
 
-    def test_tags_must_be_registered_and_active(self):
-        for tag, message in (("unregistered", "register new tags"), ("博客推荐", "retired tags")):
-            with self.subTest(tag=tag):
-                self.metadata["tags"] = ["agent", tag]
-                self.write_post()
-                self.assert_failure(message)
+    def test_tags_must_be_registered(self):
+        self.metadata["tags"] = ["agent", "unregistered"]
+        self.write_post()
+        self.assert_failure("register new tags")
 
     def test_links_must_not_hardcode_the_site_path(self):
-        self.add_image("example.svg")
+        self.add_image()
         for body in ("![Figure](/blog/images/example.svg)", '<a href="/blog/posts/other/">Other</a>', "[Home](/blog)",
                      "[Other][ref]\n\n[ref]: /blog/posts/other/", '<img\n  alt="Figure"\n  src="/blog/images/example.svg">'):
             with self.subTest(body=body):
                 self.write_post(body)
                 self.assert_failure("hardcodes the site path /blog")
-        self.write_post("![Figure](/images/example.svg)\n\n`[code](/blog/x)` [Similar](/blogger/)")
+        self.write_post("![Figure](figure.svg)\n\n`[code](/blog/x)` [Similar](/blogger/)")
         self.assertEqual(validate_content(self.repo), [])
-
-    def test_unreferenced_image_file_fails(self):
-        self.add_image("example/unused.png")
-        for body in ("Article body.", "![Other](/images/example/unused.png.svg)"):
-            with self.subTest(body=body):
-                self.write_post(body)
-                self.assert_failure("static/images/example/unused.png: no page uses this image")
-        for body in ("![Figure](/images/example/unused.png)", "![Figure][ref]\n\n[ref]: /images/example/unused.png"):
-            with self.subTest(body=body):
-                self.write_post(body)
-                self.assertEqual(validate_content(self.repo), [])
 
     def test_source_records_state_their_publication_date(self):
         self.add_source()
@@ -283,20 +303,31 @@ class ContentValidationTests(unittest.TestCase):
         self.write_markdown(topic, {"title": "Example path", "lastmod": "2026-01-02"}, "从这里开始读。")
         self.assert_failure("content/topics/example.md: lastmod must be an ISO 8601 datetime with a timezone")
 
-    def test_public_records_match_the_private_archive_when_it_is_cloned(self):
+    def test_concept_pages_need_a_summary_and_follow_the_wording_rules(self):
+        concept = self.repo / "content/concepts/example.md"
+        concept.parent.mkdir(parents=True)
+        metadata = {"title": "Example", "summary": "Summary", "lastmod": "2026-01-02T12:00:00+08:00"}
+        self.write_markdown(concept, metadata, "共识与分歧。")
+        self.assertEqual(validate_content(self.repo), [])
+        self.write_markdown(concept, {**metadata, "summary": ""}, "这才是真正的共识。")
+        self.assert_failure("content/concepts/example.md: summary must be a nonempty string")
+        self.assert_failure("content/concepts/example.md: uses “真正” 1 times")
+
+    def test_every_original_has_its_text_archived_when_the_archive_is_cloned(self):
         self.add_source()
+        self.write_markdown(self.post.parent / "source-part-two.md", self.record, "")
         self.assertEqual(validate_content(self.repo), [])
         archive = self.repo / "sources/archive/orig"
         archive.mkdir(parents=True)
-        self.assert_failure("sources/orig/example.md: the private archive has no sources/archive/orig/example.md")
-        self.write_markdown(archive / "example.md", self.record, "Full archived text.")
+        self.assert_failure("content/posts/example/index.md: the private archive has no sources/archive/orig/example.md")
+        self.assert_failure("the private archive has no sources/archive/orig/part-two.md")
+        for name in ("example", "part-two"):
+            self.write_markdown(archive / f"{name}.md", {}, "Full archived text.")
         self.assertEqual(validate_content(self.repo), [])
-        self.write_markdown(archive / "example.md", {**self.record, "author": "Someone"}, "Full archived text.")
-        self.assert_failure("sources/orig/example.md: differs from the frontmatter of sources/archive/orig/example.md")
         # Book records keep their evidence publicly and have no archived text.
-        self.write_markdown(archive / "example.md", self.record, "Full archived text.")
-        self.write_markdown(self.repo / "sources/orig/book.md", {**self.record, "source_type": "book"}, "Chapter evidence.")
-        self.assertNotIn("sources/orig/book.md: the private archive", "\n".join(validate_content(self.repo)))
+        (archive / "example.md").unlink()
+        self.write_markdown(self.source, {**self.record, "source_type": "book"}, "Chapter evidence.")
+        self.assertEqual(validate_content(self.repo), [])
 
     def test_title_template_is_rejected(self):
         for title in ("CursorBench：把真实开发会话变成评测任务", "AI 研发度量：把规约与验收结果连起来"):
@@ -308,14 +339,9 @@ class ContentValidationTests(unittest.TestCase):
     def test_dense_hedging_is_a_warning_not_a_failure(self):
         self.write_post("这不能说明问题，也不等于结论，并不意味着成立，未必如此。" * 3)
         self.assertEqual(validate_content(self.repo), [])
-        self.assertIn("content/posts/example.md", "\n".join(style_warnings(Repository(self.repo))))
+        self.assertIn("content/posts/example/index.md", "\n".join(style_warnings(Repository(self.repo))))
         self.write_post("这一段只解释机制，写出具体条件和结果。" * 3)
         self.assertEqual(style_warnings(Repository(self.repo)), [])
-
-    def test_hidden_files_under_images_are_not_site_images(self):
-        for name in (".DS_Store", "example/.DS_Store", ".cache/figure.png"):
-            self.add_image(name)
-        self.assertEqual(validate_content(self.repo), [])
 
     def test_title_must_not_repeat_the_original_title(self):
         self.add_source()
@@ -323,24 +349,23 @@ class ContentValidationTests(unittest.TestCase):
             with self.subTest(title=title):
                 self.metadata["title"] = title
                 self.write_post()
-                self.assert_failure("content/posts/example.md: title repeats the original title in sources/orig/example.md")
+                self.assert_failure("content/posts/example/index.md: title repeats the original title in content/posts/example/source.md")
         self.metadata["title"] = "Example Team：the point of the original"
         self.write_post()
         self.assertEqual(validate_content(self.repo), [])
 
     def write_archive(self, body, **changes):
-        """Archive the article privately with the public record's frontmatter (plus changes) and the given text."""
+        """Archive the article's text privately and change its public record."""
         self.record.update(changes)
         self.write_markdown(self.source, self.record, "")
         archive = self.repo / "sources/archive/orig/example.md"
         archive.parent.mkdir(parents=True, exist_ok=True)
         self.write_markdown(archive, self.record, body)
-        return archive
 
     def test_empty_image_note_fails(self):
         self.add_source()
         self.write_archive("Text.", image_note="")
-        self.assert_failure("sources/orig/example.md: image_note must be a nonempty string")
+        self.assert_failure("content/posts/example/source.md: image_note must be a nonempty string")
 
     def test_image_placeholders_without_an_address_fail(self):
         self.add_source()
@@ -352,15 +377,15 @@ class ContentValidationTests(unittest.TestCase):
         self.assertEqual(validate_content(self.repo), [], "alt text and inline mentions are not placeholders")
 
     def test_image_sources_entries_are_validated(self):
-        path = self.add_image("example/figure.png")
+        path = self.add_image()
         self.add_source()
         self.write_post(f"![Figure]({path})\n\n*图 1：原图。*")
         self.record_image(path, title="", source_url="figure.png", retrieved_at="2026-01-01T12:00:00")
-        self.record_image("/images/example/missing.png")
-        self.record_image("static/figure.png")
+        self.record_image("missing.png")
+        self.record_image("/images/figure.png")
         for message in ("image_sources[1].title must be a nonempty string", "image_sources[1].source_url must be an absolute HTTP(S) URL",
                         "image_sources[1].retrieved_at must be an ISO 8601 datetime with a timezone",
-                        "image_sources[2].path does not exist: static/images/example/missing.png", "image_sources[3].path must start with /images/"):
+                        "image_sources[2].path does not exist: missing.png", "image_sources[3].path must be the name of a file in the article's folder"):
             with self.subTest(message=message):
                 self.assert_failure(message)
         self.record["image_sources"] = "figure.png"
@@ -381,7 +406,7 @@ class ContentValidationTests(unittest.TestCase):
     def test_deleted_video_source(self):
         self.add_video()
         self.source.unlink()
-        self.assert_failure("sources/video/example.md")
+        self.assert_failure("content/posts/example/source.md")
 
     def test_missing_pdf(self):
         self.add_video()

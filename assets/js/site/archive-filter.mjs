@@ -6,7 +6,7 @@ export function filterYears(years, category) {
     const counts = new Map();
     for (const section of years) {
         let count = 0;
-        section.querySelectorAll('.bc-index-row').forEach(row => {
+        section.querySelectorAll('.index-row').forEach(row => {
             row.hidden = Boolean(category) && row.dataset.category !== category;
             if (!row.hidden) count += 1;
         });
@@ -26,11 +26,6 @@ export function setupArchiveFilter() {
         const category = buttons.some(button => button.dataset.category === wanted) ? wanted : '';
         buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.category === category)));
         for (const [year, count] of filterYears(years, category)) {
-            const jump = document.querySelector(`.bc-archive-years a[data-archive-year="${year}"]`);
-            if (jump) {
-                jump.hidden = count === 0;
-                jump.setAttribute('aria-label', `${year} 年，共 ${count} 篇文章`);
-            }
             document.querySelectorAll(`[data-archive-year="${year}"] [data-year-count]`).forEach(element => { element.textContent = count; });
         }
         return category;

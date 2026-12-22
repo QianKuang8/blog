@@ -3,6 +3,7 @@ import test, { afterEach } from 'node:test';
 
 import { filterYears } from '../assets/js/site/archive-filter.mjs';
 import { returnTarget, setupBackLink } from '../assets/js/site/back-link.mjs';
+import { crowded } from '../assets/js/site/margin-captions.mjs';
 import { setupPageJump, targetPage } from '../assets/js/site/page-jump.mjs';
 
 const HOME = 'https://example.test/blog/';
@@ -12,13 +13,13 @@ afterEach(() => { for (const name of globals) delete globalThis[name]; });
 
 test('the back link names the list, archive, search, topic or learning page a reader came from', () => {
     for (const [path, label] of [
-        ['', '返回列表'], ['page/3/', '返回列表'], ['categories/%E8%A7%86%E9%A2%91%E7%AC%94%E8%AE%B0/page/2/', '返回列表'],
-        ['tags/', '返回主题浏览'], ['tags/agent/', '返回列表'], ['archives/?category=x', '返回归档'],
-        ['search/?q=cursor', '返回搜索结果'], ['topics/industry/', '返回专题'], ['learning/', '返回学习清单']
+        ['', '返回首页'], ['posts/', '返回列表'], ['posts/page/3/', '返回列表'], ['categories/%E8%A7%86%E9%A2%91%E7%AC%94%E8%AE%B0/page/2/', '返回列表'],
+        ['tags/', '返回标签'], ['tags/agent/', '返回列表'], ['archives/?category=x', '返回归档'],
+        ['search/?q=cursor', '返回搜索结果'], ['topics/industry/', '返回专题'], ['concepts/prompt-caching/', '返回概念'], ['sources/', '返回来源'], ['learning/', '返回学习清单']
     ]) assert.deepEqual(returnTarget(HOME + path, HOME, POST), { href: HOME + path, label }, path);
 });
 
-test('other sites, articles, unknown pages and malformed addresses keep the home link', () => {
+test('other sites, articles, unknown pages and malformed addresses keep the default link', () => {
     for (const referrer of [
         'https://other.test/blog/archives/', 'https://example.test/', 'https://example.test/other/archives/',
         `${HOME}posts/two/`, `${HOME}constructor/`, 'not a url'
@@ -29,7 +30,7 @@ test('other sites, articles, unknown pages and malformed addresses keep the home
 test('the back link is rewritten only when there is somewhere to return to', () => {
     const link = { href: HOME, textContent: '← 全部文章' };
     globalThis.location = { href: POST };
-    globalThis.document = { referrer: '', querySelector: () => link };
+    globalThis.document = { referrer: '', querySelector: () => link, body: { dataset: { home: '/blog/' } } };
     setupBackLink();
     assert.deepEqual(link, { href: HOME, textContent: '← 全部文章' });
     globalThis.document.referrer = `${HOME}archives/`;
@@ -97,4 +98,9 @@ test('the archive filter hides other categories and years left empty', () => {
     assert.deepEqual(years[0].rows.map(row => row.hidden), [false, true, false]);
     assert.deepEqual([...filterYears(years, '')], [['2026', 3], ['2025', 1]]);
     assert.deepEqual(years.map(section => section.hidden), [false, false]);
+});
+
+test('a margin caption that would touch the notes or the caption above returns under its image', () => {
+    const boxes = [[100, 160], [400, 460], [465, 500], [520, 560]].map(([top, bottom]) => ({ top, bottom }));
+    assert.deepEqual(crowded(boxes, 120), [true, false, true, false]);
 });

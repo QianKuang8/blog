@@ -1,0 +1,237 @@
+// Full-text search in the browser: the box on /search/ and the dialog that "/" opens anywhere.
+
+// Every space-separated keyword must occur somewhere; where it occurs decides the rank.
+const FIELDS = [['title', 8], ['source_title', 6], ['tags', 4], ['summary', 2], ['content', 1]];
+const HINT = '多个关键词用空格分开，每个都要出现。';
+
+function queryPattern(query) {
+    const terms = [...new Set([query, ...query.split(/\s+/)].filter(Boolean))];
+    return new RegExp(terms.sort((a, b) => b.length - a.length)
+        .map(term => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'giu');
+}
+
+function appendHighlighted(element, text, query) {
+    let offset = 0;
+    for (const match of text.matchAll(queryPattern(query))) {
+        element.append(document.createTextNode(text.slice(offset, match.index)));
+        const mark = document.createElement('mark');
+        mark.textContent = match[0];
+        element.append(mark);
+        offset = match.index + match[0].length;
+    }
+    element.append(document.createTextNode(text.slice(offset)));
+}
+
+function prepare(data) {
+    return data.map(item => ({
+        item,
+        fields: FIELDS.map(([key, weight]) => [(key === 'tags' ? item.tags.join(' ') : item[key] || '').toLowerCase(), weight])
+    }));
+}
+
+function matches(entries, query) {
+    const terms = [...new Set(query.toLowerCase().split(/\s+/).filter(Boolean))];
+    const found = [];
+    for (const entry of entries) {
+        let score = 0;
+        for (const term of terms) {
+            const best = Math.max(0, ...entry.fields.filter(([text]) => text.includes(term)).map(([, weight]) => weight));
+            if (!best) {
+                score = 0;
+                break;
+            }
+            score += best;
+        }
+        if (score) found.push({ item: entry.item, score, concept: Number(entry.item.category === '概念') });
+    }
+    // Same rank: concepts, which draw several articles together, then newer first.
+    return found
+        .sort((a, b) => b.score - a.score || b.concept - a.concept || (b.item.date || '').localeCompare(a.item.date || ''))
+        .map(result => result.item);
+}
+
+function httpURL(value) {
+    try {
+        const url = new URL(value, location.href);
+        return ['http:', 'https:'].includes(url.protocol) ? url : null;
+    } catch {
+        return null;
+    }
+}
+
+function resultSnippet(item, query) {
+    const texts = [item.summary, item.content].map(text => (text || '').replace(/\s+/g, ' ').trim());
+    const text = texts.find(candidate => queryPattern(query).test(candidate)) ?? texts.find(Boolean);
+    if (!text) return '';
+    const match = queryPattern(query).exec(text);
+    let start = match ? Math.max(0, match.index - 38) : 0;
+    // Keep a UTF-16 surrogate pair intact when an excerpt starts near an emoji.
+    if (start && /[\uDC00-\uDFFF]/.test(text[start])) start -= 1;
+    const excerpt = [...text.slice(start)].slice(0, 120).join('');
+    return (start ? '…' : '') + excerpt + (start + excerpt.length < text.length ? '…' : '');
+}
+
+function createResult(item, query) {
+    const url = httpURL(item.permalink);
+    if (!url) return null;
+    const li = document.createElement('li');
+    li.className = 'search-result';
+    const link = document.createElement('a');
+    link.className = 'search-result-link';
+    link.href = url.href;
+    const heading = document.createElement('h2');
+    appendHighlighted(heading, item.title, query);
+    link.append(heading);
+    const meta = document.createElement('div');
+    meta.className = 'search-result-meta';
+    if (item.category) {
+        const category = document.createElement('span');
+        category.textContent = item.category;
+        meta.append(category);
+    }
+    if (item.date) {
+        const date = document.createElement('time');
+        date.dateTime = item.date;
+        date.textContent = item.date;
+        meta.append(date);
+    }
+    link.append(meta);
+    const snippet = resultSnippet(item, query);
+    if (snippet) {
+        const excerpt = document.createElement('p');
+        excerpt.className = 'search-result-snippet';
+        appendHighlighted(excerpt, snippet, query);
+        link.append(excerpt);
+    }
+    li.append(link);
+    return li;
+}
+
+function validIndex(data) {
+    return Array.isArray(data) && data.every(item => item &&
+        typeof item.title === 'string' && typeof item.permalink === 'string' &&
+        typeof item.summary === 'string' && typeof item.content === 'string' &&
+        Array.isArray(item.tags) && item.tags.every(tag => typeof tag === 'string') &&
+        (!('source_title' in item) || typeof item.source_title === 'string'));
+}
+
+// Runs one search box. With shareable, the query is kept in ?q= so results can be linked.
+// Returns { open }, which loads the index the first time and focuses the field.
+export function createSearch(box, { shareable = false } = {}) {
+    const part = name => box.querySelector(`[data-search-${name}]`);
+    const [input, results, status, retry] = ['input', 'results', 'status', 'retry'].map(part);
+    let entries = [];
+    let state = 'idle';
+    let composing = false;
+    if (shareable) input.value = (new URL(location.href).searchParams.get('q') || '').slice(0, 64);
+
+    function retainQuery(query) {
+        const url = new URL(location.href);
+        if (query) url.searchParams.set('q', query);
+        else url.searchParams.delete('q');
+        if (url.href !== location.href) history.replaceState(null, '', url.href);
+    }
+
+    function search() {
+        results.replaceChildren();
+        const query = input.value.trim();
+        if (shareable) retainQuery(query);
+        if (state !== 'ready') return;
+        if (!query) {
+            status.textContent = HINT;
+            return;
+        }
+        const cards = matches(entries, query).map(item => createResult(item, query)).filter(Boolean);
+        results.append(...cards);
+        status.textContent = cards.length ? `找到 ${cards.length} 条结果` : '没有找到，试试更短的关键词。';
+    }
+
+    async function load() {
+        if (state === 'loading' || state === 'ready') return;
+        state = 'loading';
+        status.textContent = '正在加载搜索…';
+        results.setAttribute('aria-busy', 'true');
+        retry.hidden = true;
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 15000);
+        try {
+            const response = await fetch(box.dataset.indexUrl, { signal: controller.signal });
+            if (!response.ok) throw new Error('Search index unavailable');
+            const data = await response.json();
+            if (!validIndex(data)) throw new Error('Invalid search index');
+            entries = prepare(data);
+            state = 'ready';
+            // A reader can type before the request finishes, or while retrying it.
+            if (!composing) search();
+            else status.textContent = HINT;
+        } catch {
+            state = 'error';
+            results.replaceChildren();
+            status.textContent = '暂时无法搜索，请重试。';
+            retry.hidden = false;
+        } finally {
+            clearTimeout(timeout);
+            results.setAttribute('aria-busy', 'false');
+        }
+    }
+
+    input.addEventListener('compositionstart', () => { composing = true; });
+    input.addEventListener('compositionend', () => { composing = false; search(); });
+    input.addEventListener('input', event => { if (!composing && !event.isComposing) search(); });
+    // Safari's native clear button also emits a search event.
+    input.addEventListener('search', () => { if (!composing) search(); });
+    retry.addEventListener('click', () => { input.focus(); load(); });
+    box.addEventListener('keydown', event => {
+        if (composing || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+        const active = document.activeElement;
+        if (event.key === 'Escape') {
+            // Esc clears a query first; on an empty field it closes the dialog.
+            if (!input.value) return;
+            event.preventDefault();
+            input.value = '';
+            search();
+            input.focus();
+            return;
+        }
+        const links = [...results.querySelectorAll('.search-result-link')];
+        if (!links.length) return;
+        if (event.key === 'Enter' && active === input) {
+            event.preventDefault();
+            links[0].click();
+            return;
+        }
+        if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+        const current = links.indexOf(active);
+        if (active !== input && current === -1) return;
+        event.preventDefault();
+        if (event.key === 'ArrowDown') links[Math.min(current + 1, links.length - 1)].focus();
+        else if (current <= 0) input.focus();
+        else links[current - 1].focus();
+    });
+    return { open() { load(); input.focus(); } };
+}
+
+export function setupSearch() {
+    const box = document.querySelector('[data-search]');
+    if (!box) return;
+    const dialog = document.querySelector('[data-search-dialog]');
+    const search = createSearch(box, { shareable: !dialog });
+    const open = () => {
+        if (dialog && !dialog.open) dialog.showModal();
+        search.open();
+    };
+    if (dialog) dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    else search.open();
+    document.querySelectorAll('[data-search-open]').forEach(link => link.addEventListener('click', event => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        open();
+    }));
+    // "/" searches from anywhere; keys typed into a field are left alone.
+    addEventListener('keydown', event => {
+        if (event.key !== '/' || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]')) return;
+        event.preventDefault();
+        open();
+    });
+}

@@ -1,0 +1,9 @@
+{{- define "main" -}}
+<header class="page-head">
+  <h1>{{ .Title }}</h1>
+  {{- with .Description }}<p>{{ . }}</p>{{ end }}
+</header>
+<div class="concept-grid">
+  {{- range .RegularPages.ByLastmod.Reverse }}{{ partial "concept_card.html" . }}{{ end }}
+</div>
+{{- end -}}

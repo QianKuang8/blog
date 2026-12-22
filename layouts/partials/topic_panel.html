@@ -1,0 +1,11 @@
+<nav class="panel" aria-labelledby="panel-topics">
+  <div class="panel-head">
+    <h2 id="panel-topics">专题</h2>
+    {{- with site.GetPage "/topics" }}<a href="{{ .RelPermalink }}">总览 →</a>{{ end }}
+  </div>
+  <ul>
+    {{- range partialCached "reading_path_index.html" site }}
+    <li><a href="{{ .topic.RelPermalink }}" title="{{ .topic.Params.summary | default .topic.Description }}" aria-label="{{ .topic.Title }}，{{ .count }} 篇文章"><span>{{ .label }}</span><span class="count" aria-hidden="true">{{ .count }}</span></a></li>
+    {{- end }}
+  </ul>
+</nav>

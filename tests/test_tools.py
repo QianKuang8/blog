@@ -41,7 +41,7 @@ class NewPostTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.repo = Path(self.temporary.name)
-        for directory in ("content/posts", "sources/orig", "sources/archive/orig", "config/_default", "data"):
+        for directory in ("content/posts", "sources/archive/orig", "config/_default", "data"):
             (self.repo / directory).mkdir(parents=True)
         for name in ("categories.json", "tag_groups.json"):
             shutil.copy(REPO / "data" / name, self.repo / "data" / name)
@@ -57,15 +57,16 @@ class NewPostTests(unittest.TestCase):
             "description": DEFUDDLE["description"], "retrieved_at": "2026-10-26T18:00:00+08:00", "extractor": "defuddle",
         })
         self.assertIn("## First, label some data", body)
-        public = (self.repo / "sources/orig/product-evals.md").read_text(encoding="utf-8")
-        self.assertEqual(read_markdown(self.repo / "sources/orig/product-evals.md"), (archived, ""))
+        public = (self.repo / "content/posts/product-evals/source.md").read_text(encoding="utf-8")
+        self.assertEqual(read_markdown(self.repo / "content/posts/product-evals/source.md"), (archived, ""))
         self.assertNotIn("three basic steps", public)
-        draft, text = read_markdown(self.repo / "content/posts/product-evals.md")
+        draft, text = read_markdown(self.repo / "content/posts/product-evals/index.md")
         self.assertIs(draft["draft"], True)
         self.assertEqual(draft["categories"], ["好文分享"])
-        self.assertIn("- [Product Evals in Three Simple Steps — Eugene Yan](https://eugeneyan.com/writing/product-evals/)", text)
+        self.assertEqual((draft["learning_status"], draft["takeaway"]), ("pending", ""))
+        self.assertIn("删去这段注释和 draft", text)
         self.assertEqual(self.notes, [])
-        # The draft, its record and the archive satisfy the build checks, archive comparison included.
+        # The draft, its record and the archive satisfy the build checks, archived text included.
         self.assertEqual(validate_content(self.repo), [])
 
     def test_never_overwrites_and_requires_the_archive(self):
@@ -80,7 +81,7 @@ class NewPostTests(unittest.TestCase):
             create_post(self.repo, "Bad Slug", "https://example.com", DEFUDDLE, NOW)
         with self.assertRaisesRegex(ValueError, "no title or no text"):
             create_post(self.repo, "empty", "https://example.com", {**DEFUDDLE, "content": " "}, NOW)
-        self.assertFalse((self.repo / "content/posts/empty.md").exists())
+        self.assertFalse((self.repo / "content/posts/empty").exists())
 
     def test_missing_metadata_is_reported_for_manual_checks(self):
         data = {"title": "Untitled", "content": "Text.", "published": "", "author": ""}
@@ -97,19 +98,19 @@ class NewPostTests(unittest.TestCase):
     def test_draft_lists_the_original_images_and_must_get_its_own_title(self):
         content = "Text.\n\n![Loop](https://example.com/loop.png)\n\n![](https://www.youtube.com/watch?v=abc)\n\n【2†Image†cdn.example.com】\n"
         notes = create_post(self.repo, "pictures", "https://example.com/post", {**DEFUDDLE, "content": content}, NOW)
-        self.assertIn("the original has 1 image(s), listed in the draft: add the useful ones with scripts/add_image.py, or record image_note", notes)
+        self.assertIn("the original has 1 image(s), listed in the draft: add the useful ones with scripts/add_image.py, or say in image_note of source.md why none is used", notes)
         self.assertIn("1 image placeholder(s) have no address: take each image's src from the page and write ![title](URL) in the archive", notes)
-        draft = self.repo / "content/posts/pictures.md"
+        draft = self.repo / "content/posts/pictures/index.md"
         text = draft.read_text(encoding="utf-8")
         self.assertIn("\n   - https://example.com/loop.png\n", text)
         self.assertNotIn("youtube", text)
         self.assertIn("不沿用原题", text)
-        self.assertIn("提取结果里没有图片", (self.repo / "content/posts/product-evals.md").read_text(encoding="utf-8"))
+        self.assertIn("提取结果里没有图片", (self.repo / "content/posts/product-evals/index.md").read_text(encoding="utf-8"))
         # Publishing the draft as generated is caught: the original title and the lost image address
         # (test_articles.py covers the missing figure choice).
-        draft.write_text(text.replace("draft: true\n", "").replace('summary: ""', 'summary: "S"').replace('description: ""', 'description: "D"'), encoding="utf-8")
+        draft.write_text(text.replace("draft: true\n", "").replace('summary: ""', 'summary: "S"'), encoding="utf-8")
         failures = "\n".join(validate_content(self.repo))
-        self.assertIn("content/posts/pictures.md: title repeats the original title", failures)
+        self.assertIn("content/posts/pictures/index.md: title repeats the original title", failures)
         self.assertIn("sources/archive/orig/pictures.md: 1 image placeholder(s) have no address", failures)
 
     def test_publication_dates_and_authors_are_read_from_common_formats(self):
@@ -130,14 +131,15 @@ class AddImageTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.repo = Path(self.temporary.name)
-        for directory in ("content/posts", "sources/orig", "sources/archive/orig", "config/_default", "data"):
+        for directory in ("content/posts", "sources/archive/orig", "config/_default", "data"):
             (self.repo / directory).mkdir(parents=True)
         for name in ("categories.json", "tag_groups.json"):
             shutil.copy(REPO / "data" / name, self.repo / "data" / name)
         (self.repo / "config/_default/config.yaml").write_text("baseURL: https://example.com/blog/\n")
         self.url = "https://eugeneyan.com/writing/product-evals/"
         create_post(self.repo, "product-evals", self.url, DEFUDDLE, NOW)
-        self.archive = self.repo / "sources/archive/orig/product-evals.md"
+        self.folder = self.repo / "content/posts/product-evals"
+        self.source = self.folder / "source.md"
 
     def add(self, name="loop", data=PNG, **changes):
         arguments = {"title": "Eval loop", "source_url": "https://cdn.example.com/loop.webp", "method": "原图文件，未改动", **changes}
@@ -145,31 +147,29 @@ class AddImageTests(unittest.TestCase):
 
     def test_saves_the_bytes_by_their_format_and_records_them(self):
         path, record = self.add()
-        self.assertEqual(path, "/images/product-evals/loop.png", "the extension follows the bytes, not the URL")
-        self.assertEqual((self.repo / "static/images/product-evals/loop.png").read_bytes(), PNG)
+        self.assertEqual(path, "loop.png", "the extension follows the bytes, not the URL")
+        self.assertEqual((self.folder / "loop.png").read_bytes(), PNG)
         entry = {"title": "Eval loop", "path": path, "source_url": "https://cdn.example.com/loop.webp",
                  "method": "原图文件，未改动", "retrieved_at": "2026-10-26T18:00:00+08:00"}
         self.assertEqual(record["image_sources"], [entry])
         self.add("chart", b"\xff\xd8\xff\xe0rest", title="Chart")
-        archived, body = read_markdown(self.archive)
-        self.assertEqual([item["path"] for item in archived["image_sources"]], [path, "/images/product-evals/chart.jpg"])
-        self.assertEqual(archived["title"], DEFUDDLE["title"])
-        self.assertIn("## First, label some data", body)
-        self.assertEqual(read_markdown(self.repo / "sources/orig/product-evals.md"), (archived, ""))
-        # A published article that uses both figures passes the checks, archive comparison included.
-        post = self.repo / "content/posts/product-evals.md"
-        text = post.read_text(encoding="utf-8").replace("draft: true\n", "").replace('summary: ""', 'summary: "S"').replace('description: ""', 'description: "D"')
+        record = read_markdown(self.source)[0]
+        self.assertEqual([item["path"] for item in record["image_sources"]], [path, "chart.jpg"])
+        self.assertEqual(record["title"], DEFUDDLE["title"])
+        # A published article that uses both figures passes the checks, archived text included.
+        post = self.folder / "index.md"
+        text = post.read_text(encoding="utf-8").replace("draft: true\n", "").replace('summary: ""', 'summary: "S"')
         text = text.replace(f'title: "{DEFUDDLE["title"]}"', 'title: "Eugene Yan 的产品评估三步法"')
         figures = "".join(f"![Figure]({image})\n\n*图 {number}：原图，来源：[原文]({self.url})。*\n\n"
-                          for number, image in enumerate((path, "/images/product-evals/chart.jpg"), 1))
-        post.write_text(text.replace("## 原文", figures + "## 原文"), encoding="utf-8")
+                          for number, image in enumerate((path, "chart.jpg"), 1))
+        post.write_text(text + figures, encoding="utf-8")
         self.assertEqual(validate_content(self.repo), [])
 
     def test_refuses_html_existing_files_and_bad_names(self):
         with self.assertRaisesRegex(ValueError, "not a PNG, JPEG, GIF, WebP or SVG file"):
             self.add(data=b"<!DOCTYPE html><html>captcha</html>")
         self.add()
-        with self.assertRaisesRegex(ValueError, "already exists: static/images/product-evals/loop.png"):
+        with self.assertRaisesRegex(ValueError, "already exists: content/posts/product-evals/loop.png"):
             self.add()
         for name in ("Loop", "loop.png", ""):
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, "lowercase letters"):
@@ -178,7 +178,7 @@ class AddImageTests(unittest.TestCase):
             self.add("other", source_url="loop.png")
         with self.assertRaisesRegex(ValueError, "run scripts/new_post.py first"):
             add_image(self.repo, "missing", "loop", PNG, "Title", "https://example.com/a.png", "原图文件，未改动", NOW)
-        self.assertEqual(len(read_markdown(self.archive)[0]["image_sources"]), 1, "failed calls record nothing")
+        self.assertEqual(len(read_markdown(self.source)[0]["image_sources"]), 1, "failed calls record nothing")
 
     def test_appends_to_existing_lists_in_either_indentation(self):
         entry = {"title": "New", "path": "/images/x/new.png", "source_url": "https://example.com/new.png",
@@ -198,34 +198,30 @@ class AddImageTests(unittest.TestCase):
     def test_removes_figures_and_their_records(self):
         self.add()
         self.add("chart", b"\xff\xd8\xff\xe0rest", title="Chart")
-        self.assertEqual(remove_image(self.repo, "product-evals", "loop"), "/images/product-evals/loop.png")
-        self.assertFalse((self.repo / "static/images/product-evals/loop.png").exists())
-        archived = read_markdown(self.archive)[0]
-        self.assertEqual([entry["path"] for entry in archived["image_sources"]], ["/images/product-evals/chart.jpg"])
-        self.assertEqual(read_markdown(self.repo / "sources/orig/product-evals.md"), (archived, ""))
+        self.assertEqual(remove_image(self.repo, "product-evals", "loop"), "loop.png")
+        self.assertFalse((self.folder / "loop.png").exists())
+        self.assertEqual([entry["path"] for entry in read_markdown(self.source)[0]["image_sources"]], ["chart.jpg"])
         # The last figure takes the image_sources key with it; the note says why none is used.
         remove_image(self.repo, "product-evals", "chart.jpg", note="原文只有一张装饰性封面图，不选用。")
-        archived, body = read_markdown(self.archive)
-        self.assertNotIn("image_sources", archived)
-        self.assertEqual(archived["image_note"], "原文只有一张装饰性封面图，不选用。")
-        self.assertIn("## First, label some data", body)
-        self.assertFalse((self.repo / "static/images/product-evals").exists())
+        record = read_markdown(self.source)[0]
+        self.assertNotIn("image_sources", record)
+        self.assertEqual(record["image_note"], "原文只有一张装饰性封面图，不选用。")
         self.assertEqual(validate_content(self.repo), [])
-        with self.assertRaisesRegex(ValueError, "no single image named chart in static/images/product-evals/"):
+        with self.assertRaisesRegex(ValueError, "no single image named chart in content/posts/product-evals/"):
             remove_image(self.repo, "product-evals", "chart")
 
-    def test_remove_waits_until_no_page_uses_the_figure(self):
+    def test_remove_waits_until_the_article_drops_the_figure(self):
         path, _ = self.add()
-        post = self.repo / "content/posts/product-evals.md"
+        post = self.folder / "index.md"
         post.write_text(post.read_text(encoding="utf-8") + f"\n![Eval loop]({path})\n", encoding="utf-8")
-        with self.assertRaisesRegex(ValueError, "still used by content/posts/product-evals.md; remove the figure and its caption"):
+        with self.assertRaisesRegex(ValueError, "loop.png is still used by the article; remove the figure and its caption"):
             remove_image(self.repo, "product-evals", "loop")
-        self.assertTrue((self.repo / "static/images/product-evals/loop.png").exists())
-        self.assertEqual(len(read_markdown(self.archive)[0]["image_sources"]), 1)
+        self.assertTrue((self.folder / "loop.png").exists())
+        self.assertEqual(len(read_markdown(self.source)[0]["image_sources"]), 1)
 
     def test_remove_notices_reference_and_html_images(self):
         path, _ = self.add()
-        post = self.repo / "content/posts/product-evals.md"
+        post = self.folder / "index.md"
         original = post.read_text(encoding="utf-8")
         for markup in (f"![Eval loop][loop]\n\n[loop]: {path}\n", f'<img\n  src="{path}" alt="Eval loop">\n'):
             with self.subTest(markup=markup):
@@ -262,7 +258,7 @@ class LastmodReminderTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.repo = Path(self.temporary.name)
-        self.post = self.repo / "content/posts/example.md"
+        self.post = self.repo / "content/posts/example/index.md"
         self.post.parent.mkdir(parents=True)
         self.metadata = {"lastmod": "2026-01-02T12:00:00+08:00", "title": "Example", "summary": "Summary", "tags": ["agent"]}
         self.write(self.metadata, "First paragraph.\n")
@@ -280,7 +276,7 @@ class LastmodReminderTests(unittest.TestCase):
 
     def test_text_changes_without_lastmod_are_reported(self):
         self.write({**self.metadata, "summary": "New summary"}, "First paragraph, revised.\n")
-        self.assertEqual(reminders(self.repo), ["content/posts/example.md: summary, body changed but lastmod did not"])
+        self.assertEqual(reminders(self.repo), ["content/posts/example/index.md: summary, body changed but lastmod did not"])
 
     def test_metadata_formatting_and_dated_edits_pass_quietly(self):
         for metadata, body in (

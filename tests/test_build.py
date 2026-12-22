@@ -32,20 +32,21 @@ date: '2026-01-01T12:00:00+08:00'
 lastmod: '2026-01-01T12:00:00+08:00'
 title: Example
 summary: Summary
-description: Description
 categories: [原创文章]
 tags: []
 ---
 Article body.
 """
         for name in ("keep", "remove"):
-            (self.repo / f"content/posts/{name}.md").write_text(content)
+            folder = self.repo / "content/posts" / name
+            folder.mkdir()
+            (folder / "index.md").write_text(content)
 
     def test_deleted_article_does_not_survive_rebuild(self):
         build_site(self.repo)
         obsolete = self.repo / "public/posts/remove/index.html"
         self.assertTrue(obsolete.is_file())
-        (self.repo / "content/posts/remove.md").unlink()
+        shutil.rmtree(self.repo / "content/posts/remove")
         build_site(self.repo)
         self.assertFalse(obsolete.exists())
         self.assertTrue((self.repo / "public/posts/keep/index.html").is_file())
@@ -53,7 +54,7 @@ Article body.
     def test_failed_source_validation_preserves_previous_output(self):
         build_site(self.repo)
         previous = (self.repo / "public/posts/keep/index.html").read_bytes()
-        (self.repo / "content/posts/keep.md").write_text("invalid frontmatter")
+        (self.repo / "content/posts/keep/index.md").write_text("invalid frontmatter")
         with self.assertRaisesRegex(ValueError, "Content validation failed"):
             build_site(self.repo)
         self.assertEqual((self.repo / "public/posts/keep/index.html").read_bytes(), previous)
@@ -72,7 +73,7 @@ Article body.
         (self.repo / "public").symlink_to(target, target_is_directory=True)
         with self.assertRaisesRegex(ValueError, "not a symlink"):
             build_site(self.repo)
-        self.assertTrue((target / "posts/keep.md").is_file())
+        self.assertTrue((target / "posts/keep/index.md").is_file())
 
 
 if __name__ == "__main__":

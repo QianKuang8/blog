@@ -4,19 +4,19 @@
 {{- if ne (len $paths) 1 -}}
   {{- errorf "reading_path: expected one path for %s, found %d" $page.Path (len $paths) -}}
 {{- end -}}
-<div class="bc-topic-stages">
+<div class="topic-stages">
 {{- range $paths -}}
   {{- range $index, $group := .groups -}}
-  <section class="bc-stage" aria-labelledby="{{ .title | anchorize }}">
-    <div class="bc-stage-index"><span>{{ printf "%02d" (add $index 1) }}</span></div>
-    <div class="bc-stage-body">
+  <section class="stage" aria-labelledby="{{ .title | anchorize }}">
+    <span class="stage-index" aria-hidden="true">{{ printf "%02d" (add $index 1) }}</span>
+    <div class="stage-body">
       <h2 id="{{ .title | anchorize }}">{{ .title }}</h2>
       <ol>
         {{- range .entries -}}
           {{- $entry := . -}}
           {{- with site.GetPage .post -}}
         <li>
-          {{- with $entry.label }}<span class="bc-course-label">{{ . }}</span>{{ end -}}
+          {{- with $entry.label }}<span class="course-label">{{ . }}</span>{{ end -}}
           <a href="{{ .RelPermalink }}" data-reading-path-post="{{ .File.ContentBaseName }}"><h3>{{ .Title }}</h3></a>
           <p>{{ $entry.reason }}</p>
         </li>

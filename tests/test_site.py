@@ -166,9 +166,9 @@ class ArticleTests(SiteFixture):
     def setUp(self):
         super().setUp()
         for slug, term in (("original", "原创文章"), ("reading", "好文分享"), ("book", "好文分享")):
-            self.write_source(f"content/posts/{slug}.md", f"---\ncategories: ['{term}']\nlearning_status: done\n---\nArticle\n")
+            self.write_source(f"content/posts/{slug}/index.md", f"---\ncategories: ['{term}']\nlearning_status: done\n---\nArticle\n")
             self.write(f"posts/{slug}/index.html", self.article(term, "研究与实践" if slug == "original" else "文章解读"))
-        self.write_source("sources/orig/book.md", "---\nsource_type: book\n---\nBook evidence\n")
+        self.write_source("content/posts/book/source.md", "---\nsource_type: book\n---\nBook evidence\n")
         self.replace("posts/book/index.html", ">文章解读<", ">书籍导读<")
 
     def article(self, term, label, date="2026-01-02T00:00:00+08:00"):
@@ -197,9 +197,12 @@ class ArticleTests(SiteFixture):
         return failures
 
     def test_source_line_links_the_source_record_once(self):
+        self.write("sources/index.html", "")
         self.assertEqual(self.source_line_failures(), [])
-        self.write_source("sources/orig/reading.md", "---\nsource_url: https://example.com/original\n---\n")
+        self.write_source("content/posts/reading/source.md", "---\nsource_url: https://example.com/original\n---\n")
         self.assertIn("posts/reading/index.html: source line should link", "\n".join(self.source_line_failures()))
+        self.assertIn("sources/index.html: should list every article with a source record", "\n".join(self.source_line_failures()))
+        self.write("sources/index.html", '<a data-source-item href="/blog/posts/reading/">Reading</a>')
         line = '<p data-source-line><a href="https://example.com/original" data-source-link>Original</a></p>'
         self.replace("posts/reading/index.html", "</a>", "</a>" + line)
         self.assertEqual(self.source_line_failures(), [])
@@ -230,8 +233,8 @@ class ArticleTests(SiteFixture):
             found = []
             check_site.check_copy_buttons(self.site(), self.posts(), found)
             return found
-        self.write_source("content/posts/reading.md", "---\ntitle: 解读\ncategories: ['好文分享']\n---\nArticle\n")
-        self.write_source("sources/orig/reading.md", "---\ntitle: Original\nsource_url: https://example.com/original\n---\n")
+        self.write_source("content/posts/reading/index.md", "---\ntitle: 解读\ncategories: ['好文分享']\n---\nArticle\n")
+        self.write_source("content/posts/reading/source.md", "---\ntitle: Original\nsource_url: https://example.com/original\n---\n")
         own = '<button data-copy="解读 https://example.org/blog/posts/reading/"></button>'
         original = '<button data-copy="Original https://example.com/original"></button>'
         self.replace("posts/reading/index.html", "</a>", "</a>" + own + original)
@@ -254,14 +257,15 @@ class ArticleTests(SiteFixture):
     def test_search_index_covers_articles_with_category_labels(self):
         items = [self.search_item("original", "研究与实践"), self.search_item("reading", "阅读与解读"),
                  self.search_item("book", "阅读与解读"),
-                 {**self.search_item("topic", "专题"), "permalink": "https://example.org/blog/topics/topic/", "date": ""}]
+                 {**self.search_item("topic", "专题"), "permalink": "https://example.org/blog/topics/topic/", "date": ""},
+                 {**self.search_item("concept", "概念"), "permalink": "https://example.org/blog/concepts/concept/"}]
         self.assertEqual(self.search_failures(items), [])
         self.assertTrue(self.search_failures(items[1:]))
         self.assertTrue(self.search_failures([*items, items[0]]))
         self.assertTrue(self.search_failures([{**items[0], "category": "原创文章"}, *items[1:]]))
 
     def test_search_index_carries_each_articles_source_title(self):
-        self.write_source("sources/orig/reading.md", "---\ntitle: Original\nsource_url: https://example.com/original\n---\n")
+        self.write_source("content/posts/reading/source.md", "---\ntitle: Original\nsource_url: https://example.com/original\n---\n")
         items = [self.search_item("original", "研究与实践"), self.search_item("book", "阅读与解读"),
                  {**self.search_item("reading", "阅读与解读"), "source_title": "Original"}]
         self.assertEqual(self.search_failures(items), [])
@@ -322,9 +326,8 @@ class ReadingPathTests(SiteFixture):
 class RelatedPostTests(SiteFixture):
     def setUp(self):
         super().setUp()
-        shutil.copy(REPO / "data/tag_groups.json", self.repo / "data/tag_groups.json")
-        for slug, tags in (("one", ["agent", "anthropic"]), ("two", ["agent"]), ("three", ["anthropic"]), ("four", ["context-engineering"])):
-            self.write_source(f"content/posts/{slug}.md", f"---\ntitle: {slug}\ncategories: [原创文章]\ntags: {json.dumps(tags)}\n---\nBody.\n")
+        for slug, tags in (("one", ["agent"]), ("two", ["agent"]), ("three", ["evals"]), ("four", ["context-engineering"])):
+            self.write_source(f"content/posts/{slug}/index.md", f"---\ntitle: {slug}\ncategories: [原创文章]\ntags: {json.dumps(tags)}\n---\nBody.\n")
             self.write(f"posts/{slug}/index.html", "")
         self.write("posts/one/index.html", self.related("two"))
         self.write("posts/two/index.html", self.related("one"))
@@ -334,17 +337,17 @@ class RelatedPostTests(SiteFixture):
 
     def failures(self):
         failures = []
-        check_site.check_related_posts(self.site(), self.repository(), self.posts(), failures)
+        check_site.check_related_posts(self.site(), self.posts(), failures)
         return failures
 
-    def test_posts_sharing_topic_tags_link_each_other(self):
+    def test_posts_sharing_tags_link_each_other(self):
         self.assertEqual(self.failures(), [])
 
-    def test_source_tag_alone_or_self_link_does_not_qualify(self):
+    def test_unrelated_articles_and_self_links_do_not_qualify(self):
         for related in (self.related("two", "three"), self.related("one")):
             with self.subTest(related=related):
                 self.write("posts/one/index.html", related)
-                self.assertIn("should be another article sharing a topic tag", "\n".join(self.failures()))
+                self.assertIn("should be another article sharing a tag", "\n".join(self.failures()))
 
     def test_missing_section_and_duplicates_fail(self):
         self.write("posts/two/index.html", "")
@@ -365,7 +368,7 @@ class NeighbourTests(SiteFixture):
         super().setUp()
         dates = {"one": "2026-01-01T10:00:00+08:00", "two": "2026-02-01T10:00:00+08:00", "three": "2026-03-01T10:00:00+08:00"}
         for slug, date in dates.items():
-            self.write_source(f"content/posts/{slug}.md", f"---\ntitle: {slug}\ndate: '{date}'\ncategories: [原创文章]\n---\nBody.\n")
+            self.write_source(f"content/posts/{slug}/index.md", f"---\ntitle: {slug}\ndate: '{date}'\ncategories: [原创文章]\n---\nBody.\n")
         self.write("posts/one/index.html", self.link("newer", "two"))
         self.write("posts/two/index.html", self.link("older", "one") + self.link("newer", "three"))
         self.write("posts/three/index.html", self.link("older", "two"))
@@ -390,7 +393,7 @@ class NeighbourTests(SiteFixture):
         self.assertIn("should link one newer article", "\n".join(self.failures()))
 
     def test_articles_sharing_a_date_may_sit_on_either_side(self):
-        self.write_source("content/posts/four.md", "---\ntitle: four\ndate: '2026-03-01T10:00:00+08:00'\ncategories: [原创文章]\n---\nBody.\n")
+        self.write_source("content/posts/four/index.md", "---\ntitle: four\ndate: '2026-03-01T10:00:00+08:00'\ncategories: [原创文章]\n---\nBody.\n")
         self.write("posts/two/index.html", self.link("older", "one") + self.link("newer", "four"))
         self.write("posts/four/index.html", self.link("older", "two") + self.link("newer", "three"))
         self.write("posts/three/index.html", self.link("older", "four"))
@@ -400,18 +403,20 @@ class NeighbourTests(SiteFixture):
 class LearningListTests(SiteFixture):
     def setUp(self):
         super().setUp()
-        self.posts_status = {"waiting": "pending", "learned": "done", "video": "unmarked"}
+        self.posts_status = {"waiting": "pending", "learned": "done", "video": "done"}
         self.nav = '<nav><a data-learning-nav data-pending-count="1" href="/blog/learning/">学习清单</a></nav>'
         self.write("index.html", '<link rel="canonical" href="https://example.org/blog/">' + self.nav)
         for slug, status in self.posts_status.items():
             filename = "original-filename" if slug == "learned" else slug
             metadata = f"slug: {slug}\n" if filename != slug else ""
-            if status != "unmarked":
-                metadata += f"learning_status: {status}\n"
-            self.write_source(f"content/posts/{filename}.md", f"---\ncategories: ['视频笔记']\n{metadata}---\nArticle\n")
+            metadata += f"learning_status: {status}\n"
+            self.write_source(f"content/posts/{filename}/index.md", f"---\ncategories: ['视频笔记']\n{metadata}---\nArticle\n")
             self.write(f"posts/{slug}/index.html", self.nav + "<article>Article body</article>")
+        # Original articles need no status and stay off the list.
+        self.write_source("content/posts/own/index.md", "---\ncategories: ['原创文章']\n---\nArticle\n")
+        self.write("posts/own/index.html", self.nav)
         # Not generated in this build, so not expected in the list.
-        self.write_source("content/posts/draft.md", "---\ndraft: true\nlearning_status: pending\n---\nDraft\n")
+        self.write_source("content/posts/draft/index.md", "---\ndraft: true\nlearning_status: pending\n---\nDraft\n")
         self.render()
 
     def entry(self, slug):
@@ -420,11 +425,11 @@ class LearningListTests(SiteFixture):
 
     def edit_link(self, slug):
         filename = "original-filename" if slug == "learned" else slug
-        return f'<a data-learning-edit="{slug}" href="https://github.com/QianKuang8/blog/edit/main/content/posts/{filename}.md">Edit</a>'
+        return f'<a data-learning-edit="{slug}" href="https://github.com/QianKuang8/blog/edit/main/content/posts/{filename}/index.md">Edit</a>'
 
     def render(self, assignments=None):
         assignments = assignments or {status: [slug for slug in self.posts_status if self.posts_status[slug] == status]
-                                      for status in ("pending", "done", "unmarked")}
+                                      for status in ("pending", "done")}
         html = self.nav
         for status, slugs in assignments.items():
             tag = "section" if status == "pending" else "details"
@@ -446,13 +451,13 @@ class LearningListTests(SiteFixture):
 
     def test_missing_and_duplicate_articles_are_rejected(self):
         self.replace("learning/index.html", self.entry("video"), "")
-        self.assert_failure("every generated article exactly once")
+        self.assert_failure("every article with a learning_status exactly once")
         self.render()
         self.replace("learning/index.html", self.entry("waiting"), self.entry("waiting") * 2)
-        self.assert_failure("every generated article exactly once")
+        self.assert_failure("every article with a learning_status exactly once")
 
     def test_article_must_be_inside_its_source_status_group(self):
-        self.render({"pending": ["video"], "done": ["learned"], "unmarked": ["waiting"]})
+        self.render({"pending": ["video"], "done": ["learned", "waiting"]})
         self.assert_failure("belongs in the")
         self.render()
         self.replace("learning/index.html", self.entry("waiting"), "")
@@ -473,57 +478,48 @@ class LearningListTests(SiteFixture):
                 self.assert_failure("should not contain learning controls")
 
     def test_edit_link_targets_the_real_source_file_once(self):
-        self.replace("learning/index.html", "/content/posts/original-filename.md", "/content/posts/learned.md")
+        self.replace("learning/index.html", "/content/posts/original-filename/index.md", "/content/posts/learned/index.md")
         self.assert_failure("learned needs one GitHub edit link")
         self.render()
         self.replace("learning/index.html", self.edit_link("waiting"), self.edit_link("waiting") * 2)
         self.assert_failure("waiting needs one GitHub edit link")
 
-    def test_sidebar_pending_count_and_destination_are_checked(self):
+    def test_navigation_pending_count_and_destination_are_checked(self):
         self.replace("index.html", 'data-pending-count="1"', 'data-pending-count="3"')
         self.assert_failure("pending count 1")
         self.replace("index.html", 'data-pending-count="3" href="/blog/learning/"', 'data-pending-count="1" href="/learning/"')
         self.assert_failure("pending count 1")
 
 
-class LegacyEntryTests(SiteFixture):
+class ConceptTests(SiteFixture):
     def setUp(self):
         super().setUp()
-        self.write_source("content/tags/old-video/_index.md", "---\nlegacyCategory: 视频笔记\n---\n")
-        self.write_source("content/tags/old-picks/_index.md", "---\nlegacyPosts: [kept]\n---\n")
-        self.redirect("tags/old-video/index.html", "categories/视频笔记/")
-        self.redirect("tags/old-video/page/2/index.html", "categories/视频笔记/page/2/")
-        self.write("tags/old-picks/index.html", '<a href="/blog/posts/kept/">Kept</a>')
-        self.write("page/2/index.html", '<link rel="canonical" href="https://example.org/blog/page/2/">')
-        self.redirect("posts/index.html", "")
-        self.redirect("posts/page/2/index.html", "page/2/")
-
-    def redirect(self, path, target):
-        url = f"https://example.org/blog/{target}"
-        self.write(path, f'<link rel="canonical" href="{url}"><meta http-equiv="refresh" content="0; url={url}">')
+        link = '<a href="/blog/posts/one/"{}>One</a>'
+        self.write("concepts/example/index.html", f'<div class="post-content">{link.format(' data-preview="One"')}</div>' + link.format(" data-evidence"))
+        self.write("posts/one/index.html", '<a data-concept-link href="/blog/concepts/example/">Example</a>')
 
     def failures(self):
         failures = []
-        check_site.check_legacy_entries(self.site(), self.repository(), failures)
+        check_site.check_concepts(self.site(), failures)
         return failures
 
-    def test_retired_entries_keep_working(self):
+    def test_evidence_and_backlinks_follow_the_links_in_the_text(self):
         self.assertEqual(self.failures(), [])
 
-    def test_wrong_redirect_and_lost_post_are_rejected(self):
-        self.redirect("tags/old-video/page/2/index.html", "categories/视频笔记/")
-        self.write("tags/old-picks/index.html", "")
-        self.assertEqual(len(self.failures()), 2)
+    def test_missing_evidence_or_backlink_is_rejected(self):
+        self.replace("concepts/example/index.html", " data-evidence", "")
+        self.assertIn("evidence should list each article", "\n".join(self.failures()))
+        self.write("posts/one/index.html", "")
+        self.assertIn("posts/one/index.html: related concepts should be ['concepts/example/index.html']", self.failures())
 
-    def test_posts_section_redirects_to_matching_home_page(self):
-        self.redirect("posts/page/2/index.html", "")
-        self.write("posts/index.html", '<link rel="canonical" href="https://example.org/blog/posts/">')
-        self.redirect("posts/page/3/index.html", "page/3/")
-        self.assertEqual(self.failures(), [
-            "posts/index.html: should redirect to https://example.org/blog/",
-            "posts/page/2/index.html: should redirect to https://example.org/blog/page/2/",
-            "posts/page/3/index.html: should redirect to https://example.org/blog/page/3/",
-        ])
+    def test_links_in_the_text_need_a_preview(self):
+        self.replace("concepts/example/index.html", ' data-preview="One"', "")
+        self.assertEqual(self.failures(), ["concepts/example/index.html: links to articles in the text should carry a preview"])
+
+    def test_a_concept_needs_articles_to_draw_on(self):
+        self.write("concepts/example/index.html", '<div class="post-content">Text</div>')
+        self.write("posts/one/index.html", "")
+        self.assertEqual(self.failures(), ["concepts/example/index.html: should link the articles it draws on"])
 
 
 class PageParserTests(unittest.TestCase):
@@ -535,7 +531,7 @@ class PageParserTests(unittest.TestCase):
     def test_figures_take_the_original_file_and_the_italic_paragraph_after_them(self):
         body = (
             '<p><img alt="Outside" src="/x.png"></p><div class="post-content prose">'
-            '<p><a class="bc-image-link" href="/images/a.png"><img src="/images/a_720.webp" alt="A"></a></p><p><em>图 1：<strong>原图</strong>。</em></p>'
+            '<p><a class="image-link" href="/images/a.png"><img src="/images/a_720.webp" alt="A"></a></p><p><em>图 1：<strong>原图</strong>。</em></p>'
             '<p><img src="/images/b.png" alt="B"></p><h2>Heading</h2><p><em>Not a caption.</em></p>'
             '<div><p><img src="/images/c.png" alt></p></div><p><em>Italic</em> and plain.</p>'
             '<pre><code><img src="/images/d.png"><a href="/inert/">x</a></code></pre><p><a href="/kept/">Kept</a></p>'

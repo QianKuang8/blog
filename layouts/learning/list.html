@@ -1,32 +1,21 @@
 {{- define "main" -}}
-{{- $groups := partialCached "learning/pages.html" site site.Language.Lang -}}
-<header class="bc-home-heading bc-learning-heading">
-  <div><h1>{{ .Title }}</h1><p>{{ .Description }}</p></div>
-  <span>我的学习记录</span>
-</header>
-<section class="bc-learning-group" id="learning-pending" data-learning-group="pending" aria-labelledby="learning-pending-heading">
-  <div class="bc-learning-group-heading"><h2 id="learning-pending-heading">待学习</h2><span>{{ len $groups.pending }} 篇</span></div>
-  {{- if $groups.pending }}
-  <ol class="bc-learning-rows">
-    {{- range $index, $page := $groups.pending }}{{ partial "learning/row.html" (dict "page" $page "status" "pending" "number" (add $index 1)) }}{{ end }}
-  </ol>
-  {{- else }}
-  <p class="bc-learning-empty">还没有标记为待学习的文章。可从<a href="#learning-unmarked" data-learning-reveal>未标记</a>中选择下一篇。</p>
-  {{- end }}
-</section>
-{{- range slice (dict "status" "done" "title" "已学习") (dict "status" "unmarked" "title" "未标记") }}
-  {{- $pages := index $groups .status -}}
-  {{- $status := .status -}}
-  <details class="bc-learning-group bc-learning-group--folded" id="learning-{{ $status }}" data-learning-group="{{ $status }}">
-    <summary><span>{{ .title }}</span><span>{{ len $pages }} 篇</span></summary>
-    {{- if $pages }}
-    <ol class="bc-learning-rows">
-      {{- range $index, $page := $pages }}{{ partial "learning/row.html" (dict "page" $page "status" $status "number" (add $index 1)) }}{{ end }}
+{{- $groups := partialCached "learning/pages.html" site -}}
+<div class="column">
+  <header class="page-head">
+    <h1>{{ .Title }}</h1>
+    <p>读完一篇，在 GitHub 把 <code>learning_status</code> 改成 <code>done</code>，再在 <code>takeaway</code> 写一句自己的收获或反对意见；它会显示在文章开头和列表里。</p>
+  </header>
+  <section data-learning-group="pending" aria-labelledby="learning-pending">
+    <div class="section-head"><h2 id="learning-pending">待学习</h2><span class="count">{{ len $groups.pending }}</span></div>
+    <ol class="plain-list">
+      {{- range $groups.pending }}{{ partial "learning/row.html" (dict "page" . "status" "pending") }}{{ else }}<li class="empty">都读完了。</li>{{ end }}
     </ol>
-    {{- else }}
-    <p class="bc-learning-empty">这个分组暂时没有文章。</p>
-    {{- end }}
+  </section>
+  <details class="learning-done" data-learning-group="done">
+    <summary><h2>已学习</h2><span class="count">{{ len $groups.done }}</span></summary>
+    <ol class="plain-list">
+      {{- range $groups.done }}{{ partial "learning/row.html" (dict "page" . "status" "done") }}{{ end }}
+    </ol>
   </details>
-{{- end }}
-<p class="bc-learning-help">未标记表示尚未录入状态，不代表未学习。通过条目右侧的 GitHub 编辑入口修改状态，提交后随站点部署更新。</p>
+</div>
 {{- end -}}

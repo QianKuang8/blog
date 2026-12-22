@@ -1,16 +1,20 @@
 {{- define "main" -}}
-<div class="bc-reading-actions">
-  {{- with site.GetPage "/topics" }}<a href="{{ .RelPermalink }}">← 全部专题</a>{{ end }}
+{{- $index := partialCached "reading_path_index.html" site -}}
+<div class="reading">
+  {{ partial "toc.html" . }}
+  <article class="article">
+    <header class="article-head">
+      <a class="back" href="{{ (site.GetPage "/topics").RelPermalink }}">← 全部专题</a>
+      <h1>{{ .Title }}</h1>
+      {{- with .Description }}<p class="lead">{{ . }}</p>{{ end }}
+    </header>
+    {{ partial "prose.html" . }}
+  </article>
+  <aside class="margin" aria-label="其他专题">
+    <section class="margin-note">
+      <h2>其他专题</h2>
+      <ul>{{ range $index }}{{ if ne .topic $ }}<li><a href="{{ .topic.RelPermalink }}">{{ .label }}</a> <span class="count">{{ .count }}</span></li>{{ end }}{{ end }}</ul>
+    </section>
+  </aside>
 </div>
-<header class="page-header bc-topics-heading">
-  <h1>{{ .Title }}</h1>
-  {{- with .Description }}<p>{{ . }}</p>{{ end }}
-</header>
-{{ partial "topic_links.html" . }}
-<article class="bc-topic-outline">
-  {{- range where (partialCached "reading_path_index.html" site) "topic.Path" .Path }}
-  <div class="bc-outline-heading"><span>{{ len .path.groups }} 个阅读阶段 · {{ .count }} 篇文章</span></div>
-  {{- end }}
-  <div class="post-content prose bc-topic-content">{{ .Content }}</div>
-</article>
 {{- end -}}

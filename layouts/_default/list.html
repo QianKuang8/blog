@@ -1,31 +1,24 @@
 {{- define "main" -}}
 {{- $pages := partial "list_pages.html" . -}}
 {{- $paginator := .Paginate $pages -}}
-<header class="bc-home-heading bc-list-page-heading">
-  <div>
-    <h1>{{ .Title }}</h1>
-    {{- with .Description }}<p>{{ . | plainify }}</p>{{ end }}
-  </div>
-  <form class="bc-search" action="{{ (site.GetPage "/search").RelPermalink }}" method="get" role="search">
-    <input type="search" name="q" placeholder="搜索文章、标签…" aria-label="搜索文章、标签">
-    <button type="submit">搜索</button>
-  </form>
+<header class="page-head">
+  <h1>{{ .Title }}</h1>
+  {{- with .Description }}<p>{{ . | plainify }}</p>{{ end }}
 </header>
-<div class="bc-list-grid">
-  <section class="bc-posts" aria-label="文章列表">
-    {{- with .Content }}<div class="prose bc-list-intro">{{ . }}</div>{{ end }}
-    <div class="bc-list-heading">
-      {{- if eq .Type "categories" }}
-        {{ partial "category_tabs.html" . }}
+<div class="with-rail">
+  <section aria-label="文章列表">
+    <div class="tab-bar">
+      {{- if eq .Type "tags" }}
+        <a class="back" href="{{ (site.GetPage "/tags").RelPermalink }}">← 全部标签</a>
       {{- else }}
-        <a class="bc-back" href="{{ (site.GetPage "/tags").RelPermalink }}">← 主题浏览</a>
+        {{ partial "category_tabs.html" . }}
       {{- end }}
       <span>{{ len $pages }} 篇</span>
     </div>
     {{- range $paginator.Pages }}
       {{ partial "post_row.html" (dict "page" .) }}
     {{- else }}
-      <p class="bc-empty">这个分类下还没有文章。</p>
+      <p class="empty">这里还没有文章。</p>
     {{- end }}
     {{ partial "pagination.html" $paginator }}
   </section>

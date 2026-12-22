@@ -13,12 +13,13 @@ import re
 import subprocess
 from urllib.parse import unquote, urlsplit
 
+from check_content import archived_text
 from content_model import Post, Repository, archive_images, aware_datetime
 from site_output import Site
 
 
 PDF_REPOSITORY = "https://github.com/QianKuang8/blog-pdfs/blob/"
-# Captions in sourced articles name the figure and how it was obtained (see BLOG_PROMPTS.md).
+# Captions in sourced articles name the figure and how it was obtained (see docs/writing-style.md).
 CAPTION_LABEL = re.compile(r"图 (\d+)：(?:原图|原页面图表截图|局部截取|重绘|本文绘制)[，。]")
 
 
@@ -83,18 +84,19 @@ class ArticleChecker:
     # Figures.
 
     def check_figures(self, post: Post) -> set[str]:
-        """Every image has alt text and is a site image; returns the /images/... paths used."""
+        """Every image has alt text and sits in the article's folder; returns the file names used."""
         used = set()
         for figure in self.site.page(post.output).figures:
             target = self.resolve(figure.source, post)
-            local = target is not None and target.startswith("images/")
-            name = f"/{target}" if local else figure.source
+            folder = post.output.removesuffix("index.html")
+            local = target is not None and target.startswith(folder)
+            name = target.removeprefix(folder) if local else figure.source
             if not figure.alt.strip():
                 self.fail(post.path, f"image {name} needs descriptive alt text")
             if local:
                 used.add(name)
             else:
-                self.fail(post.path, f"image {name} must be stored under static/images/ and written as /images/...")
+                self.fail(post.path, f"image {name} must be stored in the article's folder and written as its file name")
         return used
 
     def check_captions(self, post: Post) -> None:
@@ -113,21 +115,20 @@ class ArticleChecker:
         source = post.record_path
         own = recorded_images(post.record)
         recorded = set(own)
-        related = post.record.get("related_sources")
-        for name in related if isinstance(related, list) else []:
+        for related in post.related_records:
             try:
-                recorded |= recorded_images(self.repo.read(source.parent / f"{name}.md")[0])
+                recorded |= recorded_images(self.repo.read(related)[0])
             except ValueError:
                 continue  # reported by check_content.py
         for path in sorted(used - recorded):
-            self.fail(post.path, f"image {path} is missing from image_sources in {source.relative_to(self.repo.root)}; for articles, record it in the private archive and run scripts/source_record.py")
+            self.fail(post.path, f"image {path} is missing from image_sources in {source.relative_to(self.repo.root)}")
         for path in sorted(own - used):
             self.fail(source, f"image_sources lists {path}, but the article does not use it")
         self.check_image_choice(post, used)
 
     def check_image_choice(self, post: Post, used: set[str]) -> None:
         """An article whose original has images uses some, or says in image_note why none; checked when the private archive is cloned."""
-        archived = self.repo.root / "sources/archive/orig" / post.record_path.name
+        archived = archived_text(self.repo.root, post.slug)
         if used or post.record.get("image_note") or post.is_book or not archived.is_file():
             return
         try:
@@ -135,7 +136,7 @@ class ArticleChecker:
         except ValueError:
             return  # reported by check_content.py
         if originals or placeholders:
-            self.fail(post.path, f"the original has {len(originals) + placeholders} image(s) but the article uses none; add the useful ones with scripts/add_image.py, or record why none is used in image_note in {archived.relative_to(self.repo.root)} and run scripts/source_record.py")
+            self.fail(post.path, f"the original has {len(originals) + placeholders} image(s) but the article uses none; add the useful ones with scripts/add_image.py, or say in image_note of source.md why none is used")
 
     # Video notes and their PDFs.
 

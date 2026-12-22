@@ -1,50 +1,33 @@
 {{- define "main" -}}
 {{- $isPost := eq .Section "posts" -}}
-{{- $hasToc := and (.Param "showToc") (in .TableOfContents "<a href=") -}}
-<div class="bc-reading-actions">
-  {{- if $isPost }}
-    {{- /* site.js points this at the list the reader came from when that list is on this site. */}}
-    <a href="{{ site.Home.RelPermalink }}" data-back-link>← 全部文章</a>
-  {{- else }}
-    <a href="{{ site.Home.RelPermalink }}">← 首页</a>
-  {{- end }}
-  <button type="button" data-focus-toggle aria-pressed="false" hidden>专注阅读 ↗</button>
-</div>
-<div class="bc-reading-grid{{ if not $hasToc }} bc-reading-grid-without-toc{{ end }}">
-  <article class="post-single bc-article">
-    <header class="post-header bc-article-heading">
+<div class="reading">
+  {{ partial "toc.html" . }}
+  <article class="article">
+    <header class="article-head">
       {{- if $isPost }}
-      <div class="post-meta bc-article-meta">{{ partial "post_meta.html" . }}{{ partial "copy_button.html" (dict "text" (printf "%s %s" .Title .Permalink) "label" "复制本文标题和链接" "icon" "link") }}</div>
+      {{- /* site.js points this at the page of this site the reader came from, when it lists articles. */}}
+      <a class="back" href="{{ (site.GetPage "/posts").RelPermalink }}" data-back-link>← 全部文章</a>
       {{- end }}
-      <h1 class="post-title">
-        {{- with findRESubmatch `^(.+?：)(.+)$` .Title 1 -}}
-          {{- index . 0 1 }}<span class="bc-title-sub">{{ index . 0 2 }}{{ if $.Draft }} <span class="bc-draft">草稿</span>{{ end }}</span>
-        {{- else -}}
-          {{ .Title }}{{ if .Draft }} <span class="bc-draft">草稿</span>{{ end }}
-        {{- end -}}
-      </h1>
-      {{- with .Description }}
-      <p class="post-description">{{ . }}</p>
+      {{ partial "article_title.html" . }}
+      {{- if $isPost }}
+      <div class="meta">{{ partial "post_meta.html" . }}{{ partial "copy_button.html" (dict "text" (printf "%s %s" .Title .Permalink) "label" "复制本文标题和链接" "icon" "link") }}</div>
       {{- end }}
-      {{- if $isPost }}{{ partial "source_line.html" . }}{{ end }}
+      {{- with .Params.summary }}<p class="lead">{{ . }}</p>{{ end }}
+      {{- with .Params.takeaway }}<p class="takeaway"><span>我的一句话</span>{{ . }}</p>{{ end }}
     </header>
-    {{- with .Content }}
-    <div class="post-content prose bc-prose">{{ . }}</div>
-    {{- end }}
+    {{ partial "prose.html" . }}
     {{- if $isPost }}
-    <div class="bc-article-end">— 本文完 —</div>
-    {{ partial "reading_paths.html" . }}
-    {{ partial "related_posts.html" . }}
-    <footer class="post-footer bc-article-footer">{{ partial "post_tags.html" . }}</footer>
-    {{ partial "post_neighbours.html" . }}
+    <footer class="article-end">
+      {{ partial "reading_paths.html" . }}
+      <div class="further">
+        {{ partial "related_posts.html" . }}
+        {{ partial "cited_by.html" . }}
+      </div>
+      {{ partial "post_tags.html" . }}
+      {{ partial "post_neighbours.html" . }}
+    </footer>
     {{- end }}
   </article>
-  {{- if $hasToc }}
-  <aside class="bc-toc" aria-label="文章目录">
-    <p>本文目录</p>
-    {{ .TableOfContents }}
-    <a class="bc-toc-top" href="#top">回到顶部 ↑</a>
-  </aside>
-  {{- end }}
+  {{- if $isPost }}{{ partial "article_aside.html" . }}{{ end }}
 </div>
 {{- end -}}

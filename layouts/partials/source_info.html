@@ -1,0 +1,21 @@
+{{- /* An article's source for display: publisher (from data/publishers.json, by domain; a video's
+  channel), authors, and the anchor of its group on /sources/. False without a source record. */ -}}
+{{- $record := partialCached "source_record.html" . .RelPermalink -}}
+{{- $info := false -}}
+{{- with $record.source_url -}}
+  {{- $publisher := "" -}}
+  {{- $isVideo := eq $record.source_type "video" -}}
+  {{- if $isVideo }}{{ $publisher = $record.channel -}}
+  {{- else -}}
+    {{- range hugo.Data.publishers.publishers }}{{ if in .domains $record.domain }}{{ $publisher = .name }}{{ end }}{{ end -}}
+  {{- end -}}
+  {{- $authors := slice -}}
+  {{- if not $isVideo -}}
+    {{- range split (replaceRE "、" ", " ($record.author | default "" | string)) ", " -}}
+      {{- with trim . " " }}{{ if ne . $publisher }}{{ $authors = $authors | append . }}{{ end }}{{ end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $kind := cond $isVideo "原视频" (cond (eq $record.source_type "book") "原书" "原文") -}}
+  {{- $info = dict "record" $record "url" . "kind" $kind "publisher" $publisher "authors" $authors "group" ($publisher | default (index $authors 0) | default $record.domain) -}}
+{{- end -}}
+{{- return $info -}}

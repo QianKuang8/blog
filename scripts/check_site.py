@@ -7,6 +7,7 @@ import argparse
 from datetime import date, timedelta
 import json
 from pathlib import Path
+import re
 import sys
 from urllib.parse import unquote, urljoin, urlsplit
 from xml.etree import ElementTree
@@ -19,9 +20,11 @@ from site_output import Site
 REPO = Path(__file__).resolve().parents[1]
 REQUIRED_OUTPUTS = (
     "index.html", "404.html", "archives/index.html", "categories/index.html", "search/index.html",
-    "tags/index.html", "topics/index.html", "learning/index.html", "robots.txt", "sitemap.xml", "index.json",
+    "tags/index.html", "topics/index.html", "learning/index.html", "posts/index.html", "concepts/index.html", "sources/index.html", "robots.txt", "sitemap.xml", "index.json",
 )
-LEARNING_GROUPS = ("pending", "done", "unmarked")
+LEARNING_GROUPS = ("pending", "done")
+# Sections besides articles that search covers, with the label a result shows.
+GUIDE_SECTIONS = {"topics": "专题", "concepts": "概念"}
 
 
 def generated_posts(site: Site, repo: Repository, failures: list[str]) -> list[Post]:
@@ -165,8 +168,8 @@ def check_search_index(site: Site, posts: list[Post], failures: list[str]) -> No
                 failures.append(f"index.json item {number}: should include the publication date")
             if item.get("source_title", "") != sources.get(url, ""):
                 failures.append(f"index.json item {number}: source_title should be {sources.get(url) or 'empty'}, as in its source record")
-        elif item["category"] != "专题" or "/topics/" not in urlsplit(url).path:
-            failures.append(f"index.json item {number}: should be an article or a topic")
+        elif not any(item["category"] == label and f"/{section}/" in urlsplit(url).path for section, label in GUIDE_SECTIONS.items()):
+            failures.append(f"index.json item {number}: should be an article, a topic or a concept")
     if len(seen) != len(set(seen)):
         failures.append("index.json: should not repeat URLs")
     for url in sorted(set(expected) - set(seen)):
@@ -194,7 +197,10 @@ def check_article_types(site: Site, posts: list[Post], failures: list[str]) -> N
 
 
 def check_source_lines(site: Site, posts: list[Post], failures: list[str]) -> None:
-    """A post with a source record links it once under the heading; other posts show no source line."""
+    """A post with a source record links it once in the margin and appears once on /sources/; other posts do neither."""
+    listed = [site.resolve(attrs.get("href") or "", "sources/index.html") for attrs, _ in site.page("sources/index.html").links_with("data-source-item")]
+    if sorted(map(str, listed)) != sorted(post.output for post in posts if post.record.get("source_url")):
+        failures.append("sources/index.html: should list every article with a source record exactly once")
     for post in posts:
         url = post.record.get("source_url")
         links = [unquote(attrs.get("href") or "") for attrs, _ in site.page(post.output).links_with("data-source-link")]
@@ -245,10 +251,9 @@ def check_reading_paths(site: Site, repo: Repository, failures: list[str]) -> No
             failures.append(f"{post}: reading navigation should match its topic memberships")
 
 
-def check_related_posts(site: Site, repo: Repository, posts: list[Post], failures: list[str]) -> None:
-    """Related posts share a topic tag, skip next reads, and appear whenever a candidate exists."""
-    sources = set(repo.tag_groups.get("sources", []))
-    topics = {post.output: set(post.metadata.get("tags") or []) - sources for post in posts}
+def check_related_posts(site: Site, posts: list[Post], failures: list[str]) -> None:
+    """Related posts share a tag, skip next reads, and appear whenever a candidate exists."""
+    topics = {post.output: set(post.metadata.get("tags") or []) for post in posts}
     for post in posts:
         page = site.page(post.output)
         nexts = {site.resolve(attrs.get("href") or "", post.output) for attrs, _ in page.links_with("data-reading-path-next")}
@@ -258,9 +263,32 @@ def check_related_posts(site: Site, repo: Repository, posts: list[Post], failure
             failures.append(f"{post.output}: related posts should list at most three distinct articles")
         for target in related:
             if target not in candidates:
-                failures.append(f"{post.output}: related post {target} should be another article sharing a topic tag, not a next read")
+                failures.append(f"{post.output}: related post {target} should be another article sharing a tag, not a next read")
         if candidates and not related:
-            failures.append(f"{post.output}: related posts are missing although other articles share its topic tags")
+            failures.append(f"{post.output}: related posts are missing although other articles share its tags")
+
+
+def check_concepts(site: Site, failures: list[str]) -> None:
+    """A concept lists every article its text draws on as evidence, and each of those names the concept."""
+    concepts = {path.parent.relative_to(site.root).as_posix() + "/index.html" for path in site.root.glob("concepts/*/index.html")}
+    named_by: dict[str, set[str]] = {}
+    for concept in sorted(concepts):
+        page = site.page(concept)
+        if len(page.links_with("data-preview")) < len(page.links_with("data-evidence")):
+            failures.append(f"{concept}: links to articles in the text should carry a preview")
+        used = {target for link in page.body_links if (target := site.resolve(link, concept)) and re.fullmatch(r"posts/[^/]+/index\.html", target)}
+        listed = [site.resolve(attrs.get("href") or "", concept) for attrs, _ in page.links_with("data-evidence")]
+        if not used:
+            failures.append(f"{concept}: should link the articles it draws on")
+        if sorted(map(str, listed)) != sorted(used):
+            failures.append(f"{concept}: evidence should list each article linked in the text once")
+        for post in used:
+            named_by.setdefault(post, set()).add(concept)
+    for path in site.root.glob("posts/*/index.html"):
+        post = path.relative_to(site.root).as_posix()
+        names = {site.resolve(attrs.get("href") or "", post) for attrs, _ in site.page(post).links_with("data-concept-link")}
+        if names != named_by.get(post, set()):
+            failures.append(f"{post}: related concepts should be {sorted(named_by.get(post, set())) or 'absent'}")
 
 
 def check_post_neighbours(site: Site, posts: list[Post], failures: list[str]) -> None:
@@ -289,14 +317,15 @@ def check_post_neighbours(site: Site, posts: list[Post], failures: list[str]) ->
 def check_learning_list(site: Site, repo: Repository, posts: list[Post], failures: list[str]) -> None:
     """Learning state comes from source metadata; article pages stay free of it."""
     edit_base = repo.config["params"]["contentEditURL"].rstrip("/")
-    status_of = {post.slug: post.metadata.get("learning_status", "unmarked") for post in posts}
+    tracked = [post for post in posts if "learning_status" in post.metadata]
+    status_of = {post.slug: post.metadata["learning_status"] for post in tracked}
     page = site.page("learning/index.html")
     groups = [group["attrs"].get("data-learning-group") for group in page.learning_groups]
     if sorted(groups) != sorted(LEARNING_GROUPS):
-        failures.append("learning/index.html: should have one pending, done and unmarked group")
+        failures.append("learning/index.html: should have one pending and one done group")
     entries = [attrs.get("data-learning-post") for attrs, _ in page.links_with("data-learning-post")]
     if sorted(entries) != sorted(status_of):
-        failures.append("learning/index.html: should list every generated article exactly once")
+        failures.append("learning/index.html: should list every article with a learning_status exactly once")
     grouped = 0
     for group in page.learning_groups:
         status = group["attrs"].get("data-learning-group")
@@ -315,46 +344,17 @@ def check_learning_list(site: Site, repo: Repository, posts: list[Post], failure
     edits: dict[str, list[str]] = {}
     for attrs, _ in page.links_with("data-learning-edit"):
         edits.setdefault(attrs["data-learning-edit"] or "", []).append(unquote(attrs.get("href") or ""))
-    for post in posts:
+    for post in tracked:
         expected = f"{edit_base}/{post.path.relative_to(repo.root / 'content').as_posix()}"
         if edits.get(post.slug) != [expected]:
             failures.append(f"learning/index.html: {post.slug} needs one GitHub edit link to {expected}")
+    for post in posts:
         if site.page(post.output).learning_controls:
             failures.append(f"{post.output}: article pages should not contain learning controls or status")
     pending = str(sum(status == "pending" for status in status_of.values()))
     nav = site.page("index.html").links_with("data-learning-nav")
     if len(nav) != 1 or nav[0][0].get("data-pending-count") != pending or site.resolve(nav[0][0].get("href") or "", "index.html") != "learning/index.html":
-        failures.append(f"index.html: sidebar should link to the learning list with pending count {pending}")
-
-
-def check_legacy_entries(site: Site, repo: Repository, failures: list[str]) -> None:
-    """Retired entries keep working: /posts/ redirects to the home page, retired tag pages redirect
-    to a category or keep listing their posts."""
-    for path in ("posts/index.html", *sorted(
-        p.relative_to(site.root).as_posix() for p in (site.root / "posts" / "page").glob("*/index.html") if p.parent.name != "1"
-    )):
-        target = path.removeprefix("posts/")
-        page = site.page(path) if site.exists(path) else None
-        if not (page and page.is_redirect and site.same_url(page.canonical_url, site.url_of(target)) and site.exists(target)):
-            failures.append(f"{path}: should redirect to {site.url_of(target)}")
-    for index in sorted((repo.root / "content/tags").glob("*/_index.md")):
-        metadata, _ = repo.read(index)
-        tag = index.parent.name
-        if category := metadata.get("legacyCategory"):
-            pagers = sorted(
-                path.relative_to(site.root).as_posix()
-                for path in (site.root / "tags" / tag / "page").glob("*/index.html")
-                if path.parent.name != "1"
-            )
-            for path in (f"tags/{tag}/index.html", *pagers):
-                target = f"categories/{category}/{path.removeprefix(f'tags/{tag}/')}"
-                page = site.page(path)
-                if not (page.is_redirect and site.same_url(page.canonical_url, site.url_of(target))):
-                    failures.append(f"{path}: should redirect to {site.url_of(target)}")
-        for slug in metadata.get("legacyPosts") or []:
-            path = f"tags/{tag}/index.html"
-            if not any(site.resolve(attrs.get("href") or "", path) == f"posts/{slug}/index.html" for attrs, _ in site.page(path).links):
-                failures.append(f"{path}: should keep linking to posts/{slug}/")
+        failures.append(f"index.html: navigation should link to the learning list with pending count {pending}")
 
 
 def check_site(site_dir: Path, repo: Repository | None = None, base_url: str | None = None) -> list[str]:
@@ -377,10 +377,10 @@ def check_site(site_dir: Path, repo: Repository | None = None, base_url: str | N
     check_source_lines(site, posts, failures)
     check_copy_buttons(site, posts, failures)
     check_reading_paths(site, repo, failures)
-    check_related_posts(site, repo, posts, failures)
+    check_related_posts(site, posts, failures)
+    check_concepts(site, failures)
     check_post_neighbours(site, posts, failures)
     check_learning_list(site, repo, posts, failures)
-    check_legacy_entries(site, repo, failures)
     return failures
 
 

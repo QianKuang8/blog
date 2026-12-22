@@ -15,18 +15,15 @@ from urllib.parse import urlsplit
 
 import yaml
 
-from content_model import (
-    PUBLISHED_DATE, Post, Repository, archive_images, aware_datetime, is_http_url, mentions_image,
-    public_record,
-)
+from content_model import PUBLISHED_DATE, Post, Repository, archive_images, aware_datetime, is_http_url, mentions_file
 
 
 LEARNING_STATUSES = {"pending", "done"}
 # Post frontmatter keys that the templates or Hugo read (compared case-insensitively). Author,
 # table of contents and CJK handling are the same for every article and live in config.yaml.
 POST_KEYS = {
-    "date", "lastmod", "title", "summary", "description", "tags", "categories",
-    "learning_status", "draft", "slug", "aliases",
+    "date", "lastmod", "title", "summary", "tags", "categories",
+    "learning_status", "takeaway", "draft", "slug", "aliases",
 }
 
 
@@ -42,7 +39,7 @@ def without_code(body: str) -> str:
     return re.sub(r"(?<!`)(`+)(?!`)(.*?)\1(?!`)", "", body, flags=re.S)
 
 
-# Wording ruled out by BLOG_PROMPTS.md ("避免的表达"): (pattern, allowed per post, reason).
+# Wording ruled out by docs/writing-style.md ("避免的表达"): (pattern, allowed per post, reason).
 # Code, blockquotes and link text are exempt, so quoted sources and titles keep their words;
 # so are ordinary words that contain the phrase (直接成本, 交接成本, 连成一条线, 模块边界, 边界条件).
 WORDING_LIMITS = (
@@ -72,7 +69,7 @@ def wording_failures(metadata: dict, body: str) -> list[str]:
     for label, pattern, allowed, reason in WORDING_LIMITS:
         count = len(pattern.findall(text))
         if count > allowed:
-            failures.append(f"uses “{label}” {count} times (allowed {allowed}): {reason}; see BLOG_PROMPTS.md 避免的表达")
+            failures.append(f"uses “{label}” {count} times (allowed {allowed}): {reason}; see docs/writing-style.md 避免的表达")
     if isinstance(metadata.get("title"), str) and TITLE_TEMPLATE.search(metadata["title"]):
         failures.append("title follows the 把…接成/接回/连成/连起来/变成 template; name the subject and question instead")
     return failures
@@ -96,7 +93,7 @@ def style_warnings(repo: Repository) -> list[str]:
     """Non-blocking advice: articles whose limitations crowd out the explanation."""
     return [
         f"{post.path.relative_to(repo.root)}: {density:.1f} hedges per 1,000 characters "
-        f"(above {HEDGES_PER_THOUSAND}); gather limitations in one place, see BLOG_PROMPTS.md 避免的表达"
+        f"(above {HEDGES_PER_THOUSAND}); gather limitations in one place, see docs/writing-style.md 避免的表达"
         for post in repo.posts
         if not post.is_draft and (density := hedge_density(post.body)) > HEDGES_PER_THOUSAND
     ]
@@ -110,6 +107,11 @@ def hardcoded_links(body: str, prefix: str) -> list[str]:
     return re.findall(before + rf"({re.escape(prefix)}(?:[/?#][^\s)>\"']*)?)(?=[\s)>\"']|$)", without_code(body), re.M)
 
 
+def archived_text(root: Path, name: str) -> Path:
+    """Where the private archive, cloned to sources/archive/, keeps an original's full text."""
+    return root / "sources/archive/orig" / f"{name}.md"
+
+
 class ContentChecker:
     """Publication checks over the source tree; each check_* method appends to failures."""
 
@@ -119,10 +121,9 @@ class ContentChecker:
         self.prefix = site_prefix(base_url)
         self.failures: list[str] = []
         groups = repo.tag_groups
-        self.registered_tags = [*groups.get("sources", []), *groups.get("other", [])]
+        self.registered_tags = [*groups.get("other", [])]
         for group in groups.get("topics", []):
             self.registered_tags.extend([*group.get("tags", []), *group.get("details", [])])
-        self.retired_tags = set(groups.get("retired", []))
 
     # Helpers shared by the checks.
 
@@ -159,11 +160,9 @@ class ContentChecker:
             self.fail(path, message)
         for post in self.repo.posts:
             self.check_post(post)
-        self.check_unused_records()
-        self.check_archive_sync()
-        self.check_topics()
+        self.check_archived_texts()
+        self.check_guides()
         self.check_reading_path_reasons()
-        self.check_unused_images()
         return self.failures
 
     # Settings.
@@ -177,6 +176,7 @@ class ContentChecker:
     def check_post(self, post: Post) -> None:
         if "draft" in post.metadata and not isinstance(post.metadata["draft"], bool):
             self.fail(post.path, "draft must be a YAML boolean")
+        self.check_folder(post)
         if post.is_draft:
             return
         self.check_post_fields(post)
@@ -198,8 +198,12 @@ class ContentChecker:
         if "learning_status" in data and (
             not isinstance(data["learning_status"], str) or data["learning_status"] not in LEARNING_STATUSES
         ):
-            self.fail(path, "learning_status must be pending or done; omit the field for an unmarked article")
-        self.required_text(path, data, ("title", "summary", "description"))
+            self.fail(path, "learning_status must be pending or done")
+        elif "learning_status" not in data and post.record_path is not None:
+            self.fail(path, "learning_status is required for articles with a source: pending until the owner confirms having studied it, then done")
+        if "takeaway" in data and not isinstance(data["takeaway"], str):
+            self.fail(path, 'takeaway must be a string; leave it "" until the owner writes one')
+        self.required_text(path, data, ("title", "summary"))
         for message in wording_failures(data, body):
             self.fail(path, message)
         if not body.strip():
@@ -210,12 +214,13 @@ class ContentChecker:
         modified = self.date_field(path, data, "lastmod")
         if published and modified and modified < published:
             self.fail(path, "lastmod must not precede date")
+        now = datetime.now(timezone.utc)
+        if published and modified and published <= now < modified:
+            self.fail(path, "lastmod must not be in the future")
         tags = data.get("tags")
         if not isinstance(tags, list) or any(not isinstance(tag, str) or not tag.strip() for tag in tags):
             self.fail(path, "tags must be a YAML list of nonempty strings (an empty list is allowed)")
         else:
-            if self.retired_tags.intersection(tags):
-                self.fail(path, f"retired tags are no longer assigned: {sorted(self.retired_tags.intersection(tags))}")
             if set(tags) - set(self.registered_tags):
                 self.fail(path, f"register new tags in data/tag_groups.json: {sorted(set(tags) - set(self.registered_tags))}")
 
@@ -228,13 +233,8 @@ class ContentChecker:
         record, body = result
         self.check_record(source, record, body)
         if same_title(post.metadata.get("title"), record.get("title")):
-            self.fail(post.path, f"title repeats the original title in {source.relative_to(self.root)}; write this post's own title, source first and then the point (BLOG_PROMPTS.md 标题)")
-        related = record.get("related_sources", [])
-        if not isinstance(related, list) or any(not isinstance(name, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", name) for name in related):
-            self.fail(source, "related_sources must be a list of source record slugs")
-            related = []
-        for name in related:
-            related_source = source.parent / f"{name}.md"
+            self.fail(post.path, f"title repeats the original title in {source.relative_to(self.root)}; write this post's own title, source first and then the point (docs/writing-style.md 标题)")
+        for related_source in post.related_records:
             if (related_result := self.read(related_source)) is not None:
                 self.check_record(related_source, *related_result)
         if post.is_video:
@@ -248,13 +248,13 @@ class ContentChecker:
 
     def check_archive_placeholders(self, post: Post) -> None:
         """Archived articles keep every image's address; checked when the private archive is cloned."""
-        archived = self.root / "sources/archive/orig" / post.record_path.name
+        archived = archived_text(self.root, post.slug)
         if post.is_book or not archived.is_file():
             return
         try:
             placeholders = archive_images(self.repo.read(archived)[1])[1]
         except ValueError:
-            return  # reported by check_archive_sync
+            return  # reported by check_archived_texts
         if placeholders:
             self.fail(archived, f"{placeholders} image placeholder(s) have no address (such as 【2†Image†…】 or [图片]); take each image's src or data-src from the page and write ![title](URL) in its place")
 
@@ -271,7 +271,7 @@ class ContentChecker:
             self.fail(source, 'published_at must be a quoted "YYYY-MM-DD" (or "YYYY-MM", "YYYY" when the source is that coarse), or null')
         if "author" in record and (not isinstance(record["author"], str) or not record["author"].strip()):
             self.fail(source, "author must be a nonempty string; omit it when unknown")
-        if source.parent.name == "video" or record.get("source_type") == "book":
+        if record.get("source_type") in {"book", "video"}:
             if not body.strip():
                 self.fail(source, "source record body must not be empty")
         elif body.strip():
@@ -295,10 +295,10 @@ class ContentChecker:
             path = entry.get("path")
             if not isinstance(path, str) or not path.strip():
                 continue
-            if not path.startswith("/images/"):
-                self.fail(source, f"{label}.path must start with /images/")
-            elif not (self.root / "static" / path.lstrip("/")).is_file():
-                self.fail(source, f"{label}.path does not exist: static{path}")
+            if "/" in path:
+                self.fail(source, f"{label}.path must be the name of a file in the article's folder")
+            elif not (source.parent / path).is_file():
+                self.fail(source, f"{label}.path does not exist: {path}")
 
     def check_video_record(self, source: Path, record: dict) -> None:
         self.required_text(source, record, ("channel", "duration", "pdf_path"))
@@ -315,48 +315,47 @@ class ContentChecker:
         if not pdf.is_file() or not pdf.resolve().is_relative_to(pdf_root.resolve()):
             self.fail(source, f"PDF is missing from static/pdfs: {pdf_path}; initialize the PDF submodule")
 
-    def check_unused_records(self) -> None:
-        """Every record belongs to a post, drafts included, or is listed in such a record's related_sources."""
-        referenced = set()
-        for post in self.repo.posts:
-            if post.record_path is not None:
-                related = post.record.get("related_sources")
-                names = related if isinstance(related, list) else []
-                referenced |= {post.record_path, *(post.record_path.parent / f"{name}.md" for name in names)}
-        for source_dir in sorted({entry["source"] for entry in self.repo.categories.values() if entry.get("source")}):
-            for record in sorted((self.root / "sources" / source_dir).glob("*.md")):
-                if record not in referenced:
-                    self.fail(record, "no article uses this source record; delete it or list it in related_sources")
+    def check_folder(self, post: Post) -> None:
+        """Everything in an article's folder belongs to it: a used image or a source record its category calls for."""
+        records = {post.folder / "source.md", *post.related_records}
+        text = post.path.read_text(encoding="utf-8")
+        for file in sorted(post.folder.iterdir()):
+            # Hidden files such as macOS .DS_Store are not published.
+            if file == post.path or file.name.startswith("."):
+                continue
+            if file in records:
+                if post.category is not None and post.record_path is None:
+                    self.fail(file, "articles of this category have no source record; delete it or change the category")
+            elif not file.is_file() or file.suffix == ".md":
+                self.fail(file, "an article's folder holds index.md, source.md, source-<name>.md and images only")
+            elif not mentions_file(text, file.name):
+                self.fail(file, "the article does not use this image; delete it or add it to the text")
 
-    def check_archive_sync(self) -> None:
-        """Public article records are generated from the private archive; compare them when it is cloned."""
-        archive = self.root / "sources/archive/orig"
-        if not archive.is_dir():
+    def check_archived_texts(self) -> None:
+        """Every external article has its full text in the private archive; checked when it is cloned."""
+        if not archived_text(self.root, "x").parent.is_dir():
             return
-        for record in sorted((self.root / "sources/orig").glob("*.md")):
-            try:
-                # Book records hold their own evidence; malformed records are reported above.
-                if self.repo.read(record)[0].get("source_type") == "book":
+        for post in self.repo.posts:
+            if post.record_path is None or post.is_video or post.is_book:
+                continue
+            for name in (post.slug, *(record.stem.removeprefix("source-") for record in post.related_records)):
+                archived = archived_text(self.root, name)
+                if not archived.is_file():
+                    self.fail(post.path, f"the private archive has no {archived.relative_to(self.root)}; archive the original's text there first")
                     continue
-            except ValueError:
-                continue
-            archived = archive / record.name
-            if not archived.is_file():
-                self.fail(record, f"the private archive has no {archived.relative_to(self.root)}; archive the article text there first")
-                continue
-            try:
-                expected = public_record(archived.read_text(encoding="utf-8"))
-            except ValueError as exc:
-                self.fail(archived, str(exc))
-                continue
-            if record.read_text(encoding="utf-8") != expected:
-                self.fail(record, f"differs from the frontmatter of {archived.relative_to(self.root)}; edit the archive, then run scripts/source_record.py {record.stem} (or pull blog-sources if it is behind)")
+                try:
+                    self.repo.read(archived)
+                except ValueError as exc:
+                    self.fail(archived, str(exc))
 
-    # Topic pages, reading paths and images.
+    # Topic and concept pages, reading paths.
 
-    def check_topics(self) -> None:
-        """Topic pages are published prose too, and must not be dated in the future."""
-        for page in sorted((self.root / "content/topics").glob("*.md")):
+    def check_guides(self) -> None:
+        """Topic and concept pages are published prose too, and must not be dated in the future."""
+        for page in sorted(page for section in ("topics", "concepts") for page in (self.root / "content" / section).glob("*.md")):
+            if page.parent.name == "concepts" and page.name != "_index.md" and (result := self.read(page)) is not None:
+                self.required_text(page, result[0], ("title", "summary"))
+                self.date_field(page, result[0], "lastmod")
             if (result := self.read(page)) is not None:
                 for message in wording_failures(*result):
                     self.fail(page, message)
@@ -371,17 +370,6 @@ class ContentChecker:
                 for entry in group.get("entries", []):
                     for message in wording_failures({}, entry.get("reason") or ""):
                         self.failures.append(f"data/reading_paths.json: reason for {entry.get('post')}: {message}")
-
-    def check_unused_images(self) -> None:
-        images_root = self.root / "static/images"
-        text = "\n".join(page.read_text(encoding="utf-8") for page in (self.root / "content").rglob("*.md"))
-        for image in sorted(images_root.rglob("*")):
-            # Hidden files such as macOS .DS_Store are not site images.
-            if any(part.startswith(".") for part in image.relative_to(images_root).parts) or not image.is_file():
-                continue
-            name = f"/images/{image.relative_to(images_root).as_posix()}"
-            if not mentions_image(text, name):
-                self.fail(image, "no page uses this image; delete it or reference it from an article")
 
 
 def validate_content(repo: Repository | Path, base_url: str | None = None) -> list[str]:

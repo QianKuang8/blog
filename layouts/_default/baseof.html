@@ -1,15 +1,16 @@
 <!doctype html>
 <html lang="{{ site.Language.LanguageCode }}">
 <head>{{ partial "head.html" . }}</head>
-<body id="top" data-search-url="{{ (site.GetPage "/search").RelPermalink }}">
+<body id="top" data-home="{{ site.Home.RelPermalink }}">
   <a class="skip-link" href="#main-content">跳到正文</a>
-  <div class="bc-layout">
-    {{ partial "sidebar.html" . }}
-    <main class="bc-main" id="main-content">
-      {{ block "main" . }}{{ end }}
-      {{ partial "footer.html" . }}
-    </main>
-  </div>
+  {{ partial "site_header.html" . }}
+  <main class="page" id="main-content">
+    {{ block "main" . }}{{ end }}
+  </main>
+  {{ partial "footer.html" . }}
+  {{- if ne .Layout "search" }}
+  <dialog class="search-dialog" data-search-dialog aria-label="搜索">{{ partial "search_box.html" . }}</dialog>
+  {{- end }}
   {{ $script := resources.Get "js/site.js" | js.Build (dict "targetPath" "assets/site.js") | minify | fingerprint }}
   <script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}" crossorigin="anonymous"></script>
 </body>

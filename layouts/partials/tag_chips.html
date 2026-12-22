@@ -1,9 +1,8 @@
-<ul class="tag-chips tag-index">
+<ul class="tag-chips">
   {{- range .tags }}
-  {{- $slug := . }}
-  {{- with site.GetPage (printf "/tags/%s" $slug) }}
+  {{- with site.GetPage (printf "/tags/%s" .) }}
   {{- if gt (len .RegularPages) 0 }}
-  <li><a href="{{ .RelPermalink }}" aria-label="{{ .LinkTitle }}，{{ len .RegularPages }} 篇文章"><span>{{ .LinkTitle }}</span><span class="tag-count" aria-hidden="true">{{ len .RegularPages }}</span></a></li>
+  <li><a href="{{ .RelPermalink }}" aria-label="{{ .LinkTitle }}，{{ len .RegularPages }} 篇文章"><span>{{ .LinkTitle }}</span><span class="count" aria-hidden="true">{{ len .RegularPages }}</span></a></li>
   {{- end }}
   {{- end }}
   {{- end }}

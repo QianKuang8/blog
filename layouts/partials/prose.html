@@ -1,0 +1,11 @@
+{{- /* A page's text. Links to articles and concepts carry what assets/js/site/preview.mjs shows on
+  hover; link render hooks run before relref is resolved, so this works on the rendered HTML. */ -}}
+{{- $content := .Content -}}
+{{- range findRESubmatch (printf `<a href="(%s((?:posts|concepts)/[^/"#]+)/?)">` site.Home.RelPermalink) $content | uniq -}}
+  {{- $link := index . 0 -}}
+  {{- with site.GetPage (printf "/%s" (index . 2)) -}}
+    {{- $data := printf ` data-preview="%s" data-preview-text="%s">` (htmlEscape .Title) (htmlEscape (.Params.takeaway | default .Params.summary)) -}}
+    {{- $content = replace $content $link (printf "%s%s" (strings.TrimSuffix ">" $link) $data) -}}
+  {{- end -}}
+{{- end -}}
+<div class="post-content prose">{{ $content | safeHTML }}</div>

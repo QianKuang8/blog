@@ -1,31 +1,30 @@
-{{- /* One article in a list. Lists show title, summary and meta; the archive passes "compact"
-  for a one-line index entry (day, title, kind of writing) under its year heading. */ -}}
+{{- /* One article in a list: title, the owner's takeaway or the summary, meta and its first figure.
+  The archive passes "compact" for a one-line index entry (day, title, kind of writing). */ -}}
 {{- $page := .page -}}
 {{- if .compact }}
-<article class="bc-index-row"{{ with $page.GetTerms "categories" }} data-category="{{ (index . 0).Data.Term }}"{{ end }}>
+<article class="index-row"{{ with $page.GetTerms "categories" }} data-category="{{ (index . 0).Data.Term }}"{{ end }}>
   <time datetime="{{ $page.Date.Format "2006-01-02" }}">{{ $page.Date.Format "01.02" }}</time>
-  <h3><a href="{{ $page.RelPermalink }}">{{ $page.Title }}{{ if $page.Draft }} <span class="bc-draft">草稿</span>{{ end }}</a></h3>
+  <h3><a href="{{ $page.RelPermalink }}">{{ $page.Title }}{{ if $page.Draft }} <span class="draft">草稿</span>{{ end }}</a></h3>
   {{- partial "article_type.html" $page }}
 </article>
 {{- else }}
-<article class="bc-post-row">
-  <div class="bc-post-copy">
-    <h2><a href="{{ $page.RelPermalink }}">{{ $page.Title }}{{ if $page.Draft }} <span class="bc-draft">草稿</span>{{ end }}</a></h2>
-    <p>{{ $page.Summary | plainify | htmlUnescape }}{{ if $page.Truncated }}…{{ end }}</p>
-    <div class="bc-post-meta entry-footer">
+<article class="post-row">
+  <div>
+    <h3><a href="{{ $page.RelPermalink }}">{{ $page.Title }}{{ if $page.Draft }} <span class="draft">草稿</span>{{ end }}</a></h3>
+    {{- with $page.Params.takeaway }}
+    <p class="row-takeaway">{{ . }}</p>
+    {{- else }}
+    <p>{{ $page.Params.summary | plainify | htmlUnescape }}</p>
+    {{- end }}
+    <div class="meta">
       {{ partial "article_type.html" $page }}
       <time datetime="{{ $page.Date.Format "2006-01-02" }}">{{ $page.Date.Format "2006.01.02" }}</time>
-      {{- if $page.Param "ShowReadingTime" }}<span>{{ $page.ReadingTime }} 分钟</span>{{ end }}
-      {{- $topics := slice -}}
-      {{- range $page.GetTerms "tags" -}}
-        {{- if and (not (in hugo.Data.tag_groups.retired .Data.Term)) (not (in hugo.Data.tag_groups.sources .Data.Term)) -}}
-          {{- $topics = $topics | append . -}}
-        {{- end -}}
-      {{- end -}}
-      {{- range first 2 $topics }}
-      <a href="{{ .RelPermalink }}"># {{ .LinkTitle }}</a>
+      <span>{{ $page.ReadingTime }} 分钟</span>
+      {{- range first 2 ($page.GetTerms "tags") }}
+      <a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
       {{- end }}
     </div>
   </div>
+  {{ partial "thumbnail.html" $page }}
 </article>
 {{- end }}

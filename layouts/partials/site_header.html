@@ -1,0 +1,25 @@
+{{- $page := . -}}
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="{{ site.Home.RelPermalink }}"><img src="{{ "favicon.svg" | relURL }}" width="26" height="26" alt=""><span>{{ site.Title }}</span></a>
+    <nav class="site-nav" aria-label="主导航">
+      {{- range slice "/concepts" "/topics" "/posts" "/sources" }}
+        {{- $path := . }}
+        {{- with site.GetPage . }}
+      <a href="{{ .RelPermalink }}"{{ if or (eq $page.RelPermalink .RelPermalink) (and $page.Section (eq (printf "/%s" $page.Section) $path)) }} aria-current="page"{{ end }}>{{ .LinkTitle }}</a>
+        {{- end }}
+      {{- end }}
+      {{- with site.GetPage "/learning" }}
+        {{- $pending := len (partialCached "learning/pages.html" site).pending }}
+      <a href="{{ .RelPermalink }}" data-learning-nav data-pending-count="{{ $pending }}"{{ if eq $page.RelPermalink .RelPermalink }} aria-current="page"{{ end }}>{{ .LinkTitle }}<span class="count" aria-label="{{ $pending }} 篇待学习">{{ $pending }}</span></a>
+      {{- end }}
+    </nav>
+    <div class="site-tools">
+      <a class="search-open" href="{{ (site.GetPage "/search").RelPermalink }}" data-search-open><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.4"/><path d="M10.4 10.4l3.4 3.4"/></svg><span>搜索</span><kbd>/</kbd></a>
+      <button type="button" class="theme-toggle" data-theme-toggle hidden aria-label="切换深浅主题" title="切换深浅主题">
+        <svg class="icon-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.4 9.7A5.7 5.7 0 0 1 6.3 2.6a5.7 5.7 0 1 0 7.1 7.1z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.9"/><path d="M8 1.4v1.5M8 13.1v1.5M1.4 8h1.5M13.1 8h1.5M3.3 3.3l1.1 1.1M11.6 11.6l1.1 1.1M3.3 12.7l1.1-1.1M11.6 4.4l1.1-1.1"/></svg>
+      </button>
+    </div>
+  </div>
+</header>

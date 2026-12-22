@@ -1,6 +1,6 @@
 ---
 title: "行业观察阅读路径"
-description: "从 Agent 产品与架构、团队分工到模型路线与开源生态，串起 Qian's blog 中的行业观察文章。"
+description: "从 Agent 产品与架构、团队分工到模型路线与开源生态，串起 Qian's Blog 中的行业观察文章。"
 summary: "模型能力怎样变成产品、团队与生态的变化；读的时候分清哪些是已经运行的机制，哪些是作者的趋势判断。"
 lastmod: '2026-12-10T18:08:46+08:00'
 ---
@@ -13,11 +13,11 @@ lastmod: '2026-12-10T18:08:46+08:00'
 
 | 文章 | 原文 | 回答的问题 |
 | --- | --- | --- |
-| [2025 年 Agent 产品与架构]({{< relref "/posts/2025-ai-product-architecture-evolution.md" >}}) | Zippland，2025-11 | 产品从交互辅助转向持续执行以后，检查、恢复、状态和计费怎样跟着变 |
-| [周星星的 2025 Agent 复盘]({{< relref "/posts/agent-year-review-claude-code-to-deep-agent.md" >}}) | 周星星，2025-12 | Deep Agent 怎样兼顾专业判断与长时间执行，Skills、子任务隔离、文件系统和工具分层各起什么作用 |
-| [蚂蚁开源 Agentic AI Landscape]({{< relref "/posts/llm-oss-landscape.md" >}}) | 蚂蚁开源、InclusionAI，GitHub README（2026-06 保存） | 三层地图各回答什么问题，怎样从图谱找到项目资料 |
-| [蚂蚁开源 2025 大模型生态快照]({{< relref "/posts/llm-open-source-2-landscape.md" >}}) | 机器之心，2025-05 | 135 个项目与热度趋势反映了哪些需求，怎样把生态图当作调查入口 |
-| [蚂蚁开源大模型生态全景图 2.0]({{< relref "/posts/llm-open-source-development.md" >}}) | 机器之心，2025-09 | 新版有 114 个项目、39 个新增和 60 个移出，为什么不能全部读成项目被淘汰 |
+| [2025 年 Agent 产品与架构]({{< relref "/posts/2025-ai-product-architecture-evolution" >}}) | Zippland，2025-11 | 产品从交互辅助转向持续执行以后，检查、恢复、状态和计费怎样跟着变 |
+| [周星星的 2025 Agent 复盘]({{< relref "/posts/agent-year-review-claude-code-to-deep-agent" >}}) | 周星星，2025-12 | Deep Agent 怎样兼顾专业判断与长时间执行，Skills、子任务隔离、文件系统和工具分层各起什么作用 |
+| [蚂蚁开源 Agentic AI Landscape]({{< relref "/posts/llm-oss-landscape" >}}) | 蚂蚁开源、InclusionAI，GitHub README（2026-06 保存） | 三层地图各回答什么问题，怎样从图谱找到项目资料 |
+| [蚂蚁开源 2025 大模型生态快照]({{< relref "/posts/llm-open-source-2-landscape" >}}) | 机器之心，2025-05 | 135 个项目与热度趋势反映了哪些需求，怎样把生态图当作调查入口 |
+| [蚂蚁开源大模型生态全景图 2.0]({{< relref "/posts/llm-open-source-development" >}}) | 机器之心，2025-09 | 新版有 114 个项目、39 个新增和 60 个移出，为什么不能全部读成项目被淘汰 |
 
 两篇年度复盘都写于 2025 年底，角度不同：Zippland 的报告关注产品形态和架构，解读按交付链路重新组织，看后台任务怎样检查、恢复和计费；周星星从 Agent 架构出发，讨论 Agent 怎样做到足够专业、长任务怎样分配上下文。两篇解读都区分了可以借鉴的机制和作者的趋势判断。三篇蚂蚁开源的材料里，GitHub 上的分层图谱附有持续维护的项目数据，适合先读，用来判断一个项目在哪一层；两篇机器之心报道是两个时间点的快照，2.0 版比上一版少 21 个项目；两版的筛选起点和指标时间范围不同，OpenRank 门槛也从月均至少 10 提高到当月大于 50，移出的项目可能有一部分只是方法变化的结果，不能全部读成技术方向的兴衰。
 
@@ -35,6 +35,6 @@ lastmod: '2026-12-10T18:08:46+08:00'
 
 ## 继续探索
 
-- [Coding Agent 阅读路径]({{< relref "/topics/coding-agent.md" >}})：继续看 Coding Agent 的产品设计与团队工作流。
-- [基础设施与扩展阅读路径]({{< relref "/topics/infrastructure.md" >}})：继续看新负载怎样改变推理服务、存储与代码仓库。
-- [Stanford MS&E 435 课程笔记目录]({{< relref "/topics/stanford-mse435.md" >}})：继续看算力成本、企业落地与行业应用。
+- [Coding Agent 阅读路径]({{< relref "/topics/coding-agent" >}})：继续看 Coding Agent 的产品设计与团队工作流。
+- [基础设施与扩展阅读路径]({{< relref "/topics/infrastructure" >}})：继续看新负载怎样改变推理服务、存储与代码仓库。
+- [Stanford MS&E 435 课程笔记目录]({{< relref "/topics/stanford-mse435" >}})：继续看算力成本、企业落地与行业应用。

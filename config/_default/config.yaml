@@ -33,9 +33,6 @@ params:
   description: "Qian 的个人博客，记录 AI 工程、Coding Agent、Context Engineering 和软件工程实践。"
   author: Qian
   images: ["site-card.png"]
-  DateFormat: "2006-01-02"
-  ShowReadingTime: true
-  showToc: true
 
   homeInfoParams:
     Content: "记录 AI 工程、Coding Agent、Context Engineering 和一些个人折腾。"
@@ -43,12 +40,3 @@ params:
   schema:
     sameAs:
       - "https://github.com/QianKuang8"
-
-# static/images is also an asset source so the image render hook can make
-# display-sized WebP copies; the original files are still published unchanged.
-module:
-  mounts:
-    - source: assets
-      target: assets
-    - source: static/images
-      target: assets/images

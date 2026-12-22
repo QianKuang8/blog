@@ -1,8 +1,7 @@
 // Mark the section being read in the article outline.
 export function setupToc() {
-    const toc = document.querySelector('.bc-toc');
+    const toc = document.querySelector('.toc');
     if (toc && 'IntersectionObserver' in window) {
-        // Only outline entries; the "back to top" link is not a section.
         const links = [...toc.querySelectorAll('nav a[href^="#"]')];
         const headings = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1)))).filter(Boolean);
         const observer = new IntersectionObserver(entries => {

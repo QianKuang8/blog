@@ -1,0 +1,14 @@
+{{- /* Pages whose text links to each page, keyed by the linked page's path: the reverse of every
+  relref in articles, concepts and topics. The same for all pages, so callers use partialCached. */ -}}
+{{- $links := dict -}}
+{{- range $source := where site.RegularPages "Section" "in" (slice "posts" "concepts" "topics") -}}
+  {{- $seen := slice $source.Path -}}
+  {{- range findRESubmatch `relref "(/(?:posts|concepts|topics)/[^"#]+)` $source.RawContent -}}
+    {{- $path := strings.TrimSuffix "/" (strings.TrimSuffix ".md" (index . 1)) -}}
+    {{- if not (in $seen $path) -}}
+      {{- $seen = $seen | append $path -}}
+      {{- $links = merge $links (dict $path (index $links $path | default slice | append $source)) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $links -}}

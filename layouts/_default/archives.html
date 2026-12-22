@@ -1,48 +1,33 @@
 {{- define "main" -}}
 {{- $pages := (where site.RegularPages "Section" "posts").ByDate.Reverse -}}
-<header class="bc-home-heading">
-  <div>
-    <h1>{{ .Title }}</h1>
-    <p>按时间浏览全部 {{ len $pages }} 篇文章。</p>
-  </div>
-  <form class="bc-search" action="{{ (site.GetPage "/search").RelPermalink }}" method="get" role="search">
-    <input type="search" name="q" placeholder="搜索文章、标签…" aria-label="搜索文章、标签">
-    <button type="submit">搜索</button>
-  </form>
+<header class="page-head">
+  <h1>{{ .Title }}</h1>
+  <p>按时间列出全部 {{ len $pages }} 篇文章，一行一篇。</p>
 </header>
 {{- /* Category filter: site.js shows it, hides other rows and empty years, recounts the years
   and keeps the choice in ?category= so a filtered archive can be linked. */}}
-<div class="bc-category-tabs bc-archive-filter" role="group" aria-label="按栏目筛选" data-archive-filter hidden>
-  <button type="button" data-category="" aria-pressed="true">全部 <span>{{ len $pages }}</span></button>
-  {{- range hugo.Data.categories.categories }}
-    {{- $term := .term }}
-    {{- with site.GetPage (printf "/categories/%s" $term) }}
-  <button type="button" data-category="{{ $term }}" aria-pressed="false">{{ .LinkTitle }} <span>{{ len (where $pages "Params.categories" "intersect" (slice $term)) }}</span></button>
+<div class="tab-bar">
+  <div class="tabs" role="group" aria-label="按栏目筛选" data-archive-filter hidden>
+    <button type="button" data-category="" aria-pressed="true">全部 <span class="count">{{ len $pages }}</span></button>
+    {{- range hugo.Data.categories.categories }}
+      {{- $term := .term }}
+      {{- with site.GetPage (printf "/categories/%s" $term) }}
+    <button type="button" data-category="{{ $term }}" aria-pressed="false">{{ .LinkTitle }} <span class="count">{{ len (where $pages "Params.categories" "intersect" (slice $term)) }}</span></button>
+      {{- end }}
     {{- end }}
-  {{- end }}
+  </div>
 </div>
-<nav class="bc-archive-years" aria-label="按年份跳转">
-  {{- range $pages.GroupByDate "2006" }}
-    <a href="#year-{{ .Key }}" data-archive-year="{{ .Key }}" aria-label="{{ .Key }} 年，共 {{ len .Pages }} 篇文章"><span>{{ .Key }} 年</span><span class="bc-archive-year-count">· <span data-year-count>{{ len .Pages }}</span> 篇</span></a>
-  {{- end }}
-</nav>
 {{- range $pages.GroupByDate "2006" }}
-{{- $year := .Key -}}
-<section class="bc-archive-year" id="{{ $year }}" data-archive-year="{{ $year }}" aria-labelledby="year-{{ $year }}">
-  <div class="bc-list-heading">
+<section class="archive-year" id="{{ .Key }}" data-archive-year="{{ .Key }}" aria-labelledby="year-{{ .Key }}">
+  <div class="archive-year-head">
     <h2 id="year-{{ .Key }}">{{ .Key }}</h2>
     <span><span data-year-count>{{ len .Pages }}</span> 篇</span>
   </div>
-  {{- $previousMonth := "" -}}
+  <div>
   {{- range .Pages }}
-    {{- $month := .Date.Format "January" -}}
-    {{- if ne $month $previousMonth }}
-      {{- /* Preserve PaperMod archive links without restoring its month headings. */ -}}
-      <span id="{{ $year }}-{{ $month }}" aria-hidden="true" style="display: block"></span>
-      {{- $previousMonth = $month -}}
-    {{- end }}
     {{ partial "post_row.html" (dict "page" . "compact" true) }}
   {{- end }}
+  </div>
 </section>
 {{- end -}}
 {{- end -}}

@@ -3,10 +3,9 @@
 {{- $pageNumber := 1 -}}
 {{- with partial "list_pager.html" . }}{{ $pageNumber = .PageNumber }}{{ end -}}
 {{- /* Later pages of a list name their number, so tabs and history entries stay distinguishable. */ -}}
-<title>{{ if gt $pageNumber 1 }}{{ if .IsHome }}最新文章{{ else }}{{ .Title }}{{ end }} · 第 {{ $pageNumber }} 页 | {{ else if not .IsHome }}{{ .Title }} | {{ end }}{{ site.Title }}</title>
-{{ $description := .Description | default (.Summary | plainify) | default site.Params.description }}
-{{ if .IsHome }}{{ $description = site.Params.description }}{{ end }}
-<meta name="description" content="{{ $description | plainify }}">
+<title>{{ if not .IsHome }}{{ .Title }}{{ if gt $pageNumber 1 }} · 第 {{ $pageNumber }} 页{{ end }} | {{ end }}{{ site.Title }}</title>
+{{ $description := partial "description.html" . }}
+<meta name="description" content="{{ $description }}">
 <meta name="author" content="{{ partial "author.html" . }}">
 {{ if and hugo.IsProduction (ne .Params.robotsNoIndex true) (ne .Kind "404") }}
 <meta name="robots" content="index, follow">
@@ -25,10 +24,6 @@
 <script>{{ $init.Content | safeJS }}</script>
 {{ $css := slice (resources.Get "css/site.css") (resources.Get "css/syntax.css") | resources.Concat "assets/site.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">
-{{ if eq .Layout "search" }}
-  {{ $bundle := resources.Get "js/fastsearch.js" | js.Build (dict "targetPath" "assets/search.js") | minify | fingerprint }}
-  <script defer src="{{ $bundle.RelPermalink }}" integrity="{{ $bundle.Data.Integrity }}" crossorigin="anonymous"></script>
-{{ end }}
 {{ partial "templates/opengraph.html" . }}
 {{ partial "templates/twitter_cards.html" . }}
 {{ partial "templates/schema_json.html" . }}

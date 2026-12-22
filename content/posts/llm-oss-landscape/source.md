@@ -1,0 +1,26 @@
+---
+title: "Agentic AI Landscape and Trends"
+source_url: "https://github.com/antgroup/llm-oss-landscape"
+domain: "github.com"
+author: "蚂蚁开源、InclusionAI"
+published_at: null
+description: "A community-maintained Agentic AI landscape that organizes agent infrastructure, model infrastructure, and large model ecosystem projects."
+retrieved_at: "2026-06-05T21:16:57+08:00"
+extractor: "defuddle"
+image_sources:
+  - title: "Agent Infra Landscape 2026"
+    path: "agent-infra-landscape-2026.png"
+    source_url: "https://raw.githubusercontent.com/antgroup/agentic-ai-landscape/main/insights/260527-agentic_landscape/landscape_agent_infra.png"
+    method: "原图文件，未改动"
+    retrieved_at: "2026-10-19T11:08:10+08:00"
+  - title: "Model Infra Landscape 2026"
+    path: "model-infra-landscape-2026.png"
+    source_url: "https://raw.githubusercontent.com/antgroup/agentic-ai-landscape/main/insights/260527-agentic_landscape/landscape_model_infra.png"
+    method: "原图文件，未改动"
+    retrieved_at: "2026-10-19T11:08:10+08:00"
+  - title: "Large Models Landscape 2026"
+    path: "large-models-landscape-2026.jpg"
+    source_url: "https://raw.githubusercontent.com/antgroup/agentic-ai-landscape/main/insights/260527-agentic_landscape/landscape_large_models.png"
+    method: "原图文件，未改动；源地址以 .png 提供 JPEG 数据，按实际格式保存为 .jpg"
+    retrieved_at: "2026-10-19T11:08:10+08:00"
+---

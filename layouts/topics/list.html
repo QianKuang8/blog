@@ -1,26 +1,15 @@
 {{- define "main" -}}
-<header class="page-header bc-topics-heading">
-  <h1>{{ .Title }}阅读</h1>
+<header class="page-head">
+  <h1>{{ .Title }}</h1>
   {{- with .Description }}<p>{{ . }}</p>{{ end }}
 </header>
-{{ partial "topic_links.html" . }}
-<div class="bc-topic-overview">
-  {{- range $index, $entry := partialCached "reading_path_index.html" site }}
-    {{- $groups := .path.groups }}
-    {{- with .topic }}
-  <article class="bc-stage bc-topic-overview-item">
-    <div class="bc-stage-index"><span>{{ printf "%02d" (add $index 1) }}</span></div>
-    <div class="bc-stage-body">
-      <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
-      <p>{{ .Params.summary | default .Description }}</p>
-      <div class="bc-post-meta"><span>{{ len $groups }} 个阅读阶段</span><span>{{ $entry.count }} 篇文章</span></div>
-      <ol class="bc-topic-stage-preview" aria-label="阅读顺序">
-        {{- range $groups }}<li>{{ .title }}</li>{{ end }}
-      </ol>
-      <a class="bc-topic-start" href="{{ .RelPermalink }}">开始阅读 →</a>
-    </div>
-  </article>
-    {{- end }}
+<div class="topic-grid">
+  {{- range partialCached "reading_path_index.html" site }}
+  <a class="topic-card" href="{{ .topic.RelPermalink }}">
+    <h2>{{ .label }}<span class="count">{{ .count }}</span></h2>
+    <p>{{ .topic.Params.summary | default .topic.Description }}</p>
+    <ol>{{ range .path.groups }}<li>{{ .title }}</li>{{ end }}</ol>
+  </a>
   {{- end }}
 </div>
 {{- end -}}

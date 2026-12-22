@@ -1,6 +1,6 @@
 ---
 title: "基础设施与扩展阅读路径"
-description: "从算力交付、模型结构到推理服务排障，再到存储、代码仓库与硬件架构迁移，串起 Qian's blog 中关于基础设施的文章。"
+description: "从算力交付、模型结构到推理服务排障，再到存储、代码仓库与硬件架构迁移，串起 Qian's Blog 中关于基础设施的文章。"
 summary: "负载的形状变了以后，系统怎样跟上：先看资源花在哪里，再看推理服务怎样排障和优化，最后看平台怎样承接新负载，以及迁移怎样分阶段完成。"
 lastmod: '2026-12-11T16:41:55+08:00'
 ---
@@ -13,10 +13,10 @@ Agent 让推理服务和工程平台的负载换了形状。Z.ai 报告，Coding
 
 | 文章 | 原文 | 回答的问题 |
 | --- | --- | --- |
-| [Z.ai 排查 GLM-5 推理故障]({{< relref "/posts/scaling-pain-coding-agent-serving.md" >}}) | Z.ai，2026-04 | 线上服务偶发乱码和重复时，怎样复现、检测，并定位到具体的缓存竞态 |
-| [Z.ai 的 Infra Agent]({{< relref "/posts/glm-built-its-inference-infrastructure.md" >}}) | Z.ai，2026-09 | 让 Agent 参与搭建和优化推理系统时，需要什么样的反馈，它才知道下一步查什么 |
-| [OpenAI Habitat]({{< relref "/posts/scaling-storage-one-billion-users-part-one.md" >}}) | Jon Lee 等（OpenAI），2026-09 | 存储客户端库改成 Python 服务以后，尾延迟和连接压力出在哪里 |
-| [OpenAI Pando]({{< relref "/posts/scaling-git-at-openai.md" >}}) | Aaron Friel 等（OpenAI），2026-11 | Codex 带来大量并发推送后，Git 后端放弃了什么保证，换来了什么 |
+| [Z.ai 排查 GLM-5 推理故障]({{< relref "/posts/scaling-pain-coding-agent-serving" >}}) | Z.ai，2026-04 | 线上服务偶发乱码和重复时，怎样复现、检测，并定位到具体的缓存竞态 |
+| [Z.ai 的 Infra Agent]({{< relref "/posts/glm-built-its-inference-infrastructure" >}}) | Z.ai，2026-09 | 让 Agent 参与搭建和优化推理系统时，需要什么样的反馈，它才知道下一步查什么 |
+| [OpenAI Habitat]({{< relref "/posts/scaling-storage-one-billion-users-part-one" >}}) | Jon Lee 等（OpenAI），2026-09 | 存储客户端库改成 Python 服务以后，尾延迟和连接压力出在哪里 |
+| [OpenAI Pando]({{< relref "/posts/scaling-git-at-openai" >}}) | Aaron Friel 等（OpenAI），2026-11 | Codex 带来大量并发推送后，Git 后端放弃了什么保证，换来了什么 |
 
 两篇 Z.ai 文章都处理 GLM 的推理服务，区别在谁来查、查什么：前者是团队排查线上服务的偶发故障，沿缓存的读写时序定位两种竞态；后者让 Agent 在可验证的反馈下参与搭建和优化，三个案例里既有数值正确性修复，也有并发和性能问题。两篇 OpenAI 文章讲的是两个不同的系统，共同点是收窄在线路径的承诺，换取扩展能力：Habitat 限制在线查询能力，复杂查询交给隔离的次级视图；Pando 放弃仓库级的一致快照，只保证单个分支的更新顺序。
 
@@ -34,6 +34,6 @@ Agent 让推理服务和工程平台的负载换了形状。Z.ai 报告，Coding
 
 ## 继续探索
 
-- [Stanford MS&E 435 课程笔记目录]({{< relref "/topics/stanford-mse435.md" >}})：继续看能源、推理成本与企业落地。
-- [Context Engineering 阅读路径]({{< relref "/topics/context-engineering.md" >}})：继续看缓存前缀、命中率与 token 成本。
-- [行业观察阅读路径]({{< relref "/topics/industry.md" >}})：继续看模型能力怎样变成产品、团队与生态的变化。
+- [Stanford MS&E 435 课程笔记目录]({{< relref "/topics/stanford-mse435" >}})：继续看能源、推理成本与企业落地。
+- [Context Engineering 阅读路径]({{< relref "/topics/context-engineering" >}})：继续看缓存前缀、命中率与 token 成本。
+- [行业观察阅读路径]({{< relref "/topics/industry" >}})：继续看模型能力怎样变成产品、团队与生态的变化。

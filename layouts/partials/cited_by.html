@@ -1,0 +1,9 @@
+{{- /* Other articles whose text links here; concepts and topics are named in the margin. */ -}}
+{{- $citing := slice -}}
+{{- range index (partialCached "backlinks.html" site) .Path | default slice }}{{ if eq .Section "posts" }}{{ $citing = $citing | append . }}{{ end }}{{ end -}}
+{{- with $citing }}
+<nav aria-labelledby="cited-heading">
+  <h2 id="cited-heading">提到这篇的文章</h2>
+  <ul>{{ range sort . "Date" "desc" }}<li><a href="{{ .RelPermalink }}" data-cited-by>{{ .Title }}</a></li>{{ end }}</ul>
+</nav>
+{{- end -}}

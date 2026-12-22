@@ -1,5 +1,5 @@
 <meta property="og:title" content="{{ .Title }}">
-<meta property="og:description" content="{{ .Description | default (.Summary | plainify) | default site.Params.description }}">
+<meta property="og:description" content="{{ partial "description.html" . }}">
 <meta property="og:url" content="{{ partial "canonical_url.html" . }}">
 <meta property="og:site_name" content="{{ site.Title }}">
 <meta property="og:locale" content="zh_CN">

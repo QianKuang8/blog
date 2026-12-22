@@ -1,0 +1,9 @@
+{{- /* Titles written as "来源：要点" put the point on its own line. */ -}}
+<h1>
+  {{- with findRESubmatch `^(.+?：)(.+)$` .Title 1 -}}
+    <span class="title-source">{{ index . 0 1 }}</span><span class="title-point">{{ index . 0 2 }}</span>
+  {{- else -}}
+    {{ .Title }}
+  {{- end -}}
+  {{- if .Draft }} <span class="draft">草稿</span>{{ end -}}
+</h1>

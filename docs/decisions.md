@@ -1,6 +1,6 @@
 # 决策记录
 
-按时间记录影响流程的决策和一次性操作。当前规则以 [AGENTS.md](../AGENTS.md) 和 [WORKFLOW.md](../WORKFLOW.md) 为准；这里只说明来由，不作为操作依据。新记录写在文末对应日期的标题下。
+按时间记录影响流程的决策和一次性操作。当前规则以 [AGENTS.md](../AGENTS.md)、[docs/site.md](site.md) 和 `.agents/skills/` 为准（12-22 之前的记录提到的 WORKFLOW.md 与 BLOG_PROMPTS.md 已拆入这些文件和 writing-style.md）；这里只说明来由，不作为操作依据。新记录写在文末对应日期的标题下。
 
 ## 2026-03-20
 
@@ -16,7 +16,7 @@
 
 ## 2026-06-05
 
-- 清空 inbox 文章队列；无法发布的条目记录在 `sources/failed/failed-sources.md`。
+- 清空 inbox 文章队列；无法发布的条目记录在 `docs/failed-sources.md`（当时在 `sources/failed/`）。
 
 ## 2026-08-31
 
@@ -155,3 +155,14 @@
   - 专题页正文的篇数改用 `reading_path_count` shortcode；篇数与专题短名集中由 `reading_path_index.html` 计算。
   - `site.js` 按功能拆成 `assets/js/site/` 下的模块，由 Hugo 打包成一个文件；返回链接、归档筛选和页码跳转新增测试。
   - `new_post.py` 固定 `defuddle` 版本；删除已不使用的 Fuse.js 许可文件和 4 个 CSS 变量；本文件由表格改为按日期分节。
+- 同日按用户“全部按你的想法做完”的授权，重做内容结构、界面和文档：
+  - 定位：站点从按时间排列的文章流改为知识库。新增概念页（`content/concepts/`），综合多篇来源的共识、分歧和选择条件；首批四页是上下文压缩、Prompt Caching、子 Agent、评估器校准，经独立 reviewer 对照所引的 26 篇文章审校，修正 4 个阻塞问题。
+  - 个人意见：新增 `takeaway`（我的一句话），只由用户填写。15 篇原来未标记的解读和视频笔记改为 `pending`，有来源的文章从此必须有 `learning_status`，“未标记”分组取消。已标 `done` 的文章不变。
+  - 篇幅：以后默认先写 300-600 字的卡片，机制值得展开时才写长文；旧文不改。
+  - 文件：105 篇文章各成一个文件夹，正文、来源记录（`source.md`、`source-<name>.md`）和配图放在一起，取代 `content/posts/*.md`、`sources/orig/`、`sources/video/`、`static/images/`。公开的 `source.md` 成为元信息的唯一版本，不再从私有归档同步，删去 `source_record.py`；`add_image.py` 也只写公开记录。文章网址不变；配图的旧地址 `/blog/images/...` 不再存在。
+  - 来源标签（`anthropic` 等 7 个）改为自动生成的 `/sources/`，原标签地址跳转过去；机构按 `data/publishers.json` 的域名识别。`视频笔记`、`博客推荐` 旧标签改为 `aliases` 跳转到栏目，删去相应的兼容模板。`/posts/` 恢复为全部文章的列表，首页旧分页地址跳转到它。
+  - `description` 与 `summary` 内容重复，文章只留 `summary`，并显示在文章开头。74 篇手写的“原文”一节删去，由文章旁的来源栏代替；两篇含补档说明的改为“来源说明”。以上属于格式和元信息调整，文章 `lastmod` 不变。
+  - 界面：左侧栏改为顶部导航；首页依次是搜索、概念、最近文章和待学习；`/` 在任何页面打开搜索框；文章旁显示来源、相关概念和所在专题，图注移到边栏；悬停站内链接显示摘要；文末增加“提到这篇的文章”；列表加缩略图。专注阅读模式随侧栏取消。
+  - 文档：WORKFLOW.md 与 BLOG_PROMPTS.md 拆成 `docs/site.md`、`docs/writing-style.md` 和 `.agents/skills/` 下四个 Skill，`.claude/skills` 链接到同一目录；失败记录和常读来源移到 `docs/`。
+  - 审校发现 `setup_git_identity.sh` 只配置本仓库，`static/pdfs` 仍继承云环境的全局邮箱；脚本改为同时配置已存在的 `blog-pdfs` 和 `blog-sources` 克隆。`check_content.py` 新增：已发布文章的 `lastmod` 不得晚于当前时间。
+  - `docs/reviews/2026-09-21-blog-audit.json` 原打算删除，查看后发现它有 Markdown 版没有的逐篇审查依据，保留。

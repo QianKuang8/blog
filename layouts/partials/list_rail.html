@@ -1,22 +1,12 @@
-{{- /* The rail beside article lists: every reading path and every tag group, with article counts.
+{{- /* The rail beside article lists: every topic and every tag group, with article counts.
   It is the same on all list pages, so callers use partialCached. */ -}}
-<aside class="bc-rail" aria-label="专题与主题入口">
-  <nav class="bc-panel" aria-labelledby="rail-topics-heading">
-    <div class="bc-panel-heading">
-      <h2 id="rail-topics-heading">阅读专题</h2>
-      {{- with site.GetPage "/topics" }}<a href="{{ .RelPermalink }}">总览 →</a>{{ end }}
-    </div>
-    <ul>
-      {{- range partialCached "reading_path_index.html" site }}
-      <li><a href="{{ .topic.RelPermalink }}" title="{{ .topic.Params.summary | default .topic.Description }}" aria-label="{{ .topic.Title }}，{{ .count }} 篇文章"><span>{{ .label }}</span><span class="bc-panel-count" aria-hidden="true">{{ .count }}</span></a></li>
-      {{- end }}
-    </ul>
-  </nav>
+<aside class="rail" aria-label="专题与标签入口">
+  {{ partial "topic_panel.html" . }}
   {{- with site.GetPage "/tags" }}
   {{- $tags := . }}
-  <nav class="bc-panel" aria-labelledby="rail-tags-heading">
-    <div class="bc-panel-heading">
-      <h2 id="rail-tags-heading">按主题浏览</h2>
+  <nav class="panel" aria-labelledby="panel-tags">
+    <div class="panel-head">
+      <h2 id="panel-tags">标签</h2>
       <a href="{{ .RelPermalink }}">全部 →</a>
     </div>
     <ul>
@@ -26,7 +16,7 @@
         {{- range union .tags (.details | default slice) }}
           {{- with site.GetPage (printf "/tags/%s" .) }}{{ $pages = $pages | union .RegularPages }}{{ end }}
         {{- end }}
-      <li><a href="{{ $tags.RelPermalink }}#group-{{ .id }}" aria-label="{{ .title }}，{{ len $pages }} 篇文章"><span>{{ .title }}</span><span class="bc-panel-count" aria-hidden="true">{{ len $pages }}</span></a></li>
+      <li><a href="{{ $tags.RelPermalink }}#group-{{ .id }}" aria-label="{{ .title }}，{{ len $pages }} 篇文章"><span>{{ .title }}</span><span class="count" aria-hidden="true">{{ len $pages }}</span></a></li>
       {{- end }}
     </ul>
   </nav>

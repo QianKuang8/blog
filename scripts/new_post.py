@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Start an article on an external post: archive its text privately, write the public record and a draft.
+"""Start an article on an external post: archive its text privately, write the source record and a draft.
 
 Runs defuddle on the URL (or reads its saved --json output), writes
-sources/archive/orig/<slug>.md with the full text, sources/orig/<slug>.md with
-the same frontmatter only, and a draft content/posts/<slug>.md whose opening
-comment lists the steps left before publishing, including the original's
-images. Commits nothing: commit the private archive first, then this repository.
+sources/archive/orig/<slug>.md with the full text, and creates the article's
+folder content/posts/<slug>/ with source.md (the metadata, public) and a draft
+index.md whose opening comment lists the steps left before publishing,
+including the original's images. Commits nothing: commit the private archive
+first, then this repository.
 """
 
 from __future__ import annotations
@@ -19,7 +20,7 @@ import subprocess
 import sys
 from urllib.parse import urlsplit
 
-from content_model import PUBLISHED_DATE, archive_images, public_record
+from content_model import PUBLISHED_DATE, archive_images
 
 
 REPO = Path(__file__).resolve().parents[1]
@@ -81,19 +82,20 @@ def frontmatter(fields: dict) -> str:
 
 def create_post(repo: Path, slug: str, url: str, data: dict, now: datetime,
                 published: str | None = None, author: str | None = None) -> list[str]:
-    """Write the archive, public record and draft; return notes on fields to check by hand."""
+    """Write the archived text, the source record and the draft; return notes on fields to check by hand."""
     if not SLUG.fullmatch(slug):
         raise ValueError("slug must use lowercase letters, digits and hyphens")
     archive_dir = repo / "sources/archive/orig"
     if not archive_dir.is_dir():
         raise ValueError("sources/archive/orig is missing; clone blog-sources first: git clone https://github.com/QianKuang8/blog-sources.git sources/archive")
-    targets = [archive_dir / f"{slug}.md", repo / "sources/orig" / f"{slug}.md", repo / "content/posts" / f"{slug}.md"]
+    folder = repo / "content/posts" / slug
+    targets = [archive_dir / f"{slug}.md", folder / "source.md", folder / "index.md"]
     if existing := [str(path.relative_to(repo)) for path in targets if path.exists()]:
         raise ValueError(f"already exists: {', '.join(existing)}")
     title = (data.get("title") or "").strip()
     body = (data.get("content") or "").strip()
     if not title or not body:
-        raise ValueError("defuddle returned no title or no text; record the URL in sources/failed/failed-sources.md")
+        raise ValueError("defuddle returned no title or no text; record the URL in docs/failed-sources.md")
     notes = []
     published = published or published_date(data.get("published"))
     if published is None:
@@ -102,13 +104,13 @@ def create_post(repo: Path, slug: str, url: str, data: dict, now: datetime,
         raise ValueError('--published must be "YYYY-MM-DD", "YYYY-MM" or "YYYY"')
     author = author or author_name(data)
     if author is None:
-        notes.append("author is unknown: add the author or publisher to the archive, then rerun scripts/source_record.py")
+        notes.append("author is unknown: add the author or publisher to source.md")
     description = (data.get("description") or "").strip()
     if not description:
-        notes.append("description is empty: summarise the original in the archive frontmatter before publishing")
+        notes.append("description is empty: summarise the original in source.md before publishing")
     images, placeholders = archive_images(body)
     if images:
-        notes.append(f"the original has {len(images)} image(s), listed in the draft: add the useful ones with scripts/add_image.py, or record image_note")
+        notes.append(f"the original has {len(images)} image(s), listed in the draft: add the useful ones with scripts/add_image.py, or say in image_note of source.md why none is used")
     if placeholders:
         notes.append(f"{placeholders} image placeholder(s) have no address: take each image's src from the page and write ![title](URL) in the archive")
     domain = (data.get("domain") or "").strip() or urlsplit(url).netloc.removeprefix("www.")
@@ -125,15 +127,16 @@ def create_post(repo: Path, slug: str, url: str, data: dict, now: datetime,
     draft = (
         f"---\ndate: '{stamp}'\nlastmod: '{stamp}'\ndraft: true\n"
         f"title: {json.dumps(title, ensure_ascii=False)}\n"
-        'summary: ""\ndescription: ""\ntags: []\ncategories: ["好文分享"]\n'
+        'summary: ""\ntags: []\ncategories: ["好文分享"]\nlearning_status: pending\ntakeaway: ""\n'
         '---\n\n'
-        f"<!-- 依据 sources/archive/orig/{slug}.md 写解读，标准见 BLOG_PROMPTS.md。发布前完成：\n"
-        "1. 标题：按 BLOG_PROMPTS.md“标题”改写，来源在前、冒号后写要点；不沿用原题，原题是中文也要改。\n"
-        f"2. 配图：先逐张看原文图片，合适的用 scripts/add_image.py 保存；原图不合适或原文没图而正文适合画图时，可以重绘或本文绘制（BLOG_PROMPTS.md“配图要求”）；原文有图而一张不用时，在归档 frontmatter 写 image_note。{listing}\n"
-        "3. 删去这段注释和 draft。 -->\n\n"
-        f"## 原文\n\n- [{title}{f' — {author}' if author else ''}]({url})\n"
+        f"<!-- 依据 sources/archive/orig/{slug}.md 写，步骤见 .agents/skills/external-article/SKILL.md，标准见 docs/writing-style.md。发布前完成：\n"
+        "1. 篇幅：先写成卡片（结论、关键数字、适用条件，约 300-600 字）；机制值得展开时才写长文。\n"
+        "2. 标题：来源在前、冒号后写要点；不沿用原题，原题是中文也要改。\n"
+        f"3. 配图：先逐张看原文图片，合适的用 scripts/add_image.py 保存；原文有图而一张不用时，在 source.md 写 image_note。{listing}\n"
+        "4. 概念页：这篇补充或反驳了 content/concepts/ 里的哪一页，就同步更新那一页。\n"
+        "5. 删去这段注释和 draft。文末不用写原文链接，页面自动显示来源。 -->\n"
     )
-    for path, text in zip(targets, (archived, public_record(archived), draft)):
+    for path, text in zip(targets, (archived, frontmatter(record), draft)):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
     return notes
@@ -141,7 +144,7 @@ def create_post(repo: Path, slug: str, url: str, data: dict, now: datetime,
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("slug", help="article slug, shared by the post, record and archive")
+    parser.add_argument("slug", help="article slug, shared by the article folder and the archive")
     parser.add_argument("url", help="original article URL")
     parser.add_argument("--from-json", type=Path, help="read saved `defuddle parse --json --md` output instead of running defuddle")
     parser.add_argument("--published", help="the page's own publication date when defuddle misses it (YYYY-MM-DD, YYYY-MM or YYYY)")
@@ -153,11 +156,11 @@ def main() -> int:
     except (OSError, ValueError) as exc:
         print(f"new_post: {exc}", file=sys.stderr)
         return 1
-    for path in (f"sources/archive/orig/{args.slug}.md", f"sources/orig/{args.slug}.md", f"content/posts/{args.slug}.md"):
+    for path in (f"sources/archive/orig/{args.slug}.md", f"content/posts/{args.slug}/source.md", f"content/posts/{args.slug}/index.md"):
         print(f"wrote {path}")
     for note in notes:
         print(f"check: {note}")
-    print(f"next: follow the checklist at the top of content/posts/{args.slug}.md (own title, images), run scripts/build_site.py, "
+    print(f"next: follow the checklist at the top of content/posts/{args.slug}/index.md, run scripts/build_site.py, "
           f"then commit sources/archive (orig/{args.slug}.md) before this repository")
     return 0
 

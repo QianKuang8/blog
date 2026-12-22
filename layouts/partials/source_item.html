@@ -1,0 +1,4 @@
+<li{{ with .name }} id="{{ . | anchorize }}"{{ end }}>
+  <a href="{{ .page.RelPermalink }}" data-source-item>{{ .page.Title }}</a>
+  <span>{{ with .name }}{{ . }} · {{ end }}{{ .info.record.title }}{{ with .info.record.published_at }} · {{ . }}{{ end }}</span>
+</li>

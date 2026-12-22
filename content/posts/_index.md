@@ -1,7 +1,5 @@
 ---
-title: "全部文章"
-description: "旧的全部文章入口，与首页的文章列表相同，已改为跳转到首页。"
-sitemap:
-  disable: true
-layout: "legacy-posts"
+title: "文章"
+aliases: ["/page/2/", "/page/3/", "/page/4/", "/page/5/", "/page/6/"]
+description: "全部解读、视频笔记和原创文章，按时间倒序。"
 ---

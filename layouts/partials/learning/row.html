@@ -1,22 +1,14 @@
 {{- $page := .page -}}
 {{- $slug := $page.Slug | default $page.File.ContentBaseName -}}
-{{- $url := $page.RelPermalink -}}
-{{- $isVideo := false -}}
-{{- range $page.GetTerms "categories" }}{{ if eq (partial "category_config.html" .Data.Term).source "video" }}{{ $isVideo = true }}{{ end }}{{ end -}}
-<li class="bc-learning-row">
-  <span class="bc-learning-number" aria-hidden="true">{{ printf "%02d" .number }}</span>
+<li class="learning-row">
   <div>
-    <h3><a href="{{ $url }}" data-learning-post="{{ $slug }}" data-learning-status="{{ .status }}">{{ $page.Title }}</a></h3>
-    <div class="bc-post-meta">
+    <h3><a href="{{ $page.RelPermalink }}" data-learning-post="{{ $slug }}" data-learning-status="{{ .status }}">{{ $page.Title }}</a></h3>
+    {{- with $page.Params.takeaway }}<p class="row-takeaway">{{ . }}</p>{{ end }}
+    <div class="meta">
       {{ partial "article_type.html" $page }}
       <time datetime="{{ $page.Date.Format "2006-01-02" }}">{{ $page.Date.Format "2006.01.02" }}</time>
-      {{ if $page.Param "ShowReadingTime" }}<span>{{ $page.ReadingTime }} 分钟</span>{{ end }}
+      <span>{{ $page.ReadingTime }} 分钟</span>
     </div>
   </div>
-  <div class="bc-learning-actions">
-    <a href="{{ $url }}" aria-label="阅读《{{ $page.Title }}》">阅读{{ if $isVideo }}笔记{{ else }}文章{{ end }} →</a>
-    {{- with site.Params.contentEditURL }}
-    <a data-learning-edit="{{ $slug }}" href="{{ printf "%s/%s" (strings.TrimSuffix "/" .) $page.File.Path }}" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 编辑《{{ $page.Title }}》的学习状态">GitHub 编辑 ↗</a>
-    {{- end }}
-  </div>
+  <a data-learning-edit="{{ $slug }}" href="{{ printf "%s/%s" (strings.TrimSuffix "/" site.Params.contentEditURL) $page.File.Path }}" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 编辑《{{ $page.Title }}》的学习状态">{{ if eq .status "done" }}写一句{{ else }}标为已学习{{ end }} ↗</a>
 </li>

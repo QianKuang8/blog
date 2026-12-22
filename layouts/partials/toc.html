@@ -1,0 +1,6 @@
+<aside class="toc" aria-label="本页目录">
+  {{- if in .TableOfContents "<a href=" }}
+  <p>目录</p>
+  {{ .TableOfContents }}
+  {{- end }}
+</aside>

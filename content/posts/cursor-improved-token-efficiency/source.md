@@ -1,0 +1,22 @@
+---
+title: "提升长时间智能体运行的 token 效率"
+source_url: "https://cursor.com/cn/blog/improved-token-efficiency"
+domain: "cursor.com"
+author: "Jediah Katz, Connor O’Keefe, Calvin Yee"
+published_at: "2026-09-23"
+description: "Cursor 通过精简系统提示、按需加载工具、提高缓存复用率、减少行号开销和调整子智能体委派，降低长时间 Agent 运行的 token 成本。"
+retrieved_at: "2026-10-16T17:44:55+08:00"
+extractor: "defuddle"
+extraction_note: "正文由 defuddle 提取并移除相关文章导航；工具调用分布图另以原页面图表截图补充，缓存示意图保留原图文件，详见 image_sources。"
+image_sources:
+  - title: "Most commonly invoked tools"
+    path: "tool-invocation-share.png"
+    source_url: "https://cursor.com/cn/blog/improved-token-efficiency#improved-token-efficiency-most-invoked-tools-graphic"
+    method: "原页面图表截图，保留标题、坐标、单位与全部工具数据"
+    retrieved_at: "2026-10-16T17:58:03+08:00"
+  - title: "Explicit cache breakpoints"
+    path: "cache-breakpoints.png"
+    source_url: "https://ptht05hbb1ssoooe.public.blob.vercel-storage.com/assets/blog/gpt-5-6-breakpoints-light-9gMZiAGmTyXsAGXKBOqOaGWNCX1zjZ.png"
+    method: "原图文件，未改动"
+    retrieved_at: "2026-10-16T17:58:03+08:00"
+---

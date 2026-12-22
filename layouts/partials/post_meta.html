@@ -2,16 +2,10 @@
 {{- if ne (len $categories) 1 -}}
 {{- errorf "post %q must have exactly one category, got %d" .File.Path (len $categories) -}}
 {{- end -}}
-{{- $dateFormat := site.Params.DateFormat | default "2006-01-02" -}}
-{{- $meta := slice (partial "article_type.html" . | string) -}}
-{{- if not .Date.IsZero -}}
-{{- $meta = $meta | append (printf "<span title='%s'>%s</span>" .Date (.Date | time.Format $dateFormat)) -}}
-{{- end -}}
+{{ partial "article_type.html" . }}
+<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
 {{- /* Same-day edits are not shown as updates. */ -}}
-{{- if and (not .Lastmod.IsZero) (ne (.Lastmod.Format "2006-01-02") (.Date.Format "2006-01-02")) -}}
-{{- $meta = $meta | append (printf "更新于 %s" (.Lastmod | time.Format $dateFormat)) -}}
-{{- end -}}
-{{- if .Param "ShowReadingTime" -}}
-{{- $meta = $meta | append (printf "%d 分钟" .ReadingTime) -}}
-{{- end -}}
-<span>{{ delimit $meta "&nbsp;·&nbsp;" | safeHTML }}</span>
+{{- if ne (.Lastmod.Format "2006-01-02") (.Date.Format "2006-01-02") }}
+<span>{{ .Lastmod.Format "2006.01.02" }} 更新</span>
+{{- end }}
+<span>{{ .ReadingTime }} 分钟</span>

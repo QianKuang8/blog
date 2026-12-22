@@ -1,6 +1,6 @@
 ---
 title: "多 Agent 协作阅读路径"
-description: "从拆分与合并的判断、分工交接，到编排选型与结果整合，串起 Qian's blog 中关于子 Agent 与多 Agent 系统的文章。"
+description: "从拆分与合并的判断、分工交接，到编排选型与结果整合，串起 Qian's Blog 中关于子 Agent 与多 Agent 系统的文章。"
 summary: "一个 Agent 不够用时，什么时候拆成多个，怎样交接上下文，怎样整合和验收结果；拆得太多时，又怎样并回一个。"
 lastmod: '2026-12-10T17:51:12+08:00'
 ---
@@ -13,11 +13,11 @@ lastmod: '2026-12-10T17:51:12+08:00'
 
 | 文章 | 原文 | 回答的问题 |
 | --- | --- | --- |
-| [Claude Code Subagents]({{< relref "/posts/subagents-in-claude-code.md" >}}) | Anthropic，2026-04 | 单个编码会话里，哪些任务值得交给子 Agent，交回主会话的结果要包含什么 |
-| [Anthropic 谈子 Agent 合并]({{< relref "/posts/folding-subagents-into-main-agent-loop.md" >}}) | Diane Sarkis（Anthropic），2026-10 | 企业按团队搭起来的对客系统里，子 Agent 越建越多以后，怎样一次并入一个，用评估决定保不保留 |
-| [Devin Fusion]({{< relref "/posts/cognition-local-fusion.md" >}}) | Cognition，2026-09 | 规划审查和代码执行长期分给两个模型、各自保留上下文时，交接要写到什么程度，总成本怎样算 |
-| [周星星谈 Antigravity CLI]({{< relref "/posts/antigravity-cli-agent-orchestration.md" >}}) | 周星星（知乎），编辑于 2026-12 | 一个 CLI 内置的六种编排各适合什么任务，什么时候不必拉起多个 Agent |
-| [周星星谈 Agent Swarm]({{< relref "/posts/from-agent-team-to-agent-swarm.md" >}}) | 周星星（青稞社区转载），2026-08 | 综合 MiniMax、Cursor、Kimi、Apodex 的材料，讨论并行以后怎样整合和验收结果 |
+| [Claude Code Subagents]({{< relref "/posts/subagents-in-claude-code" >}}) | Anthropic，2026-04 | 单个编码会话里，哪些任务值得交给子 Agent，交回主会话的结果要包含什么 |
+| [Anthropic 谈子 Agent 合并]({{< relref "/posts/folding-subagents-into-main-agent-loop" >}}) | Diane Sarkis（Anthropic），2026-10 | 企业按团队搭起来的对客系统里，子 Agent 越建越多以后，怎样一次并入一个，用评估决定保不保留 |
+| [Devin Fusion]({{< relref "/posts/cognition-local-fusion" >}}) | Cognition，2026-09 | 规划审查和代码执行长期分给两个模型、各自保留上下文时，交接要写到什么程度，总成本怎样算 |
+| [周星星谈 Antigravity CLI]({{< relref "/posts/antigravity-cli-agent-orchestration" >}}) | 周星星（知乎），编辑于 2026-12 | 一个 CLI 内置的六种编排各适合什么任务，什么时候不必拉起多个 Agent |
+| [周星星谈 Agent Swarm]({{< relref "/posts/from-agent-team-to-agent-swarm" >}}) | 周星星（青稞社区转载），2026-08 | 综合 MiniMax、Cursor、Kimi、Apodex 的材料，讨论并行以后怎样整合和验收结果 |
 
 前两篇都出自 Anthropic，场景不同：一篇是单个编码会话里的临时委派，一篇是企业按团队搭起来的对客系统。合并一篇也把 Claude Code 的用法当作按上下文拆分的例子，两篇的拆分标准相近：子任务几乎不依赖系统其余部分，交回紧凑、可以复核的结果。Fusion 和 Antigravity 的 Orchestrator 都让强模型规划、另一个模型执行，区别在上下文：Fusion 的两个 Agent 各自保留上下文；Orchestrator 共享同一份会话历史，执行模型能直接看到规划时读过的代码，代价是翻过的代码和报错都堆在主上下文里。后两篇都出自周星星：Antigravity 一篇比较一个产品里的六种内置编排，Agent Swarm 一篇综合几家团队的一手材料。
 
@@ -35,7 +35,7 @@ lastmod: '2026-12-10T17:51:12+08:00'
 
 ## 继续探索
 
-- [Context Engineering 阅读路径]({{< relref "/topics/context-engineering.md" >}})：继续看上下文隔离、压缩和交接各会丢失什么。
-- [Harness Engineering 阅读路径]({{< relref "/topics/harness-engineering.md" >}})：继续看工具、权限、验证与成本。
-- [Coding Agent 阅读路径]({{< relref "/topics/coding-agent.md" >}})：继续看子 Agent 和编排在 Coding Agent 产品与工作流里的位置。
-- [Agent 评估阅读路径]({{< relref "/topics/agent-evals.md" >}})：继续看怎样用评估判断一次架构调整是否有效。
+- [Context Engineering 阅读路径]({{< relref "/topics/context-engineering" >}})：继续看上下文隔离、压缩和交接各会丢失什么。
+- [Harness Engineering 阅读路径]({{< relref "/topics/harness-engineering" >}})：继续看工具、权限、验证与成本。
+- [Coding Agent 阅读路径]({{< relref "/topics/coding-agent" >}})：继续看子 Agent 和编排在 Coding Agent 产品与工作流里的位置。
+- [Agent 评估阅读路径]({{< relref "/topics/agent-evals" >}})：继续看怎样用评估判断一次架构调整是否有效。

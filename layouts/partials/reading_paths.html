@@ -1,27 +1,23 @@
-{{- if eq .Section "posts" -}}
-  {{- with partial "reading_path_memberships.html" . }}
-  <nav class="reading-paths bc-reading-paths" aria-labelledby="reading-paths-heading">
-    <h2 id="reading-paths-heading">沿专题继续阅读</h2>
-    {{- range . }}
-      {{- $membership := . }}
-    <div class="reading-path bc-reading-path" data-reading-path="{{ .topic.File.ContentBaseName }}">
-      <div class="reading-path-header bc-reading-path-heading">
-        <a href="{{ .topic.RelPermalink }}" data-reading-path-home="{{ .topic.File.ContentBaseName }}">{{ .topic.Title }}</a>
-        <span class="reading-path-position">
-          {{- with .prev }}{{ with site.GetPage .post }}<a href="{{ .RelPermalink }}" data-reading-path-prev="{{ $membership.topic.File.ContentBaseName }}" title="专题上一篇：{{ .Title }}">← 上一篇</a>{{ end }}{{ end -}}
-          第 {{ .position }} / {{ .total }} 篇</span>
-      </div>
-      {{- with .next }}
-        {{- $next := . }}
-        {{- with site.GetPage .post }}
-      <a class="reading-path-next bc-next" href="{{ .RelPermalink }}" data-reading-path-next="{{ $membership.topic.File.ContentBaseName }}"><span>专题下一篇</span><strong>{{ .Title }}</strong><b aria-hidden="true">→</b></a>
-      <p class="reading-path-reason bc-reading-path-reason">{{ $next.reason }}</p>
-        {{- end }}
-      {{- else }}
-      <p class="reading-path-reason bc-reading-path-reason">这是本路径的最后一篇，可返回专题目录按问题选读。</p>
-      {{- end }}
+{{- with partial "reading_path_memberships.html" . }}
+<nav class="paths" aria-label="沿专题继续阅读">
+  {{- range . }}
+    {{- $id := .topic.File.ContentBaseName }}
+  <div class="path" id="path-{{ $id }}">
+    <div class="path-head">
+      <a href="{{ .topic.RelPermalink }}" data-reading-path-home="{{ $id }}">专题：{{ .label }}</a>
+      <span>
+        {{- with .prev }}{{ with site.GetPage .post }}<a href="{{ .RelPermalink }}" data-reading-path-prev="{{ $id }}" title="{{ .Title }}">← 上一篇</a>{{ end }}{{ end -}}
+        第 {{ .position }} / {{ .total }} 篇</span>
     </div>
+    {{- with .next }}
+      {{- $next := . }}
+      {{- with site.GetPage .post }}
+    <a class="path-next" href="{{ .RelPermalink }}" data-reading-path-next="{{ $id }}"><span>下一篇</span><strong>{{ .Title }}</strong><small>{{ $next.reason }}</small></a>
+      {{- end }}
+    {{- else }}
+    <p>这是本专题的最后一篇。</p>
     {{- end }}
-  </nav>
-  {{- end -}}
+  </div>
+  {{- end }}
+</nav>
 {{- end -}}

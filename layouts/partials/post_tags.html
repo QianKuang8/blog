@@ -1,21 +1,7 @@
-{{- $topics := slice }}
-{{- $sources := slice }}
-{{- range .GetTerms "tags" }}
-  {{- if in hugo.Data.tag_groups.sources .Data.Term }}
-    {{- $sources = $sources | append . }}
-  {{- else if not (in hugo.Data.tag_groups.retired .Data.Term) }}
-    {{- $topics = $topics | append . }}
+{{- with .GetTerms "tags" }}
+<ul class="post-tags" aria-label="标签">
+  {{- range . }}
+  <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
   {{- end }}
-{{- end }}
-{{- range slice (dict "label" "主题" "terms" $topics) (dict "label" "来源" "terms" $sources) }}
-{{- if .terms }}
-<div class="post-tag-row">
-  <span class="post-tag-label">{{ .label }}</span>
-  <ul class="post-tags" aria-label="{{ .label }}">
-    {{- range .terms }}
-    <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
-    {{- end }}
-  </ul>
-</div>
-{{- end }}
+</ul>
 {{- end }}

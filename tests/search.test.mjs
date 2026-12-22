@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import vm from 'node:vm';
 
-const source = readFileSync(new URL('../assets/js/fastsearch.js', import.meta.url), 'utf8');
+import { createSearch } from '../assets/js/site/search.mjs';
 
 // Small DOM boundary for event regressions. The production search code runs
 // unchanged; browser rendering/focus rings need visual QA.
-function fixture(href = 'https://example.test/blog/search/') {
+const PARTS = { '[data-search-input]': 'searchInput', '[data-search-results]': 'searchResults', '[data-search-status]': 'searchStatus', '[data-search-retry]': 'searchRetry' };
+
+function fixture(href = 'https://example.test/blog/search/', { shareable = true } = {}) {
     let activeElement;
     class Element {
         constructor(tagName) {
@@ -41,6 +41,8 @@ function fixture(href = 'https://example.test/blog/search/') {
             return event;
         }
         focus() { activeElement = this; }
+        click() { this.clicked = true; }
+        querySelector(selector) { return elements[PARTS[selector]]; }
         querySelectorAll(selector) {
             return this.children.flatMap(child => [
                 ...(selector.startsWith('.') ? child.className.split(' ').includes(selector.slice(1)) : child.tagName === selector) ? [child] : [],
@@ -68,10 +70,9 @@ function fixture(href = 'https://example.test/blog/search/') {
             location.href = url;
         }
     };
-    const context = vm.createContext({
-        document,
-        window: { location, history },
-        URL, AbortController,
+    // Pages of different tests take turns: each action first makes its own page current.
+    const use = () => Object.assign(globalThis, {
+        document, location, history,
         setTimeout(callback) { timers.add(callback); return callback; },
         clearTimeout(callback) { timers.delete(callback); },
         fetch(url, { signal }) {
@@ -81,7 +82,8 @@ function fixture(href = 'https://example.test/blog/search/') {
             });
         }
     });
-    vm.runInContext(source, context);
+    use();
+    createSearch(elements.searchbox, { shareable }).open();
     const flush = () => new Promise(resolve => setImmediate(resolve));
     return {
         ...elements, document, requests, timers, location, history,
@@ -163,10 +165,10 @@ test('paste/input replaces previous results; clearing and no-match do not create
     assert.equal(page.links().length, 0);
     page.setInput('没有任何对应条目的词语');
     assert.equal(page.links().length, 0);
-    assert.match(page.searchStatus.textContent, /未找到/);
+    assert.match(page.searchStatus.textContent, /没有找到/);
     page.searchInput.value = '';
     page.searchInput.dispatch('search');
-    assert.doesNotMatch(page.searchStatus.textContent, /未找到/);
+    assert.doesNotMatch(page.searchStatus.textContent, /没有找到/);
 });
 
 test('HTTP, network, malformed data and timeout failures can retry the current query', async () => {
@@ -204,7 +206,7 @@ test('Chinese IME waits for compositionend and Escape does not cancel compositio
     assert.equal(page.searchResults.querySelectorAll('mark')[0].textContent, '中文');
 });
 
-test('arrow keys use current native focus, respect boundaries, and leave Tab/Enter native', async () => {
+test('arrow keys use current native focus, respect boundaries, and leave Tab native', async () => {
     const page = fixture();
     await page.respond([article('中文甲'), article('中文乙')]);
     page.setInput('中文');
@@ -255,7 +257,7 @@ test('title ranks above a full-text mention and late body matches have honest ex
     page.setInput('GLM');
     assert.equal(page.links().length, 2);
     assert.match(page.links()[0].textContent, /^GLM 推理优化/);
-    assert.match(page.links()[1].textContent, /正文命中 · ….*GLM/);
+    assert.match(page.links()[1].textContent, /….*GLM/);
     assert.match(page.links()[0].textContent, /原创文章2026-09-21/);
     assert.equal(page.searchResults.querySelectorAll('time')[0].dateTime, '2026-09-21');
 });
@@ -274,7 +276,7 @@ test('a tag-only query finds both a stable slug and the displayed tag name', asy
         assert.equal(page.links().length, 1);
         assert.match(page.links()[0].textContent, /^A practical notebook/);
         // A tag match does not pretend that the query occurs in the body.
-        assert.match(page.links()[0].textContent, /摘要 · Lessons from recent work/);
+        assert.match(page.links()[0].textContent, /Lessons from recent work/);
         assert.equal(page.searchResults.querySelectorAll('mark').length, 0);
     }
 });
@@ -304,7 +306,7 @@ test('every space-separated keyword must occur, in any field and in any order', 
     assert.match(page.links()[0].textContent, /^产品评估如何支持迭代/);
     page.setInput('误报 评估器 cursor');
     assert.equal(page.links().length, 0);
-    assert.match(page.searchStatus.textContent, /未找到/);
+    assert.match(page.searchStatus.textContent, /没有找到/);
 });
 
 test('rank follows where the keyword occurs, then newer first', async () => {
@@ -320,6 +322,32 @@ test('rank follows where the keyword occurs, then newer first', async () => {
     page.setInput('harness');
     assert.deepEqual(page.links().map(link => link.children[0].textContent),
         ['Newer Harness notes', 'Older Harness notes', 'Source hit', 'Tagged', 'Summary hit', 'Body only']);
+});
+
+test('concepts come first among results of the same rank', async () => {
+    const page = fixture();
+    await page.respond([article('Caching notes'), article('Caching', { category: '概念', date: '2025-01-01' })]);
+    page.setInput('caching');
+    assert.deepEqual(page.links().map(link => link.children[0].textContent), ['Caching', 'Caching notes']);
+});
+
+test('Enter in the field opens the first result; Esc on an empty field is left to the dialog', async () => {
+    const page = fixture();
+    await page.respond([article('Alpha'), article('Alpha two')]);
+    assert.equal(page.key('Escape').defaultPrevented, false);
+    page.setInput('Alpha');
+    page.searchInput.focus();
+    assert.equal(page.key('Enter').defaultPrevented, true);
+    assert.deepEqual(page.links().map(link => Boolean(link.clicked)), [true, false]);
+});
+
+test('the dialog keeps its query out of the page address', async () => {
+    const page = fixture('https://example.test/blog/posts/one/?q=kept', { shareable: false });
+    await page.respond([article('Alpha')]);
+    assert.equal(page.searchInput.value, '');
+    page.setInput('Alpha');
+    assert.equal(page.links().length, 1);
+    assert.equal(page.history.replacements.length, 0);
 });
 
 test('a non-string original title rejects the index', async () => {

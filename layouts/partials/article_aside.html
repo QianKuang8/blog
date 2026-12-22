@@ -1,0 +1,34 @@
+{{- /* The margin beside an article's heading: its source, the concepts that draw on it and its
+  place in topics. */ -}}
+{{- $page := . -}}
+<aside class="margin" aria-label="来源与关联">
+  {{- with partial "source_info.html" . }}
+  <section class="margin-note" data-source-line>
+    <h2>{{ .kind }}</h2>
+    <p class="source-title"><a href="{{ .url }}" data-source-link>{{ .record.title }}</a></p>
+    <p>
+      {{- with .publisher }}{{ . }}{{ end }}{{ if and .publisher .authors }} · {{ end }}
+      {{- if gt (len .authors) 2 }}{{ index .authors 0 }} 等{{ else }}{{ delimit .authors "、" }}{{ end }}
+      {{- with .record.published_at }}<br><time datetime="{{ . }}">{{ . }}</time>{{ end }}
+    </p>
+    <p class="margin-actions">
+      {{- partial "copy_button.html" (dict "text" (printf "%s %s" .record.title .url) "label" (printf "复制%s标题和链接" .kind) "icon" "copy") }}
+      <a href="{{ (site.GetPage "/sources").RelPermalink }}#{{ .group | anchorize }}">同一来源 →</a>
+    </p>
+  </section>
+  {{- end }}
+  {{- $concepts := slice }}
+  {{- range index (partialCached "backlinks.html" site) .Path | default slice }}{{ if eq .Section "concepts" }}{{ $concepts = $concepts | append . }}{{ end }}{{ end }}
+  {{- with $concepts }}
+  <section class="margin-note">
+    <h2>相关概念</h2>
+    <ul>{{ range . }}<li><a href="{{ .RelPermalink }}" data-concept-link>{{ .Title }}</a></li>{{ end }}</ul>
+  </section>
+  {{- end }}
+  {{- with partial "reading_path_memberships.html" . }}
+  <section class="margin-note">
+    <h2>所在专题</h2>
+    <ul>{{ range . }}<li><a href="#path-{{ .topic.File.ContentBaseName }}">{{ .label }}</a> <span class="count">{{ .position }}/{{ .total }}</span></li>{{ end }}</ul>
+  </section>
+  {{- end }}
+</aside>

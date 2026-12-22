@@ -1,0 +1,11 @@
+{{- /* The articles a page's text links to, in order of first mention. */ -}}
+{{- $pages := slice -}}
+{{- $seen := slice -}}
+{{- range findRESubmatch `relref "(/posts/[^"#]+)` .RawContent -}}
+  {{- $path := index . 1 -}}
+  {{- if not (in $seen $path) -}}
+    {{- $seen = $seen | append $path -}}
+    {{- with site.GetPage $path }}{{ $pages = $pages | append . }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $pages -}}

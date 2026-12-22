@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
-"""Add or remove a figure of an external-article post, keeping the record of where it came from.
+"""Add or remove a figure of an article, keeping the record of where it came from.
 
 Adding downloads the image (or copies a local file, such as a chart screenshot
-or a redrawn SVG) to static/images/<slug>/<name>.<ext>, taking the extension
+or a redrawn SVG) to content/posts/<slug>/<name>.<ext>, taking the extension
 from the file's own bytes and leaving the bytes unchanged. It appends an
-image_sources entry to the private archive sources/archive/orig/<slug>.md,
-regenerates the public record sources/orig/<slug>.md, and prints the Markdown
-to paste into the article.
+image_sources entry to source.md in the same folder and prints the Markdown to
+paste into the article.
 
-Removing (--remove) deletes the file and its image_sources entry, once no page
-uses the figure; --image-note records why the article no longer uses the
-original's images. Commits nothing.
+Removing (--remove) deletes the file and its image_sources entry, once the
+article no longer uses the figure; --image-note records why the article uses
+none of the original's images. Commits nothing.
 """
 
 from __future__ import annotations
@@ -27,7 +26,7 @@ from urllib.request import urlopen
 
 import yaml
 
-from content_model import FRONTMATTER, is_http_url, pages_using, public_record
+from content_model import FRONTMATTER, is_http_url, mentions_file
 from new_post import LOCAL, SLUG
 
 
@@ -70,7 +69,7 @@ def image_block(lines: list[str]) -> tuple[int, int] | None:
 
 
 def with_image_source(text: str, entry: dict) -> str:
-    """The archive text with entry appended to image_sources, leaving every other line as it was."""
+    """The record with entry appended to image_sources, leaving every other line as it was."""
     match = FRONTMATTER.match(text)
     if not match:
         raise ValueError("missing YAML frontmatter")
@@ -93,7 +92,7 @@ def with_image_source(text: str, entry: dict) -> str:
 
 
 def without_image_source(text: str, path: str, note: str | None = None) -> str:
-    """The archive text without the image_sources entry for path, with image_note set when given."""
+    """The record without the image_sources entry for path, with image_note set when given."""
     match = FRONTMATTER.match(text)
     if not match:
         raise ValueError("missing YAML frontmatter")
@@ -122,8 +121,16 @@ def without_image_source(text: str, path: str, note: str | None = None) -> str:
     return updated
 
 
+def article_record(repo: Path, slug: str) -> Path:
+    """The article's source.md."""
+    source = repo / "content/posts" / slug / "source.md"
+    if not source.is_file():
+        raise ValueError(f"{source.relative_to(repo)} is missing; run scripts/new_post.py first (original articles have no record: save the image beside index.md)")
+    return source
+
+
 def add_image(repo: Path, slug: str, name: str, data: bytes, title: str, source_url: str, method: str, now: datetime) -> tuple[str, dict]:
-    """Save the image and record it; return its site path and the archive frontmatter."""
+    """Save the image and record it; return its file name and the source record."""
     if not SLUG.fullmatch(slug) or not SLUG.fullmatch(name):
         raise ValueError("slug and name must use lowercase letters, digits and hyphens (name has no extension)")
     if not title.strip() or not method.strip():
@@ -133,48 +140,34 @@ def add_image(repo: Path, slug: str, name: str, data: bytes, title: str, source_
     extension = image_format(data)
     if extension is None:
         raise ValueError("not a PNG, JPEG, GIF, WebP or SVG file (an HTML page or an error?); open the page in a browser, save the image, and pass the file")
-    archive = repo / "sources/archive/orig" / f"{slug}.md"
-    if not archive.is_file():
-        raise ValueError(f"{archive.relative_to(repo)} is missing; run scripts/new_post.py first (book records are edited by hand)")
-    target = repo / "static/images" / slug / f"{name}.{extension}"
+    source = article_record(repo, slug)
+    target = source.parent / f"{name}.{extension}"
     if target.exists():
         raise ValueError(f"already exists: {target.relative_to(repo)}")
-    path = f"/images/{slug}/{target.name}"
-    entry = {"title": title.strip(), "path": path, "source_url": source_url, "method": method.strip(),
+    entry = {"title": title.strip(), "path": target.name, "source_url": source_url, "method": method.strip(),
              "retrieved_at": now.isoformat(timespec="seconds")}
-    text = with_image_source(archive.read_text(encoding="utf-8"), entry)
-    target.parent.mkdir(parents=True, exist_ok=True)
+    text = with_image_source(source.read_text(encoding="utf-8"), entry)
     target.write_bytes(data)
-    archive.write_text(text, encoding="utf-8")
-    (repo / "sources/orig" / f"{slug}.md").write_text(public_record(text), encoding="utf-8")
-    return path, yaml.safe_load(FRONTMATTER.match(text)[1])
+    source.write_text(text, encoding="utf-8")
+    return target.name, yaml.safe_load(FRONTMATTER.match(text)[1])
 
 
 def remove_image(repo: Path, slug: str, name: str, note: str | None = None) -> str:
-    """Delete a figure that no page uses, and its image_sources entry; return its site path."""
-    archive = repo / "sources/archive/orig" / f"{slug}.md"
-    if not archive.is_file():
-        raise ValueError(f"{archive.relative_to(repo)} is missing; book records are edited by hand")
-    folder = repo / "static/images" / slug
-    files = [file for file in folder.glob("*") if name in (file.name, file.stem)] if folder.is_dir() else []
+    """Delete a figure that the article does not use, and its image_sources entry; return its file name."""
+    source = article_record(repo, slug)
+    files = [file for file in source.parent.iterdir() if name in (file.name, file.stem) and file.suffix != ".md"]
     if len(files) != 1:
-        raise ValueError(f"no single image named {name} in static/images/{slug}/")
-    path = f"/images/{slug}/{files[0].name}"
-    users = [page.relative_to(repo).as_posix() for page in pages_using(repo, path)]
-    if users:
-        raise ValueError(f"{path} is still used by {', '.join(users)}; remove the figure and its caption there first, then renumber the remaining captions")
-    text = without_image_source(archive.read_text(encoding="utf-8"), path, note)
-    archive.write_text(text, encoding="utf-8")
-    (repo / "sources/orig" / f"{slug}.md").write_text(public_record(text), encoding="utf-8")
+        raise ValueError(f"no single image named {name} in {source.parent.relative_to(repo)}/")
+    if mentions_file((source.parent / "index.md").read_text(encoding="utf-8"), files[0].name):
+        raise ValueError(f"{files[0].name} is still used by the article; remove the figure and its caption there first, then renumber the remaining captions")
+    source.write_text(without_image_source(source.read_text(encoding="utf-8"), files[0].name, note), encoding="utf-8")
     files[0].unlink()
-    if not any(folder.iterdir()):
-        folder.rmdir()
-    return path
+    return files[0].name
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("slug", help="article slug, shared by the post, record and archive")
+    parser.add_argument("slug", help="article slug: its folder under content/posts/")
     parser.add_argument("name", help="file name without extension, such as mono-before-after (with --remove, the extension may be given)")
     parser.add_argument("source", nargs="?", help="image URL, or a local file such as a chart screenshot or a redrawn SVG")
     parser.add_argument("--title", help="the figure's title in the original, or a short description (required when adding)")
@@ -191,10 +184,7 @@ def main() -> int:
         except (OSError, ValueError, yaml.YAMLError) as exc:
             print(f"add_image: {exc}", file=sys.stderr)
             return 1
-        print(f"removed static{path} and its image_sources entry in sources/archive/orig/{args.slug}.md and sources/orig/{args.slug}.md")
-        post = REPO / "content/posts" / f"{args.slug}.md"
-        if post.is_file() and "/images/" not in post.read_text(encoding="utf-8") and args.image_note is None:
-            print("the article now has no figures: if the original has images, rerun with --image-note or add image_note to the archive")
+        print(f"removed {path} and its image_sources entry in content/posts/{args.slug}/source.md")
         return 0
     if not args.source or not args.title:
         parser.error("adding a figure needs the source and --title")
@@ -210,8 +200,7 @@ def main() -> int:
     except (OSError, ValueError) as exc:
         print(f"add_image: {exc}", file=sys.stderr)
         return 1
-    print(f"saved static{path}")
-    print(f"recorded image_sources in sources/archive/orig/{args.slug}.md and sources/orig/{args.slug}.md")
+    print(f"saved content/posts/{args.slug}/{path} and recorded it in source.md")
     print("paste where the article discusses it; describe the figure in the alt text and number captions in order:\n")
     print(f"![<what the figure shows>]({path})\n")
     link = f"[{record.get('title')}]({record.get('source_url')})"

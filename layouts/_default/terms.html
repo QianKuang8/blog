@@ -1,29 +1,17 @@
 {{- define "main" -}}
-<header class="bc-home-heading">
-  <div>
-    <h1>{{ .Title }}</h1>
-    {{- with .Description }}<p>{{ . | plainify }}</p>{{ end }}
-  </div>
+{{- /* Only categories render here; tags have their own layout. */ -}}
+<header class="page-head">
+  <h1>{{ .Title }}</h1>
+  {{- with .Description }}<p>{{ . | plainify }}</p>{{ end }}
 </header>
-{{- $terms := .Data.Terms.Alphabetical -}}
-{{- if eq .Type "categories" -}}
-  {{- $terms = slice -}}
-  {{- range hugo.Data.categories.categories -}}
-    {{- with site.GetPage (printf "/categories/%s" .term) -}}
-      {{- $terms = $terms | append (dict "Page" . "Count" (len .RegularPages)) -}}
-    {{- end -}}
-  {{- end -}}
-{{- end -}}
-<div class="bc-term-list">
-  {{- range $terms }}
-  <section class="bc-term-row">
-    <div class="bc-list-heading">
-      <h2><a href="{{ .Page.RelPermalink }}">{{ .Page.Title }}</a></h2>
-      <span>{{ .Count }} 篇</span>
-    </div>
-    {{- with .Page.Description }}<p>{{ . }}</p>{{ end }}
-    <a class="bc-text-link" href="{{ .Page.RelPermalink }}">浏览文章 →</a>
+<div class="column">
+  {{- range hugo.Data.categories.categories }}
+  {{- with site.GetPage (printf "/categories/%s" .term) }}
+  <section class="entry">
+    <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a><span class="count">{{ len .RegularPages }}</span></h2>
+    {{- with .Description }}<p>{{ . }}</p>{{ end }}
   </section>
+  {{- end }}
   {{- end }}
 </div>
 {{- end -}}

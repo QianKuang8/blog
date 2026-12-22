@@ -5,8 +5,8 @@
 {{- $url := index site.Params.images 0 | absURL -}}
 {{- if and .IsPage (eq .Section "posts") -}}
   {{- $figure := false -}}
-  {{- range findRESubmatch `!\[[^\]]*\]\(/(images/[^)\s]+\.(?:png|jpe?g|webp))` .RawContent -}}
-    {{- if not $figure }}{{ with resources.Get (index . 1) }}{{ $figure = . }}{{ end }}{{ end -}}
+  {{- range findRESubmatch `!\[[^\]]*\]\(([\w.-]+\.(?:png|jpe?g|webp))` .RawContent -}}
+    {{- if not $figure }}{{ with $.Resources.Get (index . 1) }}{{ $figure = . }}{{ end }}{{ end -}}
   {{- end -}}
   {{- with $figure -}}
     {{- $base := resources.Get "share/base.png" -}}

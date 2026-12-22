@@ -53,14 +53,6 @@ def read_markdown(path: Path) -> tuple[dict, str]:
     return metadata, match[2]
 
 
-def public_record(text: str) -> str:
-    """The public source record: the archived article's frontmatter, without its text."""
-    match = FRONTMATTER.match(text)
-    if not match:
-        raise ValueError("missing YAML frontmatter")
-    return f"---\n{match[1]}\n---\n"
-
-
 def archive_images(body: str) -> tuple[list[str], int]:
     """Image addresses in an archived article (video embeds excluded), and placeholders left without one."""
     addresses = [markdown or html for markdown, html in ARCHIVE_IMAGE.findall(body)]
@@ -85,33 +77,38 @@ def is_http_url(value) -> bool:
         return False
 
 
-def mentions_image(text: str, image: str) -> bool:
-    """Whether Markdown text names a /images/... path, in any syntax."""
-    return any(name in text and re.search(re.escape(name) + r"(?![\w-]|\.\w)", text) for name in {image, quote(image)})
-
-
-def pages_using(root: Path, image: str) -> list[Path]:
-    """Content files, drafts included, that mention an image."""
-    return [page for page in sorted((root / "content").rglob("*.md")) if mentions_image(page.read_text(encoding="utf-8"), image)]
+def mentions_file(text: str, file: str) -> bool:
+    """Whether Markdown text names a file of its folder, in any syntax."""
+    return any(re.search(r"(?<![\w-])" + re.escape(name) + r"(?![\w-]|\.\w)", text) for name in {file, quote(file)})
 
 
 @dataclass(frozen=True)
 class Post:
-    """One article with its category settings and source record."""
+    """One article: the folder content/posts/<slug>/ with index.md, its figures and its source record."""
 
+    # The article itself, content/posts/<slug>/index.md.
     path: Path
     metadata: dict
     body: str
     # Settings from data/categories.json, or None unless the post has exactly one registered category.
     category: dict | None
-    # Where the category keeps this post's source record; None for categories without one.
+    # source.md beside the article; None for categories without a source record.
     record_path: Path | None
     # The record's frontmatter; empty when there is none or it cannot be read.
     record: dict = field(default_factory=dict)
 
     @property
     def slug(self):
-        return post_slug(self.path, self.metadata)
+        return self.metadata.get("slug") or self.folder.name
+
+    @property
+    def folder(self) -> Path:
+        return self.path.parent
+
+    @property
+    def related_records(self) -> list[Path]:
+        """Records of further originals the article draws on: source-<name>.md."""
+        return sorted(self.folder.glob("source-*.md"))
 
     @property
     def output(self) -> str:
@@ -123,15 +120,11 @@ class Post:
 
     @property
     def is_video(self) -> bool:
-        return self.record_path is not None and self.record_path.parent.name == "video"
+        return self.category is not None and self.category.get("source") == "video"
 
     @property
     def is_book(self) -> bool:
         return self.record.get("source_type") == "book"
-
-
-def post_slug(path: Path, metadata: dict):
-    return metadata.get("slug") or (path.parent.name if path.stem == "index" else path.stem)
 
 
 class Repository:
@@ -174,9 +167,10 @@ class Repository:
     @cached_property
     def _loaded_posts(self) -> tuple[list[Post], dict[Path, str]]:
         posts, unreadable = [], {}
-        for path in sorted((self.root / "content/posts").rglob("*.md")):
-            if path.name == "_index.md":
-                continue
+        for path in sorted((self.root / "content/posts").glob("*.md")):
+            if path.name != "_index.md":
+                unreadable[path] = f"an article is a folder: move it to content/posts/{path.stem}/index.md"
+        for path in sorted((self.root / "content/posts").glob("*/index.md")):
             try:
                 metadata, body = self.read(path)
             except ValueError as exc:
@@ -187,7 +181,7 @@ class Repository:
             category = self.categories.get(term)
             record_path, record = None, {}
             if category and category.get("source"):
-                record_path = self.root / "sources" / category["source"] / f"{post_slug(path, metadata)}.md"
+                record_path = path.parent / "source.md"
                 try:
                     record = self.read(record_path)[0]
                 except ValueError:

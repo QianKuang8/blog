@@ -1,6 +1,6 @@
 {{- /* Hugo's default table markup inside a frame: the table fills the column, and a table wider
   than the column scrolls inside the frame instead of stretching the page. */ -}}
-<div class="bc-table-wrap">
+<div class="table-wrap">
 <table
   {{- range $name, $value := .Attributes }}
     {{- if $value }}{{ printf " %s=%q" $name ($value | transform.HTMLEscape) | safeHTMLAttr }}{{ end }}

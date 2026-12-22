@@ -31,36 +31,35 @@ class ArticleTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.repo = Path(self.temporary.name)
-        for directory in ("content/posts", "sources/orig", "sources/video", "config/_default", "layouts/_default", "data", "static/images", "static/pdfs/standalone"):
+        for directory in ("content/posts", "config/_default", "layouts/_default", "data", "static/pdfs/standalone"):
             (self.repo / directory).mkdir(parents=True)
         shutil.copy(REPO / "data/categories.json", self.repo / "data")
         shutil.copytree(REPO / "layouts/_default/_markup", self.repo / "layouts/_default/_markup")
         config = yaml.safe_load((REPO / "config/_default/config.yaml").read_text(encoding="utf-8"))
         settings = {"baseURL": "https://example.com/blog/", "disableKinds": ["taxonomy", "term", "rss", "sitemap"],
-                    "markup": config["markup"], "module": config["module"]}
+                    "markup": config["markup"]}
         (self.repo / "config/_default/config.yaml").write_text(yaml.safe_dump(settings))
         for name in ("single", "list"):
             (self.repo / f"layouts/_default/{name}.html").write_text(PAGE)
+        self.images, self.related = set(), {}
+        self.source = None
         self.metadata = {"date": "2026-01-01T12:00:00+08:00", "title": "Example", "categories": ["原创文章"]}
 
     def write_markdown(self, path, metadata, body=""):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("---\n" + yaml.safe_dump(metadata, allow_unicode=True) + "---\n" + body, encoding="utf-8")
 
-    def add_source(self, category="好文分享", directory="orig", **fields):
+    def add_source(self, category="好文分享", **fields):
         self.metadata["categories"] = [category]
-        self.source = self.repo / "sources" / directory / "example.md"
+        self.source = True
         self.record = {"title": "Original", "source_url": "https://example.com/original", **fields}
-        self.write_markdown(self.source, self.record, "Evidence." if directory == "video" else "")
 
-    def add_image(self, name="example/figure.svg", recorded=False):
-        image = self.repo / "static/images" / name
-        image.parent.mkdir(parents=True, exist_ok=True)
-        image.write_bytes(b"<svg xmlns='http://www.w3.org/2000/svg'/>")
+    def add_image(self, name="figure.svg", recorded=False):
+        """An image that every article folder of the next build holds."""
+        self.images.add(name)
         if recorded:
-            self.record.setdefault("image_sources", []).append({"path": f"/images/{name}"})
-            self.write_markdown(self.source, self.record)
-        return f"/images/{name}"
+            self.record.setdefault("image_sources", []).append({"path": name})
+        return name
 
     def git(self, directory, *args):
         return subprocess.check_output(["git", "-C", str(directory), *args], text=True, stderr=subprocess.DEVNULL).strip()
@@ -72,7 +71,7 @@ class ArticleTests(unittest.TestCase):
         return self.git(self.pdf_root, "rev-parse", "HEAD")
 
     def add_video(self):
-        self.add_source("视频笔记", "video", pdf_path="standalone/example.pdf")
+        self.add_source("视频笔记", pdf_path="standalone/example.pdf")
         self.pdf_root = self.repo / "static/pdfs"
         self.pdf = self.pdf_root / "standalone/example.pdf"
         for directory in (self.repo, self.pdf_root):
@@ -86,19 +85,24 @@ class ArticleTests(unittest.TestCase):
         self.body = "\n".join(f"[Link {number}]({url})" for number, url in enumerate(self.urls))
 
     def failures(self, bodies, after_build=None):
-        """Render each body as its own article (all sharing one source record) and return failures per body."""
+        """Render each body as its own article (all with the same images and records) and return failures per body."""
         shutil.rmtree(self.repo / "content/posts")
         shutil.rmtree(self.repo / "public", ignore_errors=True)
         for number, body in enumerate(bodies):
-            self.write_markdown(self.repo / f"content/posts/case-{number}.md", self.metadata, body)
-            if self.metadata["categories"] != ["原创文章"]:
-                shutil.copy(self.source, self.source.with_name(f"case-{number}.md"))
+            folder = self.repo / f"content/posts/case-{number}"
+            self.write_markdown(folder / "index.md", self.metadata, body)
+            for name in self.images:
+                (folder / name).write_bytes(b"<svg xmlns='http://www.w3.org/2000/svg'/>")
+            if self.source:
+                self.write_markdown(folder / "source.md", self.record, "Evidence.")
+            for name, record in self.related.items():
+                self.write_markdown(folder / name, record)
         subprocess.run(["hugo", "--quiet", "--minify", "--source", str(self.repo)], check=True)
         if after_build:
             after_build()
         found = []
         check_articles(Site(self.repo / "public"), Repository(self.repo), found)
-        return ["\n".join(line for line in found if f"/case-{number}.md:" in line) for number in range(len(bodies))]
+        return ["\n".join(line for line in found if f"/case-{number}/" in line) for number in range(len(bodies))]
 
     def assert_valid(self, *bodies):
         for body, failures in zip(bodies, self.failures(bodies)):
@@ -117,13 +121,13 @@ class ArticleTests(unittest.TestCase):
         message = f"image {path} needs descriptive alt text"
         self.assert_failures((f"![]({path})", message), (f"![][figure]\n\n[figure]: {path}", message),
                              (f"[![]({path})](https://example.com)", message),
-                             (f'<img\n  src="/blog{path}">', message))
+                             (f'<img\n  src="{path}">', message))
         self.assert_valid(f"![Figure]({path})", f"![Figure][figure]\n\n[figure]: {path}", f"`![]({path})`", f"    ![]({path})",
                           f"```html\n<img src=\"{path}\">\n```", f"<!-- ![]({path}) -->")
 
     def test_images_must_be_stored_on_the_site(self):
-        message = "must be stored under static/images/"
-        self.assert_failures(("![Figure](https://example.com/figure.png)", message), ("![Figure](figure.png)", message),
+        message = "must be stored in the article's folder"
+        self.assert_failures(("![Figure](https://example.com/figure.png)", message), ("![Figure](/images/figure.png)", message),
                              ('<img alt="Figure" src="https://example.com/figure.png">', message),
                              ("![Figure][figure]\n\n[figure]: https://example.com/figure.png", message))
 
@@ -154,17 +158,17 @@ class ArticleTests(unittest.TestCase):
         self.add_source()
         path = self.add_image()
         inline, reference = f"![Figure]({path})\n\n*图 1：原图。*", f"![Figure][figure]\n\n*图 1：原图。*\n\n[figure]: {path}"
-        message = f"image {path} is missing from image_sources in sources/orig/case-"
+        message = f"image {path} is missing from image_sources in content/posts/case-"
         self.assert_failures((inline, message), (reference, message))
         self.add_image(recorded=True)
         self.assert_valid(inline, reference)
-        self.add_image("example/other.svg", recorded=True)
-        self.assert_failures((inline, "image_sources lists /images/example/other.svg, but the article does not use it"))
+        self.add_image("other.svg", recorded=True)
+        self.assert_failures((inline, "image_sources lists other.svg, but the article does not use it"))
 
     def test_related_records_may_cover_a_figure(self):
-        self.add_source(related_sources=["part-two"])
+        self.add_source()
         path = self.add_image()
-        self.write_markdown(self.repo / "sources/orig/part-two.md", {"title": "Part two", "image_sources": [{"path": path}]})
+        self.related["source-part-two.md"] = {"title": "Part two", "image_sources": [{"path": path}]}
         self.assert_valid(f"![Figure]({path})\n\n*图 1：原图。*")
 
     def test_original_images_need_a_choice_when_the_archive_is_cloned(self):

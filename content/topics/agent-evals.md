@@ -1,6 +1,6 @@
 ---
 title: "Agent 评估阅读路径"
-description: "从评分方法、公开基准到开发流程中的回归检查，串起 Qian's blog 中关于 Agent 评估的文章。"
+description: "从评分方法、公开基准到开发流程中的回归检查，串起 Qian's Blog 中关于 Agent 评估的文章。"
 summary: "分数来自什么任务、依据什么证据判分、能支持什么结论，以及评估怎样进入日常修改。"
 lastmod: "2026-12-11T15:59:05+08:00"
 ---
@@ -13,11 +13,11 @@ lastmod: "2026-12-11T15:59:05+08:00"
 
 | 文章 | 原文 | 评估什么 |
 | --- | --- | --- |
-| [Anthropic 的 Agent 评估指南]({{< relref "/posts/demystifying-evals-for-ai-agents.md" >}}) | Mikaela Grace 等（Anthropic），2026-01 | 会调用工具、改变环境的 Agent：检查最终状态还是执行记录，评分器怎样选，重复运行的结果怎样解读 |
-| [Eugene Yan 谈产品评估三步法]({{< relref "/posts/product-evals.md" >}}) | Eugene Yan，2025-11 | LLM 产品的输出质量：人工标注样本，校准 LLM 评估器，再让每次配置变更都经过评估 |
-| [Google：行为评估断言中间动作]({{< relref "/posts/harness-engineering-behavioral-evaluations.md" >}}) | Taylor Mullen、Christian Gunderman（Google），2026-09 | Harness 改动以后，Agent 是否还执行关键的中间动作，例如完成前运行验证 |
-| [Lance Martin：先校准评估，再用留出集约束自动改进]({{< relref "/posts/automating-eval-design-and-hillclimbing.md" >}}) | Lance Martin，2026-09 | 评估驱动的优化流程：评分器是否可信、单轮改动能否归因、留出样例怎样参与候选筛选 |
-| [拆解 skill-creator]({{< relref "/posts/anthropic-skill-creator-breakdown.md" >}}) | riba2534，2026-02 | 一份 Skill：该触发时是否触发、不该触发时是否保持不动，用上以后产物是否好于基线 |
+| [Anthropic 的 Agent 评估指南]({{< relref "/posts/demystifying-evals-for-ai-agents" >}}) | Mikaela Grace 等（Anthropic），2026-01 | 会调用工具、改变环境的 Agent：检查最终状态还是执行记录，评分器怎样选，重复运行的结果怎样解读 |
+| [Eugene Yan 谈产品评估三步法]({{< relref "/posts/product-evals" >}}) | Eugene Yan，2025-11 | LLM 产品的输出质量：人工标注样本，校准 LLM 评估器，再让每次配置变更都经过评估 |
+| [Google：行为评估断言中间动作]({{< relref "/posts/harness-engineering-behavioral-evaluations" >}}) | Taylor Mullen、Christian Gunderman（Google），2026-09 | Harness 改动以后，Agent 是否还执行关键的中间动作，例如完成前运行验证 |
+| [Lance Martin：先校准评估，再用留出集约束自动改进]({{< relref "/posts/automating-eval-design-and-hillclimbing" >}}) | Lance Martin，2026-09 | 评估驱动的优化流程：评分器是否可信、单轮改动能否归因、留出样例怎样参与候选筛选 |
+| [拆解 skill-creator]({{< relref "/posts/anthropic-skill-creator-breakdown" >}}) | riba2534，2026-02 | 一份 Skill：该触发时是否触发、不该触发时是否保持不动，用上以后产物是否好于基线 |
 
 Anthropic 一篇的概念最完整，放在最前面；Eugene Yan 一篇把评估器校准展开成具体步骤：先人工标注，再让 LLM 评估器与标注对齐，最后用留出数据检查。后三篇分别检查中间动作、自动优化循环与 Skill 质量，放在最后一段。
 
@@ -36,4 +36,4 @@ Anthropic 一篇的概念最完整，放在最前面；Eugene Yan 一篇把评�
 ## 继续探索
 
 - [evals 标签]({{< relref "/tags/evals" >}})
-- [Harness Engineering 阅读路径]({{< relref "/topics/harness-engineering.md" >}})：继续看评估结果怎样用来调整工具、反馈与执行流程。
+- [Harness Engineering 阅读路径]({{< relref "/topics/harness-engineering" >}})：继续看评估结果怎样用来调整工具、反馈与执行流程。

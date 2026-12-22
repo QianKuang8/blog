@@ -1,0 +1,10 @@
+{{- /* The search field and its results; assets/js/site/search.mjs runs it, in the dialog that "/"
+  opens on every page and on /search/ itself. */ -}}
+<div class="search" data-search data-index-url="{{ "index.json" | relLangURL }}">
+  <input data-search-input name="q" type="search" autocomplete="off" maxlength="64" placeholder="搜索标题、原文标题、标签和正文" aria-label="搜索文章、概念和专题">
+  <div class="search-feedback">
+    <p data-search-status role="status" aria-live="polite" aria-atomic="true"></p>
+    <button data-search-retry type="button" hidden>重试</button>
+  </div>
+  <ul class="search-results" data-search-results aria-label="搜索结果" aria-busy="false"></ul>
+</div>

@@ -19,7 +19,7 @@
       {{- if gt $index 0 -}}
         {{- $prev = index $entries (sub $index 1) -}}
       {{- end -}}
-      {{- $memberships = $memberships | append (dict "topic" (site.GetPage $path.topic) "position" (add $index 1) "total" (len $entries) "prev" $prev "next" $next) -}}
+      {{- $memberships = $memberships | append (dict "topic" (site.GetPage $path.topic) "label" (replaceRE "：.*$| ?(阅读路径|课程笔记目录)$" "" (site.GetPage $path.topic).Title) "position" (add $index 1) "total" (len $entries) "prev" $prev "next" $next) -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}

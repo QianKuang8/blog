@@ -1,4 +1,9 @@
-<footer class="bc-footer">
+<footer class="site-footer">
   <span>© {{ now.Year }} Qian</span>
-  <div><a href="#top" aria-label="回到页面顶部">回到顶部 ↑</a></div>
+  <nav aria-label="更多入口">
+    <a href="{{ (site.GetPage "/archives").RelPermalink }}">按年份归档</a>
+    <a href="{{ (site.GetPage "/tags").RelPermalink }}">标签</a>
+    <a href="https://github.com/QianKuang8" rel="me">GitHub ↗</a>
+    <a href="#top" aria-label="回到页面顶部">回到顶部 ↑</a>
+  </nav>
 </footer>

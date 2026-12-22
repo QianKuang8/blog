@@ -116,7 +116,7 @@ class Page(HTMLParser):
             self.body_links.append(attributes["href"])
         elif tag == "img" and not self._inert_depth:
             # The render hook links each figure to its original; src may be a generated WebP copy.
-            linked = self._link is not None and "bc-image-link" in (self._link.get("class") or "").split()
+            linked = self._link is not None and "image-link" in (self._link.get("class") or "").split()
             source = (self._link.get("href") if linked else attributes.get("src")) or ""
             if self._paragraph is None:
                 self._blocks.append(Block())

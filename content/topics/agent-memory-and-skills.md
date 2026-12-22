@@ -13,9 +13,9 @@ lastmod: '2026-10-29T17:24:00+08:00'
 
 | 文章 | 原文 | 回答的问题 |
 | --- | --- | --- |
-| [从电脑活动整理出下一步行动]({{< relref "/posts/from-activity-to-action.md" >}}) | 原创，2026-09 | Computer History 怎样把获准的电脑活动整理成可读的摘要，作为找回工作的索引 |
-| [用文件系统做 Agent 的上下文工程]({{< relref "/posts/filesystems-for-context-engineering.md" >}}) | LangChain，2025-11 | 工具结果、计划和中间产物存进文件以后，怎样按需搜索和读取 |
-| [从压缩历史到按需恢复]({{< relref "/posts/from-compaction-to-context-recovery.md" >}}) | 原创，2026-09 | Codex 的切窗实验和传统压缩有何不同：换窗以后先读笔记接上进度，需要细节时再查询历史 |
+| [从电脑活动整理出下一步行动]({{< relref "/posts/from-activity-to-action" >}}) | 原创，2026-09 | Computer History 怎样把获准的电脑活动整理成可读的摘要，作为找回工作的索引 |
+| [用文件系统做 Agent 的上下文工程]({{< relref "/posts/filesystems-for-context-engineering" >}}) | LangChain，2025-11 | 工具结果、计划和中间产物存进文件以后，怎样按需搜索和读取 |
+| [从压缩历史到按需恢复]({{< relref "/posts/from-compaction-to-context-recovery" >}}) | 原创，2026-09 | Codex 的切窗实验和传统压缩有何不同：换窗以后先读笔记接上进度，需要细节时再查询历史 |
 
 三篇都把保存和找回分开处理：Computer History 用 History 摘要指路，再回到原始文档核对当前状态；文件系统一篇把完整材料留在文件里，并指出写进文件只解决了信息可用性的一部分，还要能找到位置、把合适的内容读回当前上下文；压缩实验一篇用笔记记下目标、约束和进度，帮模型接上任务，缺少细节时再沿笔记中的引用查历史。
 
@@ -35,6 +35,6 @@ lastmod: '2026-10-29T17:24:00+08:00'
 
 ## 继续探索
 
-- [Context Engineering 阅读路径]({{< relref "/topics/context-engineering.md" >}})：继续看信息选择、压缩、隔离与缓存。
-- [Harness Engineering 阅读路径]({{< relref "/topics/harness-engineering.md" >}})：继续看工具、权限、验证与运行反馈。
-- [Agent 评估阅读路径]({{< relref "/topics/agent-evals.md" >}})：继续看 Skill 之外的评估方法与回归检查。
+- [Context Engineering 阅读路径]({{< relref "/topics/context-engineering" >}})：继续看信息选择、压缩、隔离与缓存。
+- [Harness Engineering 阅读路径]({{< relref "/topics/harness-engineering" >}})：继续看工具、权限、验证与运行反馈。
+- [Agent 评估阅读路径]({{< relref "/topics/agent-evals" >}})：继续看 Skill 之外的评估方法与回归检查。

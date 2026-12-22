@@ -1,0 +1,12 @@
+{
+  "publishers": [
+    {"id": "anthropic", "name": "Anthropic", "domains": ["anthropic.com", "claude.com", "claude.dev"]},
+    {"id": "openai", "name": "OpenAI", "domains": ["openai.com", "developers.openai.com"]},
+    {"id": "cursor", "name": "Cursor", "domains": ["cursor.com"]},
+    {"id": "langchain", "name": "LangChain", "domains": ["blog.langchain.com"]},
+    {"id": "github-next", "name": "GitHub Next", "domains": ["githubnext.com", "next.github.com"]},
+    {"id": "latent-space", "name": "Latent Space", "domains": ["latent.space"]},
+    {"id": "uber", "name": "Uber", "domains": ["uber.com", "www.uber.com"]},
+    {"id": "z-ai", "name": "Z.ai", "domains": ["z.ai"]}
+  ]
+}

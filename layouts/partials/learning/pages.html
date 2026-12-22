@@ -1,14 +1,5 @@
-{{- $pending := slice -}}
-{{- $done := slice -}}
-{{- $unmarked := slice -}}
-{{- range (where site.RegularPages "Section" "posts").ByDate.Reverse -}}
-  {{- $status := partial "learning/status.html" . -}}
-  {{- if eq $status "pending" -}}
-    {{- $pending = $pending | append . -}}
-  {{- else if eq $status "done" -}}
-    {{- $done = $done | append . -}}
-  {{- else -}}
-    {{- $unmarked = $unmarked | append . -}}
-  {{- end -}}
-{{- end -}}
-{{- return (dict "pending" $pending "done" $done "unmarked" $unmarked) -}}
+{{- /* Articles by learning_status, newest first. Original articles need none and are left out. */ -}}
+{{- $posts := (where site.RegularPages "Section" "posts").ByDate.Reverse -}}
+{{- return dict
+  "pending" (where $posts "Params.learning_status" "pending")
+  "done" (where $posts "Params.learning_status" "done") -}}

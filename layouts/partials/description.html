@@ -1,0 +1,2 @@
+{{- /* The page's one-sentence description for search engines and shared links. */ -}}
+{{- return (cond .IsHome site.Params.description (.Description | default .Params.summary | default site.Params.description) | plainify) -}}
