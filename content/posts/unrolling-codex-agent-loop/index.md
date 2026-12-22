@@ -1,6 +1,6 @@
 ---
 date: '2026-04-06T10:30:00+08:00'
-lastmod: '2026-10-29T17:24:00+08:00'
+lastmod: '2026-12-22T14:16:31+08:00'
 title: "拆解 Codex Agent Loop：从工具结果到下一轮推理"
 summary: "Codex 的 Agent Loop 把用户输入、模型输出和工具结果组织成可继续推理的状态。本文沿一轮调用说明结构化历史、前缀缓存和上下文压缩如何共同支撑长任务。"
 tags: ["agent", "agentic-coding"]
@@ -8,9 +8,7 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-让模型运行一条命令，和让它持续修改一个仓库，中间隔着一套状态管理。模型要知道已经做过什么、工具实际返回了什么，以及当前应该继续执行还是交还控制权。
-
-OpenAI 的 [《深入解析 Codex 智能体循环》](https://openai.com/zh-Hans-CN/index/unrolling-the-codex-agent-loop/) 沿 Responses API 请求展开了这套机制。以下讨论以原文记录的实现为准，重点是数据如何流动；配置项、端点和行为不作为当前版本的操作指南。
+OpenAI 的 Michael Bolin 在 2026 年 1 月的 [《深入解析 Codex 智能体循环》](https://openai.com/zh-Hans-CN/index/unrolling-the-codex-agent-loop/) 里，沿着 Responses API 请求展开了 Codex 的执行循环。让模型运行一条命令很简单，让它持续修改一个仓库，就要管理状态：已经做过什么，工具实际返回了什么，当前应该继续执行还是交还控制权。以下讨论以原文记录的实现为准，配置项、端点和行为不作为当前版本的操作指南。
 
 ## 一轮用户请求包含多次模型调用
 

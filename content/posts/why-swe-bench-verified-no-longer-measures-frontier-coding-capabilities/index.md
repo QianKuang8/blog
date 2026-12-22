@@ -1,6 +1,6 @@
 ---
 date: '2026-05-07T21:10:00+08:00'
-lastmod: '2026-10-20T10:22:37+08:00'
+lastmod: '2026-12-22T14:20:38+08:00'
 title: "OpenAI 审查 SWE-bench Verified：测试错配与数据污染"
 summary: "OpenAI 对 SWE-bench Verified 的审查发现，部分隐藏测试会拒绝合理修复，部分模型又能复现公开题解。两种误差方向相反，却会共同削弱高分段的能力区分。"
 tags: ["evals", "agentic-coding"]
@@ -8,9 +8,7 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-一个 coding benchmark 分数上升，可能说明模型更会解决新问题，也可能混入对历史题解的记忆；分数停滞，则既可能来自能力边界，也可能来自测试无法接受合理修复。
-
-OpenAI 在 2026 年 2 月的 [SWE-bench Verified 审查文章](https://openai.com/zh-Hans-CN/index/why-we-no-longer-evaluate-swe-bench-verified/) 中同时讨论了这两种情况，并宣布停止报告该指标。要理解这个决定，需要先看任务如何评分，再区分审计发现能支持多大范围的结论。
+OpenAI 在 2026 年 2 月的 [SWE-bench Verified 审查文章](https://openai.com/zh-Hans-CN/index/why-we-no-longer-evaluate-swe-bench-verified/) 中宣布，停止报告 SWE-bench Verified 的分数。它审查后发现两个问题：部分测试会拒绝正确的修复，受测的前沿模型又都能复现部分题目的参考补丁或题面，分数提高因此越来越难代表能力进步。要理解这个决定，需要先看任务如何评分，再区分审计发现能支持多大范围的结论。Cursor 用内部会话出题，是另一种做法，见 [CursorBench]({{< relref "/posts/cursorbench" >}})。
 
 ## 测试通过如何代表任务解决
 

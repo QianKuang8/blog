@@ -1,6 +1,6 @@
 ---
 date: '2026-09-28T15:38:42+08:00'
-lastmod: '2026-10-26T12:21:49+08:00'
+lastmod: '2026-12-22T14:20:38+08:00'
 title: 'Meta Muse 的 Agent 安全设计：隔离执行，凭证不进模型'
 summary: "Muse 把执行环境、凭证和授权放进彼此隔离的组件。沿着一次工具调用，理解 Sentinel、凭证替身、污染出网与浏览器限制如何共同约束 Agent，以及这些机制仍然依赖哪些前提。"
 tags: ["agent", "harness-engineering"]
@@ -9,9 +9,7 @@ learning_status: pending
 takeaway: ""
 ---
 
-一个能读邮件、操作浏览器和执行 shell 的个人 Agent，会同时接触私人数据与外部不可信内容。一封邮件或一个网页里的恶意指令，可能诱导它调用原本合法的工具。即使模型已经接受反提示注入训练，系统仍要回答：当模型判断出错，谁能阻止下一步动作？
-
-Meta 的 Tarek Sheasha 在 [《How We Built Safety Into Muse》](https://research.meta.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse) 中，给出了一套围绕权限划分的设计：把 Agent 放入受限执行环境，把凭证和授权服务放在环境之外，再控制每次对外请求。本文依据这篇 2026 年 9 月 8 日发表的文章，解释其发布时架构；其中的安全效果属于 Meta 的设计说明，不能据此认定所有实现都已得到独立验证。
+Meta 的 Tarek Sheasha 在 2026 年 9 月 8 日发表的 [《How We Built Safety Into Muse》](https://research.meta.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse) 中，介绍了个人 Agent Muse 的权限设计：把 Agent 放入受限执行环境，把凭证和授权服务放在环境之外，再控制每次对外请求。Muse 能读邮件、操作浏览器和执行 shell，会同时接触私人数据与不可信内容，一封邮件里的恶意指令就可能诱导它调用原本合法的工具。模型受过反提示注入训练，系统仍要能在它判断出错时拦下动作。本文解释的是发布时的架构，其中的安全效果来自 Meta 自己的说明，本文没有另行验证。
 
 ## 把执行能力与宿主权限分开
 

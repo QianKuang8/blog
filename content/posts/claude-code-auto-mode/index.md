@@ -1,6 +1,6 @@
 ---
 date: '2026-06-05T21:20:00+08:00'
-lastmod: '2026-10-19T11:01:49+08:00'
+lastmod: '2026-12-22T14:20:24+08:00'
 title: "Claude Code Auto Mode：用两阶段分类器审批动作"
 summary: "Auto Mode 将工具结果检查与动作审批分开，并用两阶段分类器减少人工确认。本文解释过滤信息、权限分层和拒绝后恢复的取舍，结合原文评测看残余风险。"
 tags: ["agentic-coding", "harness-engineering", "agent"]
@@ -13,6 +13,8 @@ learning_status: done
 ![Claude Code 权限模式按任务自主度和安全性分布：手动权限确认安全但自主度低，跳过权限自主度最高但安全最低，沙箱安全高但维护成本高，Auto mode 位于自主度较高、维护成本较低的位置。](permission-modes.png)
 
 *图 1：原图，来源：[Claude Code Auto Mode](https://www.anthropic.com/engineering/claude-code-auto-mode)。点的颜色表示维护负担。Auto mode 的目标是高自主度、低维护成本；虚线箭头表示随着分类器覆盖面和模型判断改进，它的安全性会逐步提高。*
+
+原文解释了为什么不只用沙箱：沙箱安全，但维护成本高，每项新能力都要配置，任务一旦需要联网或访问宿主机，隔离就被打破。
 
 判断对象不只是恶意行为。Agent 也可能为了完成正常任务，主动删除远端分支、寻找替代凭据，或绕过失败的部署检查。原文将这类情况称为 overeager behavior：行动与目标有关，却超出了用户愿意授权的范围。下文依据 2026 年 6 月保存的文章解释当时设计，不作为当前配置指南。
 

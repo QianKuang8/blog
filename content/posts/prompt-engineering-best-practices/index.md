@@ -1,6 +1,6 @@
 ---
 date: '2026-06-05T21:20:00+08:00'
-lastmod: '2026-10-29T17:24:00+08:00'
+lastmod: '2026-12-22T14:16:31+08:00'
 title: "Claude 提示词工程最佳实践：写清任务、材料与验收标准"
 summary: "一条可执行的提示，需要说明要做什么、材料如何使用、输出怎样验收，以及信息不足时如何处理。示例、格式控制和任务拆分应针对实际失败逐项加入。"
 tags: ["prompt-engineering", "context-engineering"]
@@ -8,9 +8,7 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-“分析这份报告”和“从报告中提取指定指标，缺失值写为 null，输出供程序读取的 JSON”，交给模型的是两个不同清晰度的任务。前者留下用途、范围和格式供模型猜测，后者说明了如何处理输入和判断结果。
-
-Claude 官方的 [Prompt engineering best practices](https://claude.com/blog/best-practices-for-prompt-engineering) 从这些基本问题出发，再讨论示例、格式和任务拆分。本文依据 2026 年 6 月保存的文章版本解释其方法；其中涉及模型或 API 的技巧，应按实际使用版本确认支持情况。
+Anthropic 在 [Prompt engineering best practices](https://claude.com/blog/best-practices-for-prompt-engineering) 里先讲怎样把任务说清楚，再讨论示例、格式和任务拆分。“分析这份报告”和“从报告中提取指定指标，缺失值写为 null，输出供程序读取的 JSON”，清晰程度就不同：前者留下用途、范围和格式供模型猜测，后者说明了如何处理输入和判断结果。原文发表于 2025 年 11 月，本文依据 2026 年 6 月保存的版本；涉及具体模型或 API 的技巧，使用前要确认当前版本是否支持。
 
 ## 指令要表达结果，也要交代用途
 

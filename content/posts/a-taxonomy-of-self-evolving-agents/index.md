@@ -1,6 +1,6 @@
 ---
 date: '2026-10-22T17:47:43+08:00'
-lastmod: '2026-10-29T17:24:00+08:00'
+lastmod: '2026-12-22T14:16:31+08:00'
 title: 'Shilong Liu 的自进化分类：反馈写进产物、Harness 还是模型'
 summary: "沿着反馈最终写入的位置，区分产物迭代、Harness 自我改进与模型学习。进一步理解工具与 Skill 增长后的路由难题，以及缺少标准答案时学习信号的边界。"
 tags: ["agent", "harness-engineering", "context-engineering"]
@@ -9,9 +9,7 @@ learning_status: pending
 takeaway: ""
 ---
 
-“自进化”正成为多条研究路线共用的名字：自动研究、经验记忆、Skill 生成和部署后的模型训练，都可能出现在这个话题下。对工程实现而言，更需要弄清的是一轮反馈留下了什么变化，以及这种变化如何进入下一次执行。
-
-Shilong Liu 在 [A Taxonomy of Self-evolving Agents](https://lsl.zone/blog/2026/a-taxonomy-of-self-evolving-agents/) 中，用 Model、Harness 和 Artifact 整理这些路线。这个分类最有用的地方，是让讨论回到可检查的对象：反馈最终改写了什么，下一次执行怎样用到它。
+Shilong Liu 在 2026 年 7 月的 [A Taxonomy of Self-evolving Agents](https://lsl.zone/blog/2026/a-taxonomy-of-self-evolving-agents/) 中，把各种“自进化”研究按改动对象分成三类：Model、Harness 和 Artifact（产物）。自动研究、经验记忆、Skill 生成和部署后的模型训练都用这个名字，讨论时容易混在一起。这样分类以后，每项研究都要回答同样两个问题：反馈最后改写了什么，下一次执行怎样用到它。
 
 ## 沿着反馈落点区分三类改进
 

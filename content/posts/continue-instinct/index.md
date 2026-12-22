@@ -1,6 +1,6 @@
 ---
 date: '2026-04-05T11:00:00+08:00'
-lastmod: '2026-10-20T10:11:31+08:00'
+lastmod: '2026-12-22T14:16:31+08:00'
 title: "Continue Instinct：从编辑轨迹训练 Next Edit 模型"
 summary: "Instinct 把连续按键整理成编辑样本，再用稀疏微调适配 Next Edit。本文解释样本边界、多语言数据与质量评估，并区分推理加速估算和实际开发效率。"
 tags: ["code-editing", "next-edit"]
@@ -8,9 +8,7 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-预测下一次编辑，需要知道代码刚刚怎样变化。开发者删掉一个参数之后，接下来可能要改函数体，也可能要更新调用处；只给模型当前光标附近的代码，往往不足以区分这些意图。
-
-Continue 的 [Instinct](https://blog.continue.dev/instinct/) 围绕这个问题构建训练链路：收集真实编辑序列，规定模型可以改写的区域，再让一个 7B 模型学习预测下一步。文章公开的数据组织和评估方法，比单独比较模型分数更便于借鉴。
+Continue 在 2025 年 9 月介绍了 [Instinct](https://blog.continue.dev/instinct/)：一个 7B 模型，根据最近几次编辑预测开发者的下一处修改。只看光标附近的代码，往往分不清意图，删掉一个参数以后，接下来可能要改函数体，也可能要更新调用处。文章公开了怎样收集真实编辑、规定模型可以改写的区域，以及怎样评分，这些比模型分数更便于借鉴。它的比较对象 Zeta，见 [Zed Edit Prediction]({{< relref "/posts/zed-edit-prediction" >}})。
 
 ## 一条训练样本怎样形成
 

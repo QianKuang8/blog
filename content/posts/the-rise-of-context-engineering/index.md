@@ -1,6 +1,6 @@
 ---
 date: '2026-04-09T22:10:00+08:00'
-lastmod: '2026-10-29T17:24:00+08:00'
+lastmod: '2026-12-22T14:16:31+08:00'
 title: "LangChain：上下文工程的定义与失败排查"
 summary: "LangChain 将上下文工程定义为动态组织信息、工具和表达格式。这个定义的实用之处，是让 Agent 的失败可以沿输入构造过程排查，而非只凭最终回答判断模型能力。"
 tags: ["context-engineering"]
@@ -8,9 +8,7 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-Agent 给出错误答案时，最容易看到的是模型最后说了什么，最难复原的却往往是它当时看到了什么。检索可能漏掉关键文档，工具可能没有开放，旧状态也可能被当作当前事实传入。只盯着最终输出，很难区分这些原因。
-
-LangChain 的 [The rise of “context engineering”](https://blog.langchain.com/the-rise-of-context-engineering/) 把上下文工程定义为：建立动态系统，在合适的表达形式下向模型提供任务所需的信息和工具，使它具备完成任务的条件。这个定义把检查对象扩展到了每次推理之前的输入构造过程。
+LangChain 在 2025 年 6 月的 [The rise of “context engineering”](https://blog.langchain.com/the-rise-of-context-engineering/) 里给上下文工程下了定义：建立动态系统，在合适的表达形式下向模型提供任务所需的信息和工具，使它具备完成任务的条件。Agent 答错时，最容易看到的是模型最后说了什么，按这个定义，要先复原它当时看到了什么：检索有没有漏掉关键文档，工具有没有开放，旧状态有没有被当作当前事实传入。具体怎样管理这些输入，Lance Martin 同一天发表的文章列了[四类做法]({{< relref "/posts/context-engineering-for-agents" >}})。
 
 ## 输入来自多个地方，也会随执行变化
 

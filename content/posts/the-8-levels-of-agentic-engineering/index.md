@@ -1,6 +1,6 @@
 ---
 date: '2026-04-09T23:20:00+08:00'
-lastmod: '2026-10-19T10:27:51+08:00'
+lastmod: '2026-12-22T14:20:38+08:00'
 title: "Agentic Engineering 的八个层级：从上下文到后台协作"
 summary: "作者用八个层级梳理 AI 编程实践：先让 Agent 获取信息和工具，再建立验证反馈，最后讨论后台执行与团队协作。它适合查找工作流短板，不宜当作人人必须逐级升级的标准。"
 tags: ["agentic-coding"]
@@ -8,9 +8,7 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-同一款模型进入不同团队，可能产生不同的开发效率。除了模型能力，结果还取决于它能读到哪些项目知识、能否验证修改，以及产出的代码怎样进入团队交付流程。
-
-Bassim Eledath 在 [The 8 Levels of Agentic Engineering](https://www.bassimeledath.com/blog/levels-of-agentic-engineering) 中，将自己观察到的实践归纳为八个层级。作者也说明，这个顺序并不严格。它是个人经验框架，没有提供统一的成熟度测量或因果实验，更适合用来检查工作流缺了什么。
+Bassim Eledath 在 2026 年 3 月的 [The 8 Levels of Agentic Engineering](https://www.bassimeledath.com/blog/levels-of-agentic-engineering) 中，把 AI 编程实践归纳为八个层级，从代码补全一直到多个 Agent 直接协调任务。同一款模型进入不同团队，开发效率可能差很多，因为结果还取决于它能读到哪些项目知识、能否验证修改，以及代码怎样进入交付流程。这套层级可以用来检查缺了哪一项。作者也说明顺序并不严格；它是个人经验框架，没有提供统一的成熟度测量或因果实验。
 
 ## 八级分别增加哪一种能力
 

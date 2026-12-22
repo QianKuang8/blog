@@ -1,6 +1,6 @@
 ---
 date: '2026-06-05T21:20:00+08:00'
-lastmod: '2026-10-20T10:11:31+08:00'
+lastmod: '2026-12-22T14:16:31+08:00'
 title: "Claude Code Subagents：怎样拆分任务与交接结果"
 summary: "Subagent 用独立上下文承担探索、修改或审查，再将结果交回主会话。本文说明哪些任务值得委派、怎样定义交接，以及自然语言、配置和 Hooks 分别解决什么问题。"
 tags: ["agentic-coding", "agent", "context-engineering"]
@@ -8,9 +8,7 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-在陌生项目里实现功能，常常先要追踪认证流程、查找现成组件、确认数据格式。把所有探索都放进主会话，后续实现会携带大量已经无关的文件内容；拆成子任务，则需要付出说明和交接成本。
-
-Claude 的 [《How and when to use subagents in Claude Code》](https://claude.com/blog/subagents-in-claude-code) 把 subagent 描述为拥有独立上下文的执行者：接收任务，自行读取或修改文件，最后只向主会话返回相关结果。以下按归档中的行为讨论使用方法，未重新验证当前版本的配置和命令。
+Claude 官方博客在 2026 年 4 月的 [《How and when to use subagents in Claude Code》](https://claude.com/blog/subagents-in-claude-code) 里，说明了什么时候该派 subagent，以及怎样派。subagent 有独立上下文：接收任务，自行读取或修改文件，最后只向主会话返回相关结果。这样，追踪认证流程、查找现成组件之类的探索就不会占满主会话，代价是要写清任务，多一次交接。以下按归档中的行为讨论，未重新验证当前版本的配置和命令。什么时候反而该合并，见 [Anthropic 谈子 Agent 合并]({{< relref "/posts/folding-subagents-into-main-agent-loop" >}})。
 
 ## 委派是否有用，先看任务边界
 

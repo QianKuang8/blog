@@ -1,6 +1,6 @@
 ---
 date: '2026-04-09T22:11:00+08:00'
-lastmod: '2026-10-29T16:57:00+08:00'
+lastmod: '2026-12-22T14:20:38+08:00'
 title: "Lance Martin：Agent 上下文工程的四类方法"
 summary: "Write、Select、Compress、Isolate 分别处理信息保存、取回、缩减与隔离。本文沿着一条信息流依次介绍四类方法，说明长任务中哪些状态应进入上下文，以及压缩和委派会丢失什么。"
 tags: ["agent", "context-engineering"]
@@ -8,9 +8,7 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-Agent 连续搜索、读文件和运行工具以后，上下文会积累许多只在某一步有用的内容。继续全部保留，会增加成本，并可能让旧结论、无关结果和相互冲突的材料影响后续动作；简单清空，又会丢掉目标、约束和已经确认的发现。
-
-Lance Martin 的 [《Context Engineering for Agents》](https://rlancemartin.github.io/2025/06/23/context_engineering/) 用四类动作整理这个问题：Write、Select、Compress、Isolate。它们分别回答信息存在哪里、何时取回、如何缩减，以及由哪个上下文负责处理。把上下文窗口类比为工作内存有助于理解容量约束，但其中的信息会影响模型判断，管理它还需要检查内容质量。
+Lance Martin 在 2025 年 6 月的 [《Context Engineering for Agents》](https://rlancemartin.github.io/2025/06/23/context_engineering/) 里，把管理上下文的做法归成四类：Write、Select、Compress、Isolate，分别回答信息存在哪里、何时取回、怎样缩减、由哪个上下文处理。Agent 连续搜索、读文件和运行工具以后，会积累许多只在某一步有用的内容。全部留着会增加成本、干扰后续动作，全部清空又会丢掉目标、约束和已经确认的发现。周星星也用这组分类写过中文梳理，本站的[解读]({{< relref "/posts/why-context-engineering-needed" >}})侧重每个动作的收益与损失。
 
 ![上下文工程的四类做法：Write 把信息写到窗口之外，Select 把相关内容取回，Compress 通过摘要或裁剪保留相关 token，Isolate 把上下文分到状态、环境或多个 Agent 中。](context-engineering-overview.png)
 

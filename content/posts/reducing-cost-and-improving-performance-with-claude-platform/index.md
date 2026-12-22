@@ -1,6 +1,6 @@
 ---
 date: '2026-09-16T11:17:00+08:00'
-lastmod: '2026-10-19T19:55:22+08:00'
+lastmod: '2026-12-22T14:20:38+08:00'
 title: 'Claude Platform 成本优化：缓存、指令与 effort 如何配合'
 summary: "从 Anthropic 的成本优化文章出发，理解缓存复用、提示词审计和 effort 调整分别改变什么，以及怎样判断节省是否来自有效优化。"
 tags: ["context-engineering", "prompt-engineering", "caching-and-cost"]
@@ -8,9 +8,7 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-Agent 的账单变高时，直接换便宜模型很容易想到；更难回答的是，现有流程到底在哪些地方多做了工作。输入反复处理、重复查证、失败重试，都可能让单次调用的价格失去解释力。
-
-Lance Martin 在 Anthropic 的[这篇文章](https://claude.com/blog/reducing-cost-and-improving-performance-with-claude-platform)中，把优化归纳为缓存、指令和 effort 三个方向。它值得关注的地方，是把成本问题落到了请求构造和执行行为上。下面结合官方文档解释这些机制，再给出一套用于实际评估的整理思路；涉及的产品行为以 2026 年 9 月 16 日查阅的文档为准。
+Lance Martin 2026 年 9 月在 Claude 官方博客的[这篇文章](https://claude.com/blog/reducing-cost-and-improving-performance-with-claude-platform)里提出，很多 Claude 应用可以降低成本而不牺牲效果，办法有三项：提高缓存命中率，删掉提示词里不再合适的写法，按任务调整 effort。前两项减少重复处理输入和多余的查证、搜索，第三项要在不同模型和 effort 档位之间实测比较。下面结合官方文档解释这些机制，再给出一套用于实际评估的整理思路；涉及的产品行为以 2026 年 9 月 16 日查阅的文档为准。
 
 ## 先看一次任务的钱花在哪里
 

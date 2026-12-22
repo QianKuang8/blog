@@ -1,6 +1,6 @@
 ---
 date: '2026-06-05T21:34:00+08:00'
-lastmod: '2026-10-29T17:06:00+08:00'
+lastmod: '2026-12-22T14:16:31+08:00'
 title: "周星星谈上下文工程：四个动作的收益与损失"
 summary: "周星星用 Write、Select、Compress、Isolate 梳理 Agent 的信息流。本文按任务状态的生命周期解释四种动作，讨论检索、摘要和子 Agent 交接各自的收益与损失。"
 tags: ["context-engineering", "agent", "prompt-engineering"]
@@ -8,13 +8,13 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-一个子 Agent 开始工作时，不只需要一句任务说明。它还可能需要上游已经确认的事实、当前约束、可调用工具，以及尚未解决的问题。给少了，它无法判断；把所有历史搬过去，又可能掩盖当前任务。
+周星星在 2025 年 9 月的 [《为什么我们需要 Context Engineering？》](https://zhuanlan.zhihu.com/p/1953085369328337945) 里，用一张多 Agent 的网络图提出问题：一个子 Agent 开始工作时，该让它看到什么？给少了，它无法判断；把所有历史搬过去，又可能掩盖当前任务。
 
 ![多个子 Agent 组成的网络：绿色方框是各自执行任务的子 Agent，红色方框标出当前需要开始工作的子 Agent。](subagent-context-question.jpg)
 
 *图 1：原图，来源：[为什么我们需要 Context Engineering？](https://zhuanlan.zhihu.com/p/1953085369328337945)。原文用这张图提出问题：轮到红框中的子 Agent 工作时，其他子 Agent 已获得的信息哪些应该进入它的上下文。*
 
-周星星的 [《为什么我们需要 Context Engineering？》](https://zhuanlan.zhihu.com/p/1953085369328337945) 将这个问题放进 Write、Select、Compress、Isolate 四种动作中讨论。它们分别处理信息保存、进入窗口、缩减和分工，是作者引用的一种分析框架，并非上下文工程唯一的分类标准。
+他用 Write、Select、Compress、Isolate 四种动作来回答，分别处理信息保存、进入窗口、缩减和分工。这组分类引自 Lance Martin（[解读]({{< relref "/posts/context-engineering-for-agents" >}})），作者也说明，不同的分类只是不同作者的抽象，选它是因为提出得更早、更简洁。
 
 ## 长度不能单独代表信息是否充分
 

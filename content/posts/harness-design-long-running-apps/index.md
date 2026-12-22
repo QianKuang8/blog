@@ -1,6 +1,6 @@
 ---
 date: '2026-06-05T21:20:00+08:00'
-lastmod: '2026-10-26T12:21:49+08:00'
+lastmod: '2026-12-22T14:16:31+08:00'
 title: "Anthropic 长任务实验：先加评价器，模型升级后再拆编排"
 summary: "Anthropic 用前端设计和全栈应用实验，展示独立 evaluator 如何提供可执行反馈，也展示模型升级后哪些编排可以移除。收益需要连同预算、任务范围和评价器盲点一起看。"
 tags: ["harness-engineering", "agentic-coding", "agent"]
@@ -8,9 +8,7 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-应用能打开，离用户能完成任务还有一段距离；页面整齐，离预期的视觉表达也还有一段距离。长时间自主开发如果只让生成者自己判断是否完成，这些差距往往会被藏进一份乐观的总结里。
-
-Anthropic 的 [Harness design for long-running application development](https://www.anthropic.com/engineering/harness-design-long-running-apps) 记录了 Prithvi Rajasekaran 的实验：用独立 evaluator 检查生成结果，再把具体问题交回 generator 迭代。它分别用于主观的前端设计和可操作验证的全栈应用。原文报告的是作者的开发实验，本文没有复现。
+Prithvi Rajasekaran 在 Anthropic 工程博客的 [Harness design for long-running application development](https://www.anthropic.com/engineering/harness-design-long-running-apps)（2026 年 3 月）里，记录了用独立 evaluator 检查生成结果、再把具体问题交回 generator 迭代的实验。这样分工，是因为让 Agent 评价自己的产物时，它常常自信地夸奖，哪怕在人看来质量平平。实验分别用于主观的前端设计和可操作验证的全栈应用，结果来自作者的开发实验，本文没有复现。
 
 ## 先让评价器具备可重复的判断方式
 

@@ -1,6 +1,6 @@
 ---
 date: '2026-06-05T21:30:00+08:00'
-lastmod: '2026-10-29T17:15:00+08:00'
+lastmod: '2026-12-22T14:16:31+08:00'
 title: "Lance Martin 梳理长程 Agent 设计模式：状态存进文件系统，能力按需出现"
 summary: "Lance Martin 汇总了长程 Agent 的常见模式：用计算环境保存状态，让能力按需出现，利用缓存减少重复开销，并以独立上下文承接可拆分工作。每种机制解决的资源约束不同。"
 tags: ["agent", "context-engineering", "harness-engineering"]
@@ -8,9 +8,7 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-长任务会不断产生文件、工具结果、失败尝试和中间决策。把它们全部放进一条不断增长的消息历史，模型既要维持目标，又要从越来越多材料里寻找下一步所需信息。
-
-Lance Martin 的 [Effective Agent Design](https://x.com/RLanceMartin/status/2009683038272401719) 从多篇产品博客与研究中总结了一组做法。它是一篇设计模式综述，并非统一条件下的性能比较。阅读重点可以放在几个具体问题上：状态存在哪里，能力怎样被发现，重复输入怎样计费，以及拆分任务以后如何交接。
+Lance Martin 在 2026 年 1 月的 [Effective Agent Design](https://x.com/RLanceMartin/status/2009683038272401719) 里，从多篇产品博客与研究中总结了长程 Agent 的一组做法。可以带着四个问题读：状态存在哪里，能力怎样被发现，重复输入怎样计费，任务拆开以后如何交接。它是设计模式综述，没有在统一条件下比较性能。其中用文件系统保存状态的部分，[LangChain 的文章]({{< relref "/posts/filesystems-for-context-engineering" >}})讲得更细。
 
 ## 计算环境把窗口与持久状态分开
 

@@ -1,6 +1,6 @@
 ---
 date: '2026-06-05T21:28:00+08:00'
-lastmod: '2026-10-29T17:15:00+08:00'
+lastmod: '2026-12-22T14:16:31+08:00'
 title: "Sebastian Raschka 的 LLM 架构对比：各项设计优化哪种资源"
 summary: "GQA、MLA、MoE 和混合注意力优化的是不同资源。本文从 KV Cache、激活计算和训练稳定性解释这些设计，并说明为什么结构图不能直接推出模型质量与服务速度。"
 tags: ["model-engineering", "行业动向"]
@@ -8,9 +8,7 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-两款模型都写着 Transformer、MoE 和长上下文，部署成本却可能相差很大。要理解这种差异，需要继续问：每个 token 缓存什么，计算时激活哪些参数，历史信息以什么形式保留，以及推理引擎怎样执行这些结构。
-
-Sebastian Raschka 的 [《The Big LLM Architecture Comparison》](https://magazine.sebastianraschka.com/p/the-big-llm-architecture-comparison) 对比了多种开放权重模型。本文依据仓库中收录的、更新至 2026 年 4 月 2 日的版本，按资源问题重组其中的代表性设计。原文也提醒，数据、训练方法和超参数不同，不能只凭架构推断模型能力。
+Sebastian Raschka 的 [《The Big LLM Architecture Comparison》](https://magazine.sebastianraschka.com/p/the-big-llm-architecture-comparison) 发表于 2025 年 7 月，此后不断补充新模型，本文依据更新至 2026 年 4 月 2 日的版本。文章对比了多种开放权重模型。同样写着 Transformer、MoE 和长上下文，两款模型的部署成本仍可能相差很大，因为各项设计省的资源不同：有的减少每个 token 要缓存的内容，有的减少计算时激活的参数。下面按资源重新整理其中的代表性设计。原文也提醒，数据、训练方法和超参数都不同，不能只凭架构推断模型能力。
 
 ## 减少 KV Cache，有两种不同的压缩位置
 

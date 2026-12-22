@@ -1,6 +1,6 @@
 ---
 date: '2026-06-05T21:28:00+08:00'
-lastmod: '2026-10-26T12:21:49+08:00'
+lastmod: '2026-12-22T14:16:31+08:00'
 title: "何艺萍谈 Harness 与 SDD：Harness 给反馈，Spec 给验收依据"
 summary: "Harness 提供工具与反馈，Spec 提供意图、契约和验收依据。本文从跨服务错误码案例解释两者如何配合，并讨论导航、文档漂移和验证能力之间的关系。"
 tags: ["harness-engineering", "agentic-coding", "context-engineering"]
@@ -8,9 +8,7 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-Agent 有能力读写代码、运行测试，仍可能把跨服务约定实现错。它能看到调用接口，却可能不知道某个错误码代表可以重试、需要降级，还是应该立即终止。执行工具再齐备，也补不上缺失的业务含义。
-
-何艺萍的 [《Harness Engineering 来了，SDD 还有意义吗？》](https://mp.weixin.qq.com/s/Laz4W0180y9yGW0b6EpUMQ) 以此讨论两类工作：Harness 建设执行环境和反馈机制，Spec-Driven Development（SDD，规范驱动开发）组织意图、契约与行为定义。本文解读的是作者基于公开材料与个人实践形成的分析，其中转述的外部实验不视为本文独立核验结果。
+何艺萍在 2026 年 3 月的 [《Harness Engineering 来了，SDD 还有意义吗？》](https://mp.weixin.qq.com/s/Laz4W0180y9yGW0b6EpUMQ) 里区分了两类工作：Harness 建设执行环境和反馈机制，Spec-Driven Development（SDD，规范驱动开发）组织意图、契约与行为定义。文章的核心例子是一个跨服务错误码：Agent 有能力读写代码、运行测试，却不知道别的服务怎样定义它，只能猜一种处理方式。本文解读的是作者基于公开材料与个人实践形成的分析，其中转述的外部实验没有另行核验。
 
 ## 错误码案例缺少的是共享语义
 

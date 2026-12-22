@@ -1,6 +1,6 @@
 ---
 date: '2026-04-09T23:12:00+08:00'
-lastmod: '2026-10-26T12:21:49+08:00'
+lastmod: '2026-12-22T14:16:31+08:00'
 title: "CursorBench：用团队真实会话评测模型"
 summary: "CursorBench 从团队实际会话中提取请求与提交结果，并用线上实验检查离线分数是否对应更好的体验。本文讨论任务来源、开放式评分和受控实验各自能提供什么证据。"
 tags: ["evals", "agentic-coding"]
@@ -8,9 +8,7 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-两个模型在公开榜单上分数接近，放进同一个编辑器后，却可能表现出明显差异：一个经常需要追问和修正，另一个能更快找到相关文件。这时需要检查评测任务是否覆盖了实际工作，以及评分有没有遗漏交互成本。
-
-Cursor 的 [《How we compare model quality in Cursor》](https://cursor.com/en-US/blog/cursorbench) 介绍了一套线上与离线结合的评估方法。离线部分 CursorBench 取材于 Cursor 工程团队的真实会话；线上部分通过受控实验检查改动对开发者的影响。二者分别承担可比较实验和现实校验。
+Cursor 在 2026 年 3 月的 [《How we compare model quality in Cursor》](https://cursor.com/en-US/blog/cursorbench) 里说明了自己怎样比较模型。离线部分 CursorBench 取材于工程团队的真实会话，用来区分不同模型；线上部分用受控实验观察真实流量，能发现离线评测漏掉的退步，例如评分器认为正确、开发者用起来却更差的输出。两部分合起来，回答的是分数提高以后，开发者的体验有没有跟着变好。公开基准自身的问题，可以看 [OpenAI 对 SWE-bench Verified 的审查]({{< relref "/posts/why-swe-bench-verified-no-longer-measures-frontier-coding-capabilities" >}})。
 
 ## 用请求与提交建立任务对应关系
 

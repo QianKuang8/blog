@@ -1,6 +1,6 @@
 ---
 date: '2026-10-21T16:48:44+08:00'
-lastmod: '2026-12-11T16:37:35+08:00'
+lastmod: '2026-12-22T14:16:31+08:00'
 title: 'Anthropic 的 Agent 评估指南：评分器组合与重复试验'
 summary: "Agent 的成功率取决于任务、执行环境和评分方式。解读 Anthropic 的评估方法，说明怎样验证最终结果、组合评分器，并用重复试验区分解决能力与运行稳定性。"
 tags: ["evals", "agent"]
@@ -9,9 +9,7 @@ learning_status: pending
 takeaway: ""
 ---
 
-改了一条提示，Agent 的任务成功率提高了，怎样判断这个变化值得上线？它可能确实更会解决问题，也可能只是这次运行更顺利，或者更容易满足评分器的偏好。要让分数支持工程决策，需要知道它来自什么任务、怎样执行、依据什么证据判分。
-
-Anthropic 在 2026 年 1 月 9 日发布的 [《Demystifying evals for AI agents》](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)，把这些问题放进同一套评估框架。本文重点讨论三个相互关联的条件：验证任务结果、校准评分逻辑，以及解释重复运行的波动。
+Anthropic 在 2026 年 1 月 9 日发布的 [《Demystifying evals for AI agents》](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)，讲怎样让 Agent 的评估分数支持工程决策。改了一条提示，成功率提高了，它可能确实更会解决问题，也可能只是这次运行更顺利，或者更容易满足评分器的偏好。要分清这几种情况，就要知道分数来自什么任务、怎样执行、依据什么判分。本文重点讨论三件事：验证任务结果、校准评分逻辑，以及解释重复运行的波动。
 
 ## 被测对象包括模型与 Harness
 

@@ -1,6 +1,6 @@
 ---
 date: '2026-09-17T15:22:26+08:00'
-lastmod: '2026-10-26T12:21:49+08:00'
+lastmod: '2026-12-22T14:16:31+08:00'
 title: 'Warp 的自改进 Agent：把 Issue 与 PR 反馈写回 Skill'
 summary: "Warp 用执行任务与改进 Skill 两条流程，把 Issue、PR 中的反馈转成可审查的文件修改。通过一次漏打标签的案例，理解经验如何进入后续任务，以及为什么还需要人工审核和效果验证。"
 tags: ["skills", "harness-engineering"]
@@ -8,9 +8,7 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-团队纠正了一次 Agent 的评审意见，下一个 PR 里，同类问题仍可能出现。对使用者来说，纠正已经发生；对下一次任务来说，那条意见却未必进入了它能读取的知识。怎样把一次反馈变成以后都能使用的工作方法，是持续使用 Agent 时绕不开的问题。
-
-Anthropic 在 [How Warp builds self-improving agents on Claude](https://claude.com/blog/how-warp-builds-self-improving-agents-on-claude) 中介绍了 Warp 的做法：用一个 Skill 执行领域任务，再用另一个 Skill 定期归纳反馈、提出修改，经人审核后更新前者。本文讨论的“自我改进”发生在这些指令文件和工作流程中。
+Anthropic 在 2026 年 8 月的 [How Warp builds self-improving agents on Claude](https://claude.com/blog/how-warp-builds-self-improving-agents-on-claude) 中介绍了 Warp 的做法：用一个 Skill 执行领域任务，再用另一个 Skill 定期归纳反馈、提出修改，经人审核后更新前者。它处理的是纠正留不下来的问题：团队指出了一次评审错误，下一个 PR 里同类问题仍可能出现，因为那条意见没有写进下一次任务会读取的地方。本文讨论的“自我改进”，就发生在这些指令文件和工作流程中。
 
 ## 两条流程，各自交付什么
 

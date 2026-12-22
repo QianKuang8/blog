@@ -1,6 +1,6 @@
 ---
 date: '2026-04-05T11:40:00+08:00'
-lastmod: '2026-10-20T10:11:31+08:00'
+lastmod: '2026-12-22T14:16:31+08:00'
 title: "Augment Next Edit：从编辑意图到跨文件修改"
 summary: "Augment 将 Next Edit 拆成意图推断、位置检索和修改生成。编辑历史、专用 retriever 与紧凑 diff 各自解决不同错误，也共同决定建议能否在大型代码库里及时出现。"
 tags: ["code-editing", "next-edit"]
@@ -8,9 +8,7 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-一处代码修改经常需要其他位置跟进：定义变了，使用它的代码可能也要调整；当前文件改完，工作区里还可能残留旧写法。编辑建议若只盯着光标，能减少输入，却难以减少寻找遗漏的工作。
-
-Augment 的 [The AI research behind Next Edit](https://www.augmentcode.com/blog/the-ai-research-behind-next-edit) 围绕这一问题介绍了三项设计：从编辑历史推断任务，用检索模型定位需要变化的代码，再生成可以应用的修改。原文披露的是这条处理链的设计与定性结果，没有提供足以独立复现的完整模型、训练集或性能评测协议。
+Augment 在 2025 年 2 月的 [The AI research behind Next Edit](https://www.augmentcode.com/blog/the-ai-research-behind-next-edit) 里介绍了 Next Edit 的三项设计：从编辑历史推断任务，用检索模型找到要改的代码，再生成可以应用的修改。它要处理光标以外的位置：定义变了，使用它的代码可能也要调整；当前文件改完，工作区里还可能残留旧写法。[Zed 的 Edit Prediction]({{< relref "/posts/zed-edit-prediction" >}}) 只重写光标附近的一段，可以对照着读。原文给出了设计和定性结果，没有公开足以复现的模型、训练集和评测方法。
 
 ![三张卡片从左到右依次是推断编辑意图、用专用 retriever 定位候选位置、生成紧凑 diff，上方分别接入近期编辑历史、整个工作区和代码库 RAG 检索，最后输出可超出光标的编辑建议。卡片底部注明各段针对的错误，左下虚线框列出原文的后续方向。](next-edit-pipeline.svg)
 

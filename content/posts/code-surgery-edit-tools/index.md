@@ -1,6 +1,6 @@
 ---
 date: '2026-04-05T15:30:00+08:00'
-lastmod: '2026-10-20T10:22:37+08:00'
+lastmod: '2026-12-22T14:16:31+08:00'
 title: "Code Surgery：AI 编辑工具的输入格式与失败反馈"
 summary: "一段正确的修改建议仍可能在定位、缩进或重试时失败。本文比较上下文补丁、搜索替换与专用 Apply 模型，说明编辑工具需要怎样的输入契约和失败反馈。"
 tags: ["code-editing", "apply"]
@@ -8,9 +8,7 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-“找不到匹配上下文”常常发生在代码逻辑已经想清楚之后：模型输出了一段修改，但真实文件已变，或者文件中存在几个相似片段，工具无法确认该改哪一个。
-
-Fabian Hertwig 的 [《Code Surgery》](https://fabianhertwig.com/blog/coding-assistants-file-edits/) 从文件编辑这一步比较五个 coding assistant。原文对开源系统的描述来自当时的代码分析，对 Cursor 的描述来自公开讨论与访谈。以下沿用这份历史观察，重点看工具契约，不把它当作各产品当前版本的功能清单。
+Fabian Hertwig 在 2025 年 4 月的 [《Code Surgery》](https://fabianhertwig.com/blog/coding-assistants-file-edits/) 里，比较了五个 coding assistant 怎样把修改写进文件。代码逻辑想清楚以后，这一步仍会失败：真实文件已经变了，或者文件里有几段相似的代码，工具只能报“找不到匹配上下文”。文中对开源系统的描述来自当时的代码分析，对 Cursor 的描述来自公开讨论与访谈，不能当作各产品现在的功能清单。两种典型方案另有单篇解读：[Aider 的 Unified Diff]({{< relref "/posts/aider-unified-diffs" >}}) 和 [Cursor 的 Instant Apply]({{< relref "/posts/cursor-instant-apply" >}})。
 
 ## 编辑工具要完成三次转换
 

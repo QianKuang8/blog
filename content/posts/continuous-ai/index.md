@@ -1,6 +1,6 @@
 ---
 date: '2026-05-08T09:36:20+08:00'
-lastmod: '2026-10-29T17:24:00+08:00'
+lastmod: '2026-12-22T14:20:38+08:00'
 title: "GitHub Next 的 Continuous AI：让仓库事件触发 AI 协作"
 summary: "GitHub Next 用 Continuous AI 描述持续参与文档、Issue 和 CI 等协作流程的 AI 自动化。本文从触发、上下文、产物与团队成本出发，解释这类工作流的组成和采用条件。"
 tags: ["agent", "行业动向"]
@@ -8,9 +8,7 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-代码变化以后，文档可能需要更新；Issue 新建以后，需要分类和补充背景；CI 失败以后，需要有人把日志整理成可调查的线索。这些工作随项目持续发生，却不一定要求一个 Agent 自由接管整个仓库。
-
-GitHub Next 的 [Continuous AI](https://githubnext.com/projects/continuous-ai) 把使用 AI 自动化支持软件协作的活动归为一类。它借用了 CI/CD 的命名方式，强调持续集成到协作流程中。原文明确说，这个名称不属于 GitHub 专有，也不指某个单一产品。
+GitHub Next 在 2025 年 6 月提出 [Continuous AI](https://githubnext.com/projects/continuous-ai)，用它指一类做法：让 AI 自动处理软件协作里反复发生的事，例如代码变化后更新文档，Issue 新建后分类，CI 失败后整理日志。名字借自 CI/CD，强调随项目持续运行；原文认为，更常见的形态是有人监督的脚本化工作流，不一定要让 Agent 自由接管仓库。原文也说明，这个名称不属于 GitHub 专有，不指某个单一产品。
 
 ## 从事件到可检查的协作产物
 

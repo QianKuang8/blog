@@ -1,6 +1,6 @@
 ---
 date: '2026-06-05T21:30:00+08:00'
-lastmod: '2026-10-19T19:55:22+08:00'
+lastmod: '2026-12-22T14:16:31+08:00'
 title: "Claude Auto-Caching：缓存断点随对话自动移动"
 summary: "Prompt caching 复用相同前缀的计算，auto-caching 则随对话增长移动缓存断点。本文区分请求历史、缓存读写与自动断点，说明怎样判断长会话是否获得实际收益。"
 tags: ["context-engineering", "caching-and-cost", "harness-engineering"]
@@ -8,9 +8,7 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-Agent 每运行一轮，通常只新增少量动作与工具结果，但下一次请求仍会带上系统规则、工具定义和此前历史。如果每次都重新处理这些内容，输入越长，重复计算的开销越明显。
-
-Lance Martin 的 [《Prompt auto-caching with Claude》](https://x.com/RLanceMartin/status/2024573404888911886) 解释了如何复用这些稳定部分，以及自动缓存怎样减少开发者移动断点的工作。本文依据归档时的说明讨论机制，涉及 API 行为与价格的数字均属于该材料的历史口径。
+Lance Martin 在 2026 年 2 月的 [《Prompt auto-caching with Claude》](https://x.com/RLanceMartin/status/2024573404888911886) 里，介绍了 Claude API 的自动缓存：开发者不用再自己移动缓存断点。Agent 每运行一轮，通常只新增少量动作与工具结果，下一次请求却仍会带上系统规则、工具定义和此前历史，缓存省的就是重复处理这部分输入的计算。文中的 API 行为与价格都以当时为准。怎样组织提示才能让前缀保持稳定，见 [Claude Code 团队谈缓存]({{< relref "/posts/claude-code-prompt-caching-is-everything" >}})。
 
 ## 无状态请求与计算复用可以同时成立
 

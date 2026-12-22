@@ -1,6 +1,6 @@
 ---
 date: '2026-04-09T23:24:00+08:00'
-lastmod: '2026-10-26T12:21:49+08:00'
+lastmod: '2026-12-22T14:16:31+08:00'
 title: "Ankit Jain：不再逐行 Code Review，把人工审查前移到 Spec 与验收标准"
 summary: "Ankit Jain 主张把人类检查前移到规范与验收标准，并用测试、权限和独立验证承担更多质量检查。本文解释这些层如何配合，以及为什么增加检查层数仍不能自动保证正确。"
 tags: ["agentic-coding"]
@@ -8,13 +8,13 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-当 Agent 生成修改的速度高于团队阅读 diff 的速度，审查队列就会增长。增加一个自动评论工具可以帮助发现问题，但仍需回答：团队究竟依据什么证据批准这次变化？
+Ankit Jain 在 2026 年 3 月为 Latent Space 写的客座文章 [《How to Kill the Code Review》](https://www.latent.space/p/reviews-dead) 里主张，团队不该再靠人逐行审查 Agent 写的代码。他先用一组数据说明，产出增长以后，审查成了新的瓶颈。
 
 ![Faros 数据柱状图：AI 采用度从低到高时，人均任务吞吐增加 21.4%，人均 PR 合并率增加 97.8%，PR 审查时间中位数增加 91.1%。](ai-adoption-review-bottleneck.png)
 
 *图 1：原图，来源：[How to Kill the Code Review](https://www.latent.space/p/reviews-dead)，数据来自 Faros。前两项是产出增长，第三项是审查等待增长：合并的 PR 多了近一倍，审查时间也几乎翻倍。*
 
-Ankit Jain 在 Latent Space 的客座文章 [《How to Kill the Code Review》](https://www.latent.space/p/reviews-dead) 中提出，把人类检查前移到 spec、约束和验收标准，并让机器执行更大部分验证。这是作者的主张；编辑按语说自己“还没走到那一步”，但认为这一天显然不远了。本文也把它当作一份工作流设计提案来读。
+他的办法是把人类检查前移到 spec、约束和验收标准，并让机器执行更大部分验证。这是作者的主张；编辑按语说自己“还没走到那一步”，但认为这一天显然不远了。本文也把它当作一份工作流设计提案来读。
 
 ## 提前审查意图，要产出什么
 

@@ -1,6 +1,6 @@
 ---
 date: '2026-10-27T16:03:41+08:00'
-lastmod: '2026-10-27T16:05:26+08:00'
+lastmod: '2026-12-22T14:16:31+08:00'
 title: "Lilian Weng 综述：Agent 能改进自己的 Harness 吗"
 summary: "从上下文内容、管理机制到 Harness 代码，梳理 Agent 自我改进的优化对象。结合 Self-Harness 和 AHE，理解失败证据怎样驱动修改，以及评估器、权限和模型能力为何决定改进能否成立。"
 tags: ["harness-engineering", "context-engineering", "agent"]
@@ -9,9 +9,7 @@ learning_status: pending
 takeaway: ""
 ---
 
-同一个模型，用不同的工具、记忆和执行流程，可能表现出很不一样的任务能力。如果 Agent 能修改这些组件，再用执行结果检验修改，改进对象就从当前答案扩展到了产生答案的方法。
-
-Lilian Weng 在 [Harness Engineering for Self-Improvement](https://lilianweng.github.io/posts/2026-07-04-harness/) 中梳理了这条路线：模型周围的运行系统怎样支持自我改进，又有哪些机制可以交给 Agent 搜索。本文重点看优化对象、失败反馈和候选接纳；研究结果按这篇综述转述，未逐篇复现实验。
+Lilian Weng 在 2026 年 7 月的 [Harness Engineering for Self-Improvement](https://lilianweng.github.io/posts/2026-07-04-harness/) 中综述了一条研究路线：让 Agent 修改自己的 Harness，也就是模型周围的工具、记忆和执行流程，再用执行结果检验修改。同一个模型配上不同的 Harness，任务表现可能差别很大，所以改进的对象可以从这次的答案扩展到产生答案的方法。本文重点看优化对象、失败反馈和候选接纳；研究结果按这篇综述转述，未逐篇复现实验。
 
 ## 先让执行过程留下可恢复的状态
 

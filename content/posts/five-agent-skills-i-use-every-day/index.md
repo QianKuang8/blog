@@ -1,6 +1,6 @@
 ---
 date: '2026-06-05T21:30:00+08:00'
-lastmod: '2026-10-20T10:22:37+08:00'
+lastmod: '2026-12-22T14:16:31+08:00'
 title: "Matt Pocock 的五个日常 Skills：从需求追问到架构改进"
 summary: "Matt Pocock 用五个 Skills 串起追问、PRD、任务拆分、TDD 和架构改进。可复用的重点是每个阶段的输入、产物与交接条件，而不是命令名称或提示长度。"
 tags: ["skills", "agentic-coding"]
@@ -8,9 +8,7 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-开发者反复提醒 Agent“先确认需求”“拆小任务”“按行为测试”，说明这些要求已经成为稳定的工作习惯，却仍在每个会话里重新表达。把它们整理成 Skill，可以减少重复说明，也让流程更容易一起修改。
-
-Matt Pocock 的 [5 Agent Skills I Use Every Day](https://www.aihero.dev/5-agent-skills-i-use-every-day) 介绍了自己常用的五个流程。作者认为它们改善了代码质量，但文章没有给出量化对照。以下聚焦每个流程解决什么问题，并不声称已经安装或实测这些 Skills。
+Matt Pocock 在 2026 年 3 月的 [5 Agent Skills I Use Every Day](https://www.aihero.dev/5-agent-skills-i-use-every-day) 里，介绍了自己每天使用的五个 Skill。他的出发点是 Agent 需要严格、明确的流程才能做好事，与其每次都在旁边纠正，不如把流程写成 Skill。作者认为代码质量因此大幅提高，但文章没有给出量化对照，本站也没有安装或实测。以下看每个流程解决什么问题；Skill 本身的写法，可以参考 [Anthropic 内部的使用经验]({{< relref "/posts/claude-code-how-we-use-skills" >}})。
 
 ## 先消除会改变设计的歧义
 

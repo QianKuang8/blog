@@ -1,6 +1,6 @@
 ---
 date: '2026-09-20T17:58:16+08:00'
-lastmod: '2026-10-26T12:21:49+08:00'
+lastmod: '2026-12-22T14:16:31+08:00'
 title: 'Z.ai 的 Infra Agent：用密集反馈优化 GLM 推理系统'
 summary: "Z.ai 用三个推理系统案例说明，Agent 如何把数值偏差、并发异常和性能瓶颈变成可验证的假设。关键在于组织局部对照、执行时间线与端到端验收，让每轮实验都能指导下一步。"
 tags: ["model-engineering", "agentic-coding", "harness-engineering"]
@@ -8,9 +8,7 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-当 Coding Agent 把推理服务的吞吐改低了，一句“性能回退 20%”能告诉它结果，却很难告诉它下一步该查什么。问题可能出在算子、通信、内存管理，也可能是上层调度让设备一直等不到任务。
-
-Z.ai 的 [《How GLM Built Its Own Inference Infrastructure》](https://z.ai/blog/glm-built-its-inference-infrastructure) 讨论了怎样填补这段诊断过程。作者报告，团队与 GLM-5.3 驱动的 Infra Agent 合作，在超过十万张国产 AI 加速卡的集群上建设 GLM-5.3-Flash 推理服务，从初始适配到生产就绪用时不到两周，端到端吞吐达到初始基线的约 3 倍。这些是原文报告的项目结果，本文未独立复现；更值得展开的是结果背后的反馈组织方式。
+Z.ai 在 2026 年 9 月的 [《How GLM Built Its Own Inference Infrastructure》](https://z.ai/blog/glm-built-its-inference-infrastructure) 里报告，团队与 GLM-5.3 驱动的 Infra Agent 合作，在超过十万张国产 AI 加速卡的集群上建设 GLM-5.3-Flash 推理服务，从初始适配到生产就绪用时不到两周，端到端吞吐达到初始基线的约 3 倍。这些是原文报告的项目结果，本文未独立复现。更值得展开的是反馈怎样组织：一句“性能回退 20%”只告诉 Agent 变慢了，它仍不知道该查算子、通信、内存管理，还是上层调度。
 
 ## 让一次实验回答一个具体问题
 

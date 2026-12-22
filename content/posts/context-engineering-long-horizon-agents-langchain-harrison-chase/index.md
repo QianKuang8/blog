@@ -1,6 +1,6 @@
 ---
 date: '2026-06-05T21:28:00+08:00'
-lastmod: "2026-09-21T10:20:14+08:00"
+lastmod: '2026-12-22T14:20:38+08:00'
 title: "Harrison Chase 谈长程 Agent：适合产出可审查的初稿"
 summary: "长程 Agent 每一步都可能改变后续输入。Harrison Chase 从文件系统、子任务交接和 trace 说明如何维持任务连续性，并将可审查初稿与异步、同步交互作为产品边界。"
 tags: ["agent", "context-engineering", "harness-engineering"]
@@ -8,9 +8,7 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-长程 Agent 的第十四步会看到什么，开发者很难仅凭启动时的提示回答。前十三步可能读过文件、调用工具，也可能引入错误结论。任务越长，后续行为越依赖这些不断变化的输入。
-
-在 Training Data 的 [Harrison Chase 访谈](https://www.youtube.com/watch?v=vtugjs2chdA) 中，这个例子说明了 trace 的用途：记录每一步实际可见的上下文和执行结果。本文依据归档中的带时间戳转录整理；转录有少量专名误识别，以下只采用含义明确的片段，不把口头判断写成普遍实验结论。
+2026 年 1 月，LangChain 的 Harrison Chase 在 Training Data 的[访谈](https://www.youtube.com/watch?v=vtugjs2chdA)中谈到长程 Agent 的一个难处：跑到第十四步时模型看到了什么，只看启动时的提示答不出来，因为前面十三步可能把任意内容带进上下文。他因此看重 trace，也就是每一步实际可见的上下文和执行结果。本文依据归档中的带时间戳转录整理；转录有少量专名误识别，以下只采用含义明确的片段，口头判断按讲者观点转述。
 
 ## 先让长时间工作产出可审查初稿
 

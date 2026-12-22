@@ -1,6 +1,6 @@
 ---
 date: '2026-04-06T10:40:00+08:00'
-lastmod: '2026-10-26T12:21:49+08:00'
+lastmod: '2026-12-22T14:16:31+08:00'
 title: "Anthropic 介绍 Agentic Coding：Agent 跑循环，开发者定约束"
 summary: "Agentic coding 将搜索上下文、跨文件修改和测试反馈交给同一个执行循环。本文以 Anthropic 的介绍为线索，说明开发者仍需定义哪些约束，以及工具执行结果怎样支持任务验收。"
 tags: ["agentic-coding"]
@@ -8,9 +8,7 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-把一个模块的接口改掉，通常还要找到调用方、调整错误处理、更新测试，再检查行为是否一致。聊天助手可以逐步给建议，但如果文件由人来搬、错误由人来回传，这些步骤仍由开发者手动连接。
-
-Anthropic 的 [《Introduction to agentic coding》](https://claude.com/blog/introduction-to-agentic-coding) 将 agentic coding 定义为接收高层目标、拆分并执行步骤，再依据环境反馈调整方案的工作方式。它讨论的是执行范围与自主程度：一次交付可以覆盖相关文件和验证过程，而不只是一段待复制的代码。
+Anthropic 在 2025 年 10 月的 [《Introduction to agentic coding》](https://claude.com/blog/introduction-to-agentic-coding) 中，将 agentic coding 定义为接收高层目标、拆分并执行步骤，再依据环境反馈调整方案的工作方式。和聊天助手的差别，在于谁来做中间的步骤：改一个模块的接口，还要找到调用方、调整错误处理、更新测试，以前要由开发者搬文件、回传错误，现在由 Agent 连续完成。文章谈的是执行范围与自主程度，权限怎样逐步放开，可以看 [Claude Code 团队的访谈]({{< relref "/posts/claude-code-anthropic-agent-terminal" >}})。
 
 ## 目标怎样变成一组可执行的修改
 

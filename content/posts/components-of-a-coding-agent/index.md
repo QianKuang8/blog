@@ -1,6 +1,6 @@
 ---
 date: '2026-06-05T21:30:00+08:00'
-lastmod: '2026-10-26T12:21:49+08:00'
+lastmod: '2026-12-22T14:16:31+08:00'
 title: "Sebastian Raschka：Coding Agent 的六个组件"
 summary: "仓库上下文、稳定提示、工具校验、输出压缩、会话记忆与子任务委派共同决定 Agent 怎样继续工作。本文沿一次执行循环解释这些组件的输入输出，以及示例 Harness 能证明的范围。"
 tags: ["agentic-coding", "agent", "context-engineering"]
@@ -8,9 +8,7 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-“修好测试”只描述了目标，没有说明仓库在哪、应跑哪条命令、现有修改是否属于用户。一个能持续工作的 coding agent，需要先取得这些事实，再执行、读取失败，并决定下一步。
-
-Sebastian Raschka 的 [《Components of A Coding Agent》](https://magazine.sebastianraschka.com/p/components-of-a-coding-agent) 用一个简化 Python Agent 解释六类组件：仓库上下文、提示与缓存、工具执行、上下文缩减、会话记忆和子任务委派。它是一份设计导览，讲的是组件分工，各家产品的具体实现会有差异。
+Sebastian Raschka 在 2026 年 4 月的 [《Components of A Coding Agent》](https://magazine.sebastianraschka.com/p/components-of-a-coding-agent) 里，用一个简化的 Python Agent 讲解六类组件：仓库上下文、提示与缓存、工具执行、上下文缩减、会话记忆和子任务委派。只收到一句“修好测试”，Agent 还不知道仓库在哪、该跑哪条命令、哪些修改是用户留下的，这些组件就负责补上缺少的信息并推进执行。它是一份讲分工的导览，各家产品的具体实现会有差异；想看真实产品的一轮循环，可以接着读 [Codex Agent Loop]({{< relref "/posts/unrolling-codex-agent-loop" >}})。
 
 ## 从仓库事实构造下一次模型输入
 

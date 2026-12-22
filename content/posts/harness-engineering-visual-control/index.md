@@ -1,6 +1,6 @@
 ---
 date: '2026-06-05T21:28:00+08:00'
-lastmod: '2026-10-26T12:21:49+08:00'
+lastmod: '2026-12-22T14:16:31+08:00'
 title: "Routa 的 Harness 可视化：分清规则已配置、已接入与已执行"
 summary: "Routa 将规范、评审触发器、CI 和运行反馈放入同一生命周期视图，帮助人理解规则在哪里发挥作用。读懂这种界面，还需要区分配置存在、流程接入和实际执行。"
 tags: ["harness-engineering", "agentic-coding"]
@@ -8,9 +8,7 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-一个仓库可以同时拥有 Spec、架构决策、Hooks、CODEOWNERS 和 CI，团队却仍然说不清：哪些变化会触发检查，失败由谁处理，哪些路径可以绕过规则。文件齐全，并不自动意味着交付流程已经受到约束。
-
-Phodal 的 [《Harness 工程可视化》](https://mp.weixin.qq.com/s/a3PXFruUYTyD3EhzU30ZhA) 介绍了 Routa Desktop 对这一问题的处理：把分散的工程资产放回交付生命周期中，让人看见规则、控制点与反馈之间的关系。它讨论的是界面如何组织已有机制，并未给出可视化降低缺陷率的对照实验。
+Phodal 在 2026 年 4 月的 [《Harness 工程可视化》](https://mp.weixin.qq.com/s/a3PXFruUYTyD3EhzU30ZhA) 里介绍了 Routa Desktop：它把 Spec、架构决策、Hooks、CODEOWNERS 和 CI 这些分散的工程资产放回交付生命周期，让人看见规则、控制点与反馈之间的关系。一个仓库可以把这些文件都配齐，团队却仍然说不清哪些变化会触发检查、失败由谁处理。文章讨论的是界面怎样组织已有机制，没有给出可视化降低缺陷率的对照实验。
 
 ## 不同阶段的反馈回答不同问题
 

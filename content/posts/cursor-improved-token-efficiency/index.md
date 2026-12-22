@@ -1,6 +1,6 @@
 ---
 date: '2026-10-16T17:44:55+08:00'
-lastmod: '2026-10-29T17:24:00+08:00'
+lastmod: '2026-12-22T14:16:31+08:00'
 title: 'Cursor 的 token 效率优化：组合改动让用户 token 成本降 7%'
 summary: "Cursor 从请求组装、缓存复用和子 Agent 委派入手，报告组合优化让用户 token 成本降低了 7%。本文解释这些改动如何减少长任务中的重复处理，以及几个降幅数字各自的统计口径。"
 tags: ["context-engineering", "harness-engineering", "caching-and-cost"]
@@ -9,9 +9,7 @@ learning_status: pending
 takeaway: ""
 ---
 
-Agent 连续工作几十轮时，一段工具说明、一份文件内容或一次探索记录，可能随历史被反复送入模型。长任务的成本因此取决于每轮请求装入了什么、哪些内容能复用，以及中间过程是否一直留在主会话里。
-
-Cursor 在 2026 年 9 月 23 日发布的[《提升长时间智能体运行的 token 效率》](https://cursor.com/cn/blog/improved-token-efficiency)中，介绍了五项 Harness 改动。团队报告，这些优化共同让用户的 token 成本降低了 7%，且 Agent 质量没有下降。这个数字来自 Cursor 自己的评估；文章更有参考价值的部分，是把成本追溯到具体的上下文组织方式。
+Cursor 在 2026 年 9 月 23 日发布的[《提升长时间智能体运行的 token 效率》](https://cursor.com/cn/blog/improved-token-efficiency)中，介绍了五项 Harness 改动，涉及系统提示、工具加载、缓存复用、文件读取和子 Agent。这些改动都针对同一种浪费：Agent 连续工作几十轮时，一段工具说明或一份文件内容会随历史反复送进模型。文中的降幅都来自 Cursor 自己的评估，它同时报告 Agent 质量没有下降。
 
 ## 常驻上下文要重新证明自己的必要性
 

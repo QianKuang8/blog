@@ -1,6 +1,6 @@
 ---
 date: '2026-04-05T15:00:00+08:00'
-lastmod: '2026-10-19T11:01:49+08:00'
+lastmod: '2026-12-22T14:20:38+08:00'
 title: "Hugging Face Assisted Generation：小模型草拟，大模型批量验证"
 summary: "Hugging Face 的 Assisted Generation 用小模型提出连续候选，再让目标模型一次验证多步，减少大模型的串行调用。收益取决于候选命中率、辅助开销及硬件条件。"
 tags: ["model-engineering"]
@@ -8,9 +8,7 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-自回归生成通常每得到一个 token，就再运行一次模型来预测下一个。如果大模型一次前向计算主要耗在读取权重上，这种串行调用会反复支付相近的内存搬运成本。
-
-Hugging Face 在 2023 年的 [Assisted Generation](https://huggingface.co/blog/assisted-generation) 中介绍了一条减少调用次数的路径：用更小的 assistant 先草拟几个 token，再由目标模型一起验证。本文讨论的是原文发布时的算法和实现条件，接口限制及性能数字不应直接当作当前 Transformers 的产品说明。
+Hugging Face 在 2023 年 5 月的 [Assisted Generation](https://huggingface.co/blog/assisted-generation) 中介绍了一条减少大模型调用次数的路径：用更小的 assistant 先草拟几个 token，再由目标模型一起验证。自回归生成通常每得到一个 token 就要再运行一次模型；一次前向计算主要耗在读取权重时，让它多确认几个位置，就能少付几次读取成本。[Cursor]({{< relref "/posts/cursor-instant-apply" >}}) 和 [Zed]({{< relref "/posts/zed-edit-prediction" >}}) 后来用相近的思路加速代码编辑，候选直接取自原文件。本文讨论的是原文发布时的算法和实现，接口限制和性能数字都以 2023 年 5 月为准，现在的 Transformers 可能已经不同。
 
 ## 一次前向计算可以检查多个位置
 

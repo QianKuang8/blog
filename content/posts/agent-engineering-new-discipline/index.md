@@ -1,6 +1,6 @@
 ---
 date: '2026-04-06T10:10:00+08:00'
-lastmod: '2026-10-26T12:21:49+08:00'
+lastmod: '2026-12-22T14:20:38+08:00'
 title: "LangChain 的 Agent Engineering：用生产 trace 指导评估与修改"
 summary: "Agent 的接口可以正常返回，行为却仍偏离目标。LangChain 提出的工程循环把生产 trace、任务评估与提示和工具调整连起来，让每次改动回应可观察的失败。"
 tags: ["agent", "evals"]
@@ -8,9 +8,7 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-一个 Agent 可能始终在线，工具调用也没有报错，却持续回答错问题，或在不需要操作时反复调用工具。服务可用率无法完整描述这类失败；团队还要判断它有没有按用户意图完成工作。
-
-LangChain 的 [《Agent Engineering: A New Discipline》](https://blog.langchain.com/agent-engineering-a-new-discipline/) 用 Agent Engineering 概括一组工程实践：构建、测试、上线、观察、修订，再重复这一循环。文章强调的是怎样管理非确定性行为，并不要求另设一种职位，也没有使既有的软件测试和运行保障失去作用。
+LangChain 在 2025 年 12 月的 [《Agent Engineering: A New Discipline》](https://blog.langchain.com/agent-engineering-a-new-discipline/) 里，把反复构建、测试、上线、观察和修订的做法叫作 Agent Engineering。原因是 Agent 的输入和行为很难事先穷举，有些失败连可用率指标也看不出来：Agent 一直在线，工具调用也没有报错，却答错问题，或在不需要时反复调用工具。文章谈的是怎样管理这种不确定性，没有主张另设一种职位，也没有说软件测试和运行保障可以省掉。怎样把失败做成评估集，可以接着读 [Anthropic 的 Agent 评估指南]({{< relref "/posts/demystifying-evals-for-ai-agents" >}})。
 
 ## 从最终答案回到执行轨迹
 
