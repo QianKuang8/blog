@@ -1,20 +1,20 @@
 {{- define "main" -}}
 {{- $pages := partial "list_pages.html" . -}}
 {{- $paginator := .Paginate $pages -}}
-<header class="page-head">
-  <h1>{{ .Title }}</h1>
-  {{- with .Description }}<p>{{ . | plainify }}</p>{{ end }}
-</header>
+{{- $isTag := eq .Type "tags" -}}
+{{- $head := dict "title" .Title "lead" (.Description | plainify) -}}
+{{- if $isTag }}{{ $head = merge $head (dict "back" (site.GetPage "/tags") "backLabel" "全部标签") }}{{ end -}}
+{{ partial "page_head.html" $head }}
 <div class="with-rail">
   <section aria-label="文章列表">
+    {{- if $isTag }}
+    <div class="section-head"><h2>文章</h2><span class="count">{{ len $pages }}</span></div>
+    {{- else }}
     <div class="tab-bar">
-      {{- if eq .Type "tags" }}
-        <a class="back" href="{{ (site.GetPage "/tags").RelPermalink }}">← 全部标签</a>
-      {{- else }}
-        {{ partial "category_tabs.html" . }}
-      {{- end }}
-      <span>{{ len $pages }} 篇</span>
+      {{ partial "category_tabs.html" . }}
+      <a href="{{ (site.GetPage "/archives").RelPermalink }}">按年份归档 →</a>
     </div>
+    {{- end }}
     {{- range $paginator.Pages }}
       {{ partial "post_row.html" (dict "page" .) }}
     {{- else }}

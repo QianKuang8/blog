@@ -3,7 +3,7 @@
 {{- range index (partialCached "backlinks.html" site) .Path | default slice }}{{ if eq .Section "posts" }}{{ $citing = $citing | append . }}{{ end }}{{ end -}}
 {{- with $citing }}
 <nav aria-labelledby="cited-heading">
-  <h2 id="cited-heading">提到这篇的文章</h2>
-  <ul>{{ range sort . "Date" "desc" }}<li><a href="{{ .RelPermalink }}" data-cited-by>{{ .Title }}</a></li>{{ end }}</ul>
+  <div class="panel-head"><h2 id="cited-heading">提到这篇的文章</h2></div>
+  <ul class="plain-list">{{ range sort . "Date" "desc" }}<li class="index-row"><h3><a href="{{ .RelPermalink }}" data-cited-by>{{ .Title }}</a></h3></li>{{ end }}</ul>
 </nav>
 {{- end -}}

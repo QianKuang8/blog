@@ -1,7 +1,10 @@
 {{- define "main" }}
-<div class="column">
-  <header class="page-head"><h1>{{ .Title }}</h1><p>多个关键词用空格分开，每个都要出现。↑ ↓ 选择结果，Enter 打开，Esc 清空。</p></header>
-  {{ partial "search_box.html" . }}
-  <noscript><p>搜索需要 JavaScript。也可以从<a href="{{ (site.GetPage "/archives").RelPermalink }}">归档</a>浏览全部文章。</p></noscript>
+{{ partial "page_head.html" (dict "title" .Title "lead" "多个关键词用空格分开，每个都要出现。↑ ↓ 选择结果，Enter 打开，Esc 清空。") }}
+<div class="with-rail">
+  <div>
+    {{ partial "search_box.html" . }}
+    <noscript><p>搜索需要 JavaScript。也可以从<a href="{{ (site.GetPage "/archives").RelPermalink }}">归档</a>浏览全部文章。</p></noscript>
+  </div>
+  {{ partialCached "list_rail.html" site }}
 </div>
 {{- end }}

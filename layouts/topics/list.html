@@ -1,15 +1,16 @@
 {{- define "main" -}}
-<header class="page-head">
-  <h1>{{ .Title }}</h1>
-  {{- with .Description }}<p>{{ . }}</p>{{ end }}
-</header>
-<div class="topic-grid">
-  {{- range partialCached "reading_path_index.html" site }}
-  <a class="topic-card" href="{{ .topic.RelPermalink }}">
-    <h2>{{ .label }}<span class="count">{{ .count }}</span></h2>
-    <p>{{ .topic.Params.summary | default .topic.Description }}</p>
-    <ol>{{ range .path.groups }}<li>{{ .title }}</li>{{ end }}</ol>
-  </a>
-  {{- end }}
+{{- $index := partialCached "reading_path_index.html" site -}}
+{{ partial "page_head.html" (dict "title" .Title "lead" .Description) }}
+<div class="with-rail">
+  <section aria-labelledby="all-topics">
+    <div class="section-head"><h2 id="all-topics">全部专题</h2><span class="count">{{ len $index }}</span></div>
+    <div class="card-grid">
+      {{- range $index }}{{ partial "card.html" .topic }}{{ end }}
+    </div>
+  </section>
+  <aside class="rail" aria-label="概念与标签入口">
+    {{ partial "concept_panel.html" . }}
+    {{ partial "tag_panel.html" . }}
+  </aside>
 </div>
 {{- end -}}

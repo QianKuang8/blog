@@ -1,17 +1,21 @@
 {{- define "main" -}}
 {{- /* Only categories render here; tags have their own layout. */ -}}
-<header class="page-head">
-  <h1>{{ .Title }}</h1>
-  {{- with .Description }}<p>{{ . | plainify }}</p>{{ end }}
-</header>
-<div class="column">
-  {{- range hugo.Data.categories.categories }}
-  {{- with site.GetPage (printf "/categories/%s" .term) }}
-  <section class="entry">
-    <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a><span class="count">{{ len .RegularPages }}</span></h2>
-    {{- with .Description }}<p>{{ . }}</p>{{ end }}
+{{ partial "page_head.html" (dict "title" .Title "back" (site.GetPage "/posts") "backLabel" "全部文章" "lead" (.Description | plainify)) }}
+<div class="with-rail">
+  <section aria-labelledby="all-categories">
+    <div class="section-head"><h2 id="all-categories">全部栏目</h2><span class="count">{{ len hugo.Data.categories.categories }}</span></div>
+    {{- range hugo.Data.categories.categories }}
+    {{- with site.GetPage (printf "/categories/%s" .term) }}
+    <article class="post-row">
+      <div>
+        <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+        {{- with .Description }}<p>{{ . }}</p>{{ end }}
+        <div class="meta"><span>{{ len .RegularPages }} 篇文章</span></div>
+      </div>
+    </article>
+    {{- end }}
+    {{- end }}
   </section>
-  {{- end }}
-  {{- end }}
+  {{ partialCached "list_rail.html" site }}
 </div>
 {{- end -}}

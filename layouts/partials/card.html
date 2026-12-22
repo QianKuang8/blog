@@ -1,0 +1,14 @@
+{{- /* A concept or topic in a grid: name, summary, how many articles it draws on, last update. */ -}}
+{{- $title := .Title -}}
+{{- $count := "" -}}
+{{- if eq .Section "topics" -}}
+  {{- $page := . -}}
+  {{- range partialCached "reading_path_index.html" site }}{{ if eq .topic $page }}{{ $title = .label }}{{ $count = printf "%d 篇文章" .count }}{{ end }}{{ end -}}
+{{- else -}}
+  {{- $count = printf "依据 %d 篇" (len (partial "linked_posts.html" .)) -}}
+{{- end -}}
+<a class="card" href="{{ .RelPermalink }}">
+  <h3>{{ $title }}</h3>
+  <p>{{ .Params.summary | default .Description }}</p>
+  <div class="meta"><span>{{ $count }}</span><span>{{ .Lastmod.Format "2006-01-02" }} 更新</span></div>
+</a>

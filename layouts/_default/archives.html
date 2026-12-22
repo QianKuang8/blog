@@ -1,11 +1,10 @@
 {{- define "main" -}}
 {{- $pages := (where site.RegularPages "Section" "posts").ByDate.Reverse -}}
-<header class="page-head">
-  <h1>{{ .Title }}</h1>
-  <p>按时间列出全部 {{ len $pages }} 篇文章，一行一篇。</p>
-</header>
+{{ partial "page_head.html" (dict "title" .Title "back" (site.GetPage "/posts") "backLabel" "全部文章" "lead" (printf "按时间列出全部 %d 篇文章，一行一篇。" (len $pages))) }}
 {{- /* Category filter: site.js shows it, hides other rows and empty years, recounts the years
   and keeps the choice in ?category= so a filtered archive can be linked. */}}
+<div class="with-rail">
+<div>
 <div class="tab-bar">
   <div class="tabs" role="group" aria-label="按栏目筛选" data-archive-filter hidden>
     <button type="button" data-category="" aria-pressed="true">全部 <span class="count">{{ len $pages }}</span></button>
@@ -18,16 +17,14 @@
   </div>
 </div>
 {{- range $pages.GroupByDate "2006" }}
-<section class="archive-year" id="{{ .Key }}" data-archive-year="{{ .Key }}" aria-labelledby="year-{{ .Key }}">
-  <div class="archive-year-head">
-    <h2 id="year-{{ .Key }}">{{ .Key }}</h2>
-    <span><span data-year-count>{{ len .Pages }}</span> 篇</span>
-  </div>
-  <div>
+<section id="{{ .Key }}" data-archive-year="{{ .Key }}" aria-labelledby="year-{{ .Key }}">
+  <div class="section-head"><h2 id="year-{{ .Key }}">{{ .Key }}</h2><span class="count" data-year-count>{{ len .Pages }}</span></div>
   {{- range .Pages }}
     {{ partial "post_row.html" (dict "page" . "compact" true) }}
   {{- end }}
-  </div>
 </section>
-{{- end -}}
+{{- end }}
+</div>
+{{ partialCached "list_rail.html" site }}
+</div>
 {{- end -}}

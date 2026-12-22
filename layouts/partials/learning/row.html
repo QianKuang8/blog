@@ -1,12 +1,12 @@
 {{- $page := .page -}}
 {{- $slug := $page.Slug | default $page.File.ContentBaseName -}}
-<li class="learning-row">
+<li class="index-row">
   <div>
     <h3><a href="{{ $page.RelPermalink }}" data-learning-post="{{ $slug }}" data-learning-status="{{ .status }}">{{ $page.Title }}</a></h3>
     {{- with $page.Params.takeaway }}<p class="row-takeaway">{{ . }}</p>{{ end }}
     <div class="meta">
       {{ partial "article_type.html" $page }}
-      <time datetime="{{ $page.Date.Format "2006-01-02" }}">{{ $page.Date.Format "2006.01.02" }}</time>
+      <time datetime="{{ $page.Date.Format "2006-01-02" }}">{{ $page.Date.Format "2006-01-02" }}</time>
       <span>{{ $page.ReadingTime }} 分钟</span>
     </div>
   </div>

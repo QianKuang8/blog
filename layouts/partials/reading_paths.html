@@ -1,10 +1,9 @@
 {{- with partial "reading_path_memberships.html" . }}
-<nav class="paths" aria-label="沿专题继续阅读">
   {{- range . }}
     {{- $id := .topic.File.ContentBaseName }}
-  <div class="path" id="path-{{ $id }}">
-    <div class="path-head">
-      <a href="{{ .topic.RelPermalink }}" data-reading-path-home="{{ $id }}">专题：{{ .label }}</a>
+<nav class="path" id="path-{{ $id }}" aria-label="沿专题继续阅读：{{ .label }}">
+    <div class="panel-head">
+      <h2><a href="{{ .topic.RelPermalink }}" data-reading-path-home="{{ $id }}">专题：{{ .label }}</a></h2>
       <span>
         {{- with .prev }}{{ with site.GetPage .post }}<a href="{{ .RelPermalink }}" data-reading-path-prev="{{ $id }}" title="{{ .Title }}">← 上一篇</a>{{ end }}{{ end -}}
         第 {{ .position }} / {{ .total }} 篇</span>
@@ -12,12 +11,11 @@
     {{- with .next }}
       {{- $next := . }}
       {{- with site.GetPage .post }}
-    <a class="path-next" href="{{ .RelPermalink }}" data-reading-path-next="{{ $id }}"><span>下一篇</span><strong>{{ .Title }}</strong><small>{{ $next.reason }}</small></a>
+    <article class="post-row"><div><div class="meta"><span>下一篇</span></div><h3><a href="{{ .RelPermalink }}" data-reading-path-next="{{ $id }}">{{ .Title }}</a></h3><p>{{ $next.reason }}</p></div></article>
       {{- end }}
     {{- else }}
-    <p>这是本专题的最后一篇。</p>
+    <p class="empty">这是本专题的最后一篇。</p>
     {{- end }}
-  </div>
-  {{- end }}
 </nav>
+  {{- end }}
 {{- end -}}

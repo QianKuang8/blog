@@ -46,6 +46,7 @@ class Page(HTMLParser):
         self.learning_groups: list[dict] = []
         self.learning_controls: list[dict[str, str | None]] = []
         self.lang: str | None = None
+        self.h1_count = 0
         self.copy_texts: list[str] = []
         self._containers: list[dict | None] = []
         self._json_ld: list[str] | None = None
@@ -66,6 +67,8 @@ class Page(HTMLParser):
         attributes = dict(attrs)
         if tag == "html":
             self.lang = attributes.get("lang")
+        elif tag == "h1":
+            self.h1_count += 1
         if "data-copy" in attributes:
             self.copy_texts.append(attributes["data-copy"] or "")
         if LEARNING_CONTROLS.intersection(attributes):

@@ -1,24 +1,27 @@
 {{- define "main" }}
-<header class="page-head">
-  <h1>{{ .Title }}</h1>
-  <p>{{ .Description }}</p>
-</header>
+{{ partial "page_head.html" (dict "title" .Title "back" (site.GetPage "/posts") "backLabel" "全部文章" "lead" .Description) }}
+<div class="with-rail">
+<div>
 {{- $groups := hugo.Data.tag_groups }}
 {{- range $groups.topics }}
 <section class="tag-group" id="group-{{ .id }}" aria-labelledby="group-{{ .id }}-heading">
-  <h2 id="group-{{ .id }}-heading">{{ .title }}</h2>
-  <div>
+  <div class="section-head"><h2 id="group-{{ .id }}-heading">{{ .title }}</h2></div>
     {{ partial "tag_chips.html" (dict "tags" .tags) }}
     {{- $title := .detailTitle }}
     {{- with .details }}
     <p>{{ $title }}</p>
     {{ partial "tag_chips.html" (dict "tags" .) }}
     {{- end }}
-  </div>
 </section>
 {{- end }}
 <section class="tag-group" id="group-other" aria-labelledby="group-other-heading">
-  <h2 id="group-other-heading">站点与环境</h2>
-  <div>{{ partial "tag_chips.html" (dict "tags" $groups.other) }}</div>
+  <div class="section-head"><h2 id="group-other-heading">站点与环境</h2></div>
+  {{ partial "tag_chips.html" (dict "tags" $groups.other) }}
 </section>
+</div>
+<aside class="rail" aria-label="专题与概念入口">
+  {{ partial "topic_panel.html" . }}
+  {{ partial "concept_panel.html" . }}
+</aside>
+</div>
 {{- end }}

@@ -25,8 +25,8 @@
   {{- end -}}
   {{- with first 3 (sort $ranked "rank" "desc") }}
   <nav aria-labelledby="related-heading">
-    <h2 id="related-heading">相关文章</h2>
-    <ul>{{ range . }}<li><a href="{{ .page.RelPermalink }}" data-related-post>{{ .page.Title }}</a></li>{{ end }}</ul>
+    <div class="panel-head"><h2 id="related-heading">相关文章</h2></div>
+    <ul class="plain-list">{{ range . }}<li class="index-row"><h3><a href="{{ .page.RelPermalink }}" data-related-post>{{ .page.Title }}</a></h3></li>{{ end }}</ul>
   </nav>
   {{- end -}}
 {{- end -}}

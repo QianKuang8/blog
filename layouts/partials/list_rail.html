@@ -1,24 +1,6 @@
 {{- /* The rail beside article lists: every topic and every tag group, with article counts.
-  It is the same on all list pages, so callers use partialCached. */ -}}
+  It is the same on all these pages, so callers use partialCached. */ -}}
 <aside class="rail" aria-label="专题与标签入口">
   {{ partial "topic_panel.html" . }}
-  {{- with site.GetPage "/tags" }}
-  {{- $tags := . }}
-  <nav class="panel" aria-labelledby="panel-tags">
-    <div class="panel-head">
-      <h2 id="panel-tags">标签</h2>
-      <a href="{{ .RelPermalink }}">全部 →</a>
-    </div>
-    <ul>
-      {{- range hugo.Data.tag_groups.topics }}
-        {{- /* An article with several tags of one group counts once. */ -}}
-        {{- $pages := slice }}
-        {{- range union .tags (.details | default slice) }}
-          {{- with site.GetPage (printf "/tags/%s" .) }}{{ $pages = $pages | union .RegularPages }}{{ end }}
-        {{- end }}
-      <li><a href="{{ $tags.RelPermalink }}#group-{{ .id }}" aria-label="{{ .title }}，{{ len $pages }} 篇文章"><span>{{ .title }}</span><span class="count" aria-hidden="true">{{ len $pages }}</span></a></li>
-      {{- end }}
-    </ul>
-  </nav>
-  {{- end }}
+  {{ partial "tag_panel.html" . }}
 </aside>

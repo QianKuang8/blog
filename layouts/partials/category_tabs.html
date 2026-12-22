@@ -1,10 +1,11 @@
+{{- /* The columns as tabs, each with its number of articles. */ -}}
 {{- $page := . -}}
 <nav class="tabs" aria-label="筛选文章栏目">
-  {{- with site.GetPage "/posts" }}<a href="{{ .RelPermalink }}"{{ if eq .RelPermalink $page.RelPermalink }} aria-current="page"{{ end }}>全部</a>{{ end }}
+  {{- with site.GetPage "/posts" }}<a href="{{ .RelPermalink }}"{{ if eq .RelPermalink $page.RelPermalink }} aria-current="page"{{ end }}>全部 <span class="count">{{ len .RegularPages }}</span></a>{{ end }}
   {{- range hugo.Data.categories.categories -}}
     {{- $term := .term -}}
     {{- with site.GetPage (printf "/categories/%s" $term) }}
-    <a href="{{ .RelPermalink }}"{{ if eq .RelPermalink $page.RelPermalink }} aria-current="page"{{ end }}>{{ .LinkTitle }}</a>
+    <a href="{{ .RelPermalink }}"{{ if eq .RelPermalink $page.RelPermalink }} aria-current="page"{{ end }}>{{ .LinkTitle }} <span class="count">{{ len .RegularPages }}</span></a>
     {{- else -}}
       {{- errorf "article category %q does not exist" $term -}}
     {{- end -}}

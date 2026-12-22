@@ -75,19 +75,28 @@ function createResult(item, query) {
     const url = httpURL(item.permalink);
     if (!url) return null;
     const li = document.createElement('li');
-    li.className = 'search-result';
+    li.className = 'search-result post-row';
     const link = document.createElement('a');
     link.className = 'search-result-link';
     link.href = url.href;
     const heading = document.createElement('h2');
     appendHighlighted(heading, item.title, query);
     link.append(heading);
+    const snippet = resultSnippet(item, query);
+    if (snippet) {
+        const excerpt = document.createElement('p');
+        excerpt.className = 'search-result-snippet';
+        appendHighlighted(excerpt, snippet, query);
+        link.append(excerpt);
+    }
     const meta = document.createElement('div');
-    meta.className = 'search-result-meta';
+    meta.className = 'meta';
     if (item.category) {
-        const category = document.createElement('span');
-        category.textContent = item.category;
-        meta.append(category);
+        const type = document.createElement('span');
+        type.className = 'article-type';
+        type.dataset.source = item.source || '';
+        type.textContent = item.type || item.category;
+        meta.append(type);
     }
     if (item.date) {
         const date = document.createElement('time');
@@ -96,13 +105,6 @@ function createResult(item, query) {
         meta.append(date);
     }
     link.append(meta);
-    const snippet = resultSnippet(item, query);
-    if (snippet) {
-        const excerpt = document.createElement('p');
-        excerpt.className = 'search-result-snippet';
-        appendHighlighted(excerpt, snippet, query);
-        link.append(excerpt);
-    }
     li.append(link);
     return li;
 }

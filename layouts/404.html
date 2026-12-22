@@ -1,6 +1,10 @@
 {{- define "main" -}}
-<section class="not-found column">
-  <h1>没有找到这个页面</h1>
-  <p>可以<a href="{{ (site.GetPage "/search").RelPermalink }}" data-search-open>搜索</a>想找的内容，或回到<a href="{{ site.Home.RelPermalink }}">首页</a>。</p>
-</section>
+{{ partial "page_head.html" (dict "title" "没有找到这个页面" "lead" (printf `可以<a href="%s" data-search-open>搜索</a>想找的内容，或回到<a href="%s">首页</a>。` (site.GetPage "/search").RelPermalink site.Home.RelPermalink)) }}
+<div class="with-rail">
+  <section aria-labelledby="recent">
+    <div class="section-head"><h2 id="recent">最近文章</h2><a href="{{ (site.GetPage "/posts").RelPermalink }}">全部 →</a></div>
+    {{- range first 5 (where site.RegularPages "Section" "posts").ByDate.Reverse }}{{ partial "post_row.html" (dict "page" .) }}{{ end }}
+  </section>
+  {{ partialCached "list_rail.html" site }}
+</div>
 {{- end -}}

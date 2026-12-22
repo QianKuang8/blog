@@ -8,24 +8,23 @@
 {{- range $paths -}}
   {{- range $index, $group := .groups -}}
   <section class="stage" aria-labelledby="{{ .title | anchorize }}">
-    <span class="stage-index" aria-hidden="true">{{ printf "%02d" (add $index 1) }}</span>
-    <div class="stage-body">
-      <h2 id="{{ .title | anchorize }}">{{ .title }}</h2>
-      <ol>
+    <div class="section-head"><span class="count" aria-hidden="true">{{ printf "%02d" (add $index 1) }}</span><h2 id="{{ .title | anchorize }}">{{ .title }}</h2></div>
+    <ol class="plain-list">
         {{- range .entries -}}
           {{- $entry := . -}}
           {{- with site.GetPage .post -}}
-        <li>
-          {{- with $entry.label }}<span class="course-label">{{ . }}</span>{{ end -}}
-          <a href="{{ .RelPermalink }}" data-reading-path-post="{{ .File.ContentBaseName }}"><h3>{{ .Title }}</h3></a>
+      <li class="post-row">
+        <div>
+          {{- with $entry.label }}<div class="meta"><span>{{ . }}</span></div>{{ end }}
+          <h3><a href="{{ .RelPermalink }}" data-reading-path-post="{{ .File.ContentBaseName }}">{{ .Title }}</a></h3>
           <p>{{ $entry.reason }}</p>
-        </li>
+        </div>
+      </li>
           {{- else -}}
             {{- errorf "reading_path: %s refers to missing post %s" $page.Path .post -}}
           {{- end -}}
         {{- end -}}
-      </ol>
-    </div>
+    </ol>
   </section>
   {{- end -}}
 {{- end -}}

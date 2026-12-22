@@ -1,4 +1,6 @@
-<li{{ with .name }} id="{{ . | anchorize }}"{{ end }}>
-  <a href="{{ .page.RelPermalink }}" data-source-item>{{ .page.Title }}</a>
-  <span>{{ with .name }}{{ . }} · {{ end }}{{ .info.record.title }}{{ with .info.record.published_at }} · {{ . }}{{ end }}</span>
+<li class="index-row"{{ with .name }} id="{{ . | anchorize }}"{{ end }}>
+  <div>
+    <h3><a href="{{ .page.RelPermalink }}" data-source-item>{{ .page.Title }}</a></h3>
+    <div class="meta">{{ with .name }}<span>{{ . }}</span>{{ end }}<span>{{ .info.record.title }}</span>{{ with .info.record.published_at }}<time datetime="{{ . }}">{{ . }}</time>{{ end }}</div>
+  </div>
 </li>

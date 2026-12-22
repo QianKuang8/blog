@@ -13,6 +13,14 @@
             {{- end -}}
             {{- $category = delimit $categoryTitles " · " -}}
         {{- end -}}
+        {{- /* What the result says it is: the same label and dot as in article lists. */ -}}
+        {{- $type := $category -}}
+        {{- $source := strings.TrimSuffix "s" .Section -}}
+        {{- if eq .Section "posts" -}}
+            {{- $label := partial "article_type.html" . -}}
+            {{- $type = $label | plainify | htmlUnescape | strings.TrimSpace -}}
+            {{- $source = index (findRESubmatch `data-source="([^"]+)"` $label 1) 0 1 -}}
+        {{- end -}}
         {{- $date := "" -}}
         {{- if not .Date.IsZero -}}
             {{- $date = .Date.Format "2006-01-02" -}}
@@ -26,7 +34,7 @@
         {{- end -}}
         {{- /* The original's title, so a post can be found by its source. */ -}}
         {{- $record := partialCached "source_record.html" . .RelPermalink -}}
-        {{- $index = $index | append (dict "title" .Title "content" (.Plain | htmlUnescape) "permalink" .Permalink "summary" (.Summary | plainify | htmlUnescape) "category" $category "date" $date "tags" (uniq $tags) "source_title" ($record.title | default "" | string)) -}}
+        {{- $index = $index | append (dict "title" .Title "content" (.Plain | htmlUnescape) "permalink" .Permalink "summary" (.Summary | plainify | htmlUnescape) "category" $category "type" $type "source" $source "date" $date "tags" (uniq $tags) "source_title" ($record.title | default "" | string)) -}}
     {{- end -}}
 {{- end -}}
 {{- $index | jsonify -}}

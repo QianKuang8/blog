@@ -1,0 +1,12 @@
+<nav class="panel" aria-labelledby="panel-concepts">
+  <div class="panel-head">
+    <h2 id="panel-concepts">概念</h2>
+    {{- with site.GetPage "/concepts" }}<a href="{{ .RelPermalink }}">全部 →</a>{{ end }}
+  </div>
+  <ul>
+    {{- range (where site.RegularPages "Section" "concepts").ByLastmod.Reverse }}
+    {{- $count := len (partial "linked_posts.html" .) }}
+    <li><a href="{{ .RelPermalink }}" aria-label="{{ .Title }}，依据 {{ $count }} 篇文章"><span>{{ .Title }}</span><span class="count" aria-hidden="true">{{ $count }}</span></a></li>
+    {{- end }}
+  </ul>
+</nav>

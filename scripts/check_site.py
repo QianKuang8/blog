@@ -63,6 +63,13 @@ def check_languages(site: Site, language: str | None, failures: list[str]) -> No
             failures.append(f"{path}: <html lang> should be {language} (languageCode in config/_default/config.yaml)")
 
 
+def check_page_titles(site: Site, failures: list[str]) -> None:
+    for path in site.html_paths():
+        page = site.page(path)
+        if not page.is_redirect and page.h1_count != 1:
+            failures.append(f"{path}: should have exactly one h1, found {page.h1_count}")
+
+
 def check_local_references(site: Site, failures: list[str]) -> None:
     home = urlsplit(site.home_url)
     root = site.root.resolve()
@@ -369,6 +376,7 @@ def check_site(site_dir: Path, repo: Repository | None = None, base_url: str | N
     check_required_outputs(site, repo, failures)
     check_canonicals(site, failures)
     check_languages(site, repo.config.get("languageCode"), failures)
+    check_page_titles(site, failures)
     check_local_references(site, failures)
     check_sitemap(site, failures)
     check_structured_data(site, posts, failures)

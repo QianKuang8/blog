@@ -1,9 +1,12 @@
 {{- define "main" -}}
-<header class="page-head">
-  <h1>{{ .Title }}</h1>
-  {{- with .Description }}<p>{{ . }}</p>{{ end }}
-</header>
-<div class="concept-grid">
-  {{- range .RegularPages.ByLastmod.Reverse }}{{ partial "concept_card.html" . }}{{ end }}
+{{ partial "page_head.html" (dict "title" .Title "lead" .Description) }}
+<div class="with-rail">
+  <section aria-labelledby="all-concepts">
+    <div class="section-head"><h2 id="all-concepts">全部概念</h2><span class="count">{{ len .RegularPages }}</span></div>
+    <div class="card-grid">
+      {{- range .RegularPages.ByLastmod.Reverse }}{{ partial "card.html" . }}{{ end }}
+    </div>
+  </section>
+  {{ partialCached "list_rail.html" site }}
 </div>
 {{- end -}}

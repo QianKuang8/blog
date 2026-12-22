@@ -3,7 +3,7 @@
 <div class="reading">
   {{ partial "toc.html" . }}
   <article class="article">
-    <header class="article-head">
+    <header class="page-head article-head">
       {{- if $isPost }}
       {{- /* site.js points this at the page of this site the reader came from, when it lists articles. */}}
       <a class="back" href="{{ (site.GetPage "/posts").RelPermalink }}" data-back-link>← 全部文章</a>
@@ -19,10 +19,8 @@
     {{- if $isPost }}
     <footer class="article-end">
       {{ partial "reading_paths.html" . }}
-      <div class="further">
-        {{ partial "related_posts.html" . }}
-        {{ partial "cited_by.html" . }}
-      </div>
+      {{ partial "related_posts.html" . }}
+      {{ partial "cited_by.html" . }}
       {{ partial "post_tags.html" . }}
       {{ partial "post_neighbours.html" . }}
     </footer>

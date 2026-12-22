@@ -103,6 +103,16 @@ class LanguageTests(SiteFixture):
                 self.assertEqual(self.failures(), ["posts/page/1/index.html: <html lang> should be zh-CN (languageCode in config/_default/config.yaml)"])
 
 
+class PageTitleTests(SiteFixture):
+    def test_every_page_but_redirects_has_one_h1(self):
+        for html, expected in (("<h1>A</h1>", 0), ("<p>A</p>", 1), ("<h1>A</h1><h1>B</h1>", 1), ('<meta http-equiv="refresh" content="0; url=/blog/">', 0)):
+            with self.subTest(html=html):
+                self.write("index.html", html)
+                failures = []
+                check_site.check_page_titles(self.site(), failures)
+                self.assertEqual(len(failures), expected)
+
+
 class LocalReferenceTests(SiteFixture):
     def failures(self):
         failures = []

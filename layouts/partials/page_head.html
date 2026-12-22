@@ -1,0 +1,9 @@
+{{- /* Heading of an index page: title, back (the page this one belongs under, optional), backLabel
+  and lead (optional, may hold HTML). Article, concept and topic pages write the same classes themselves. */ -}}
+<header class="page-head">
+  {{- with .back }}
+  <a class="back" href="{{ .RelPermalink }}">← {{ $.backLabel }}</a>
+  {{- end }}
+  <h1>{{ .title }}</h1>
+  {{- with .lead }}<p class="lead">{{ . | safeHTML }}</p>{{ end }}
+</header>

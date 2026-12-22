@@ -2,21 +2,23 @@
 {{- $posts := (where site.RegularPages "Section" "posts").ByDate.Reverse -}}
 {{- $concepts := (where site.RegularPages "Section" "concepts").ByLastmod.Reverse -}}
 {{- $pending := (partialCached "learning/pages.html" site).pending -}}
-<section class="home-hero">
+<header class="page-head">
   <h1>{{ site.Params.homeInfoParams.Content }}</h1>
   <a class="home-search" href="{{ (site.GetPage "/search").RelPermalink }}" data-search-open><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.4"/><path d="M10.4 10.4l3.4 3.4"/></svg><span>在 {{ len $posts }} 篇文章、{{ len $concepts }} 个概念里查找</span><kbd>/</kbd></a>
-</section>
-<section class="home-section" aria-labelledby="home-concepts">
-  <div class="section-head"><h2 id="home-concepts">概念</h2><p>综合多篇来源写成，新材料进来就更新。</p><a href="{{ (site.GetPage "/concepts").RelPermalink }}">全部概念 →</a></div>
-  <div class="concept-grid">
-    {{- range first 4 $concepts }}{{ partial "concept_card.html" . }}{{ end }}
+</header>
+<div class="with-rail">
+  <div>
+    <section aria-labelledby="home-concepts">
+      <div class="section-head"><h2 id="home-concepts">概念</h2><a href="{{ (site.GetPage "/concepts").RelPermalink }}">全部 {{ len $concepts }} 个 →</a></div>
+      <div class="card-grid">
+        {{- range first 4 $concepts }}{{ partial "card.html" . }}{{ end }}
+      </div>
+    </section>
+    <section aria-labelledby="home-recent">
+      <div class="section-head"><h2 id="home-recent">最近文章</h2><a href="{{ (site.GetPage "/posts").RelPermalink }}">全部 {{ len $posts }} 篇 →</a></div>
+      {{- range first 8 $posts }}{{ partial "post_row.html" (dict "page" .) }}{{ end }}
+    </section>
   </div>
-</section>
-<div class="with-rail home-section">
-  <section aria-labelledby="home-recent">
-    <div class="section-head"><h2 id="home-recent">最近文章</h2><a href="{{ (site.GetPage "/posts").RelPermalink }}">全部 {{ len $posts }} 篇 →</a></div>
-    {{- range first 8 $posts }}{{ partial "post_row.html" (dict "page" .) }}{{ end }}
-  </section>
   <aside class="rail" aria-label="待读与专题">
     {{- with $pending }}
     <nav class="panel" aria-labelledby="home-pending">

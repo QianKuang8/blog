@@ -2,23 +2,30 @@
 <div class="reading">
   {{ partial "toc.html" . }}
   <article class="article">
-    <header class="article-head">
+    <header class="page-head article-head">
       <a class="back" href="{{ (site.GetPage "/concepts").RelPermalink }}">← 全部概念</a>
       <h1>{{ .Title }}</h1>
-      <div class="meta"><span class="article-type" data-source="concept">概念</span><span>{{ .Lastmod.Format "2006.01.02" }} 更新</span></div>
+      <div class="meta"><span class="article-type" data-source="concept">概念</span><span>{{ .Lastmod.Format "2006-01-02" }} 更新</span></div>
       <p class="lead">{{ .Params.summary }}</p>
       {{- with .Params.takeaway }}<p class="takeaway"><span>我的一句话</span>{{ . }}</p>{{ end }}
     </header>
     {{ partial "prose.html" . }}
     <footer class="article-end">
-      <section class="evidence" aria-labelledby="evidence-heading">
-        <h2 id="evidence-heading">依据</h2>
-        <ol>
-          {{- range sort (partial "linked_posts.html" .) "Date" "desc" }}
-          <li><a href="{{ .RelPermalink }}" data-evidence>{{ .Title }}</a>
-            {{- with partial "source_info.html" . }}<span>{{ .group }}{{ with .record.published_at }}，{{ . }}{{ end }}</span>{{ else }}<span>本站原创，{{ .Date.Format "2006-01-02" }}</span>{{ end }}</li>
+      <section aria-labelledby="evidence-heading">
+        {{- $posts := sort (partial "linked_posts.html" .) "Date" "desc" }}
+        <div class="panel-head"><h2 id="evidence-heading">依据</h2><span class="count">{{ len $posts }}</span></div>
+        <ul class="plain-list">
+          {{- range $posts }}
+          <li class="index-row">
+            <div>
+              <h3><a href="{{ .RelPermalink }}" data-evidence>{{ .Title }}</a></h3>
+              <div class="meta">
+                {{- with partial "source_info.html" . }}<span>{{ .group }}</span>{{ with .record.published_at }}<time datetime="{{ . }}">{{ . }}</time>{{ end }}{{ else }}<span>本站原创</span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>{{ end -}}
+              </div>
+            </div>
+          </li>
           {{- end }}
-        </ol>
+        </ul>
       </section>
     </footer>
   </article>

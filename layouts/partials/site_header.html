@@ -3,10 +3,13 @@
   <div class="site-header-inner">
     <a class="brand" href="{{ site.Home.RelPermalink }}"><img src="{{ "favicon.svg" | relURL }}" width="26" height="26" alt=""><span>{{ site.Title }}</span></a>
     <nav class="site-nav" aria-label="主导航">
+      {{- /* Columns, tags and the archive are ways through the articles, so they light that entry. */}}
+      {{- $section := $page.Section }}
+      {{- if or (in (slice "categories" "tags") $section) (eq $page.Layout "archives") }}{{ $section = "posts" }}{{ end }}
       {{- range slice "/concepts" "/topics" "/posts" "/sources" }}
         {{- $path := . }}
         {{- with site.GetPage . }}
-      <a href="{{ .RelPermalink }}"{{ if or (eq $page.RelPermalink .RelPermalink) (and $page.Section (eq (printf "/%s" $page.Section) $path)) }} aria-current="page"{{ end }}>{{ .LinkTitle }}</a>
+      <a href="{{ .RelPermalink }}"{{ if or (eq $page.RelPermalink .RelPermalink) (and $section (eq (printf "/%s" $section) $path)) }} aria-current="page"{{ end }}>{{ .LinkTitle }}</a>
         {{- end }}
       {{- end }}
       {{- with site.GetPage "/learning" }}

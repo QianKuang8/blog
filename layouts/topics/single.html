@@ -3,9 +3,12 @@
 <div class="reading">
   {{ partial "toc.html" . }}
   <article class="article">
-    <header class="article-head">
+    <header class="page-head article-head">
       <a class="back" href="{{ (site.GetPage "/topics").RelPermalink }}">← 全部专题</a>
-      <h1>{{ .Title }}</h1>
+      {{- range $index }}{{ if eq .topic $ }}
+      <h1>{{ .label }}</h1>
+      <div class="meta"><span class="article-type" data-source="topic">专题</span><span>{{ .count }} 篇文章</span><span>{{ $.Lastmod.Format "2006-01-02" }} 更新</span></div>
+      {{- end }}{{ end }}
       {{- with .Description }}<p class="lead">{{ . }}</p>{{ end }}
     </header>
     {{ partial "prose.html" . }}
