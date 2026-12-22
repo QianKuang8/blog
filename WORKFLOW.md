@@ -10,9 +10,11 @@
 
 发布前运行 `.venv/bin/python scripts/build_site.py`。它依次执行：
 
-1. `scripts/check_content.py` 检查源文件：必需元数据、显式时区、`lastmod >= date`、单一合法栏目、已登记且未停用的标签、未知 frontmatter 字段、来源记录（外部文章只有元信息、无人引用的记录；本地克隆了私有归档时，公开记录须与归档 frontmatter 一致）、专题页的 `date`/`lastmod` 不晚于当前时间（专题页没有 `date` 时 Hugo 以 `lastmod` 为发布时间，未来时间会让页面被跳过）、有来源记录的文章标题不与原题相同、克隆了私有归档时原文配图有选择记录（选用或 `image_note`）且归档不留没有地址的图片占位符、站内链接不写死 `/blog/`，文章、专题页和推荐理由的“避免的表达”（BLOG_PROMPTS.md），以及视频的来源字段、原视频链接、PDF 路径、子模块、站点与固定 GitHub 链接。
-2. 在新的临时目录做干净的 Hugo 构建，并比对产物中的 PDF 字节。
-3. `scripts/check_site.py` 检查产物：站内链接与资源存在、每页唯一且指向自身的 canonical、每页 `<html lang>` 等于配置的 `languageCode`（`zh-CN`）、sitemap 不收录 noindex 或跳转页、文章 JSON-LD、搜索索引覆盖全部文章并带上各自来源记录的原文标题、文章页的复制按钮内容、文章类型标签、专题目录与文末导航（专题上一篇、下一篇，按时间相邻的较早、较新一篇）、学习清单分组与编辑链接、停用标签和旧 `/posts/` 的兼容入口。
+1. `scripts/check_content.py` 检查源文件：必需元数据、显式时区、`lastmod >= date`、单一合法栏目、已登记且未停用的标签、未知 frontmatter 字段、来源记录（字段、外部文章只有元信息、无人引用的记录；本地克隆了私有归档时，公开记录须与归档 frontmatter 一致，归档不留没有地址的图片占位符）、视频的来源字段与 PDF 文件、专题页的 `date`/`lastmod` 不晚于当前时间（专题页没有 `date` 时 Hugo 以 `lastmod` 为发布时间，未来时间会让页面被跳过）、有来源记录的文章标题不与原题相同、站内链接不写死 `/blog/`、`static/images/` 没有无人引用的文件，以及文章、专题页和推荐理由的“避免的表达”（BLOG_PROMPTS.md）。
+2. 在新的临时目录做干净的 Hugo 构建。
+3. `scripts/check_site.py` 检查产物。文章正文由 `scripts/check_articles.py` 对照来源记录检查：配图的 alt、图注与 `image_sources`，克隆了私有归档时原文配图有选择记录（选用或 `image_note`），视频笔记的原视频、站点 PDF 与固定 GitHub 链接、PDF 字节与子模块。全站检查包括：站内链接与资源存在、每页唯一且指向自身的 canonical、每页 `<html lang>` 等于配置的 `languageCode`（`zh-CN`）、sitemap 不收录 noindex 或跳转页、文章 JSON-LD、搜索索引覆盖全部文章并带上各自来源记录的原文标题、文章页的复制按钮内容、文章类型标签、专题目录与文末导航（专题上一篇、下一篇，按时间相邻的较早、较新一篇）、学习清单分组与编辑链接、停用标签和旧 `/posts/` 的兼容入口。
+
+链接和配图在 Hugo 生成的 HTML 上检查，所以行内、引用式和 HTML 写法一视同仁，代码里的示例不算；未来日期的文章要到生成页面的那次构建才检查这部分。两类检查共用 `scripts/content_model.py` 读取文章、来源记录和 `data/` 设置。
 
 全部通过才替换 `public/`，失败时保留上次通过的产物。直接运行 `hugo` 只用于调试。检查不联网，也不能代替事实审校或线上链接核验。
 
@@ -117,7 +119,7 @@ Hugo tags 保持平铺，主题浏览页按主题、已维护来源、站点与�
 
 专题保存在 `content/topics/`，用于课程目录、问题索引和精选阅读路径。
 
-- 专题用 `reading_path` shortcode 展示 `data/reading_paths.json` 中的文章顺序、分组和推荐理由，标题取自文章页面。文章末尾根据同一份数据显示所属路径、上一篇和下一篇。
+- 专题用 `reading_path` shortcode 展示 `data/reading_paths.json` 中的文章顺序、分组和推荐理由，标题取自文章页面；正文里的篇数用 `reading_path_count` shortcode，随数据更新。文章末尾根据同一份数据显示所属路径、上一篇和下一篇。
 - 文末“相关文章”由 `layouts/partials/related_posts.html` 按共同主题标签生成：越少见的标签权重越高，来源标签只算一半，已作为专题下一篇的文章不重复列出。
 - 课程目录按周次或内容顺序列出文章，说明每篇回答什么问题；系列文章链接回目录。
 - 问题型专题说明适合谁、从哪里开始以及条目关系，可以同时收录三个栏目的文章。
@@ -147,7 +149,7 @@ blog/
 ├── static/
 │   ├── images/<slug>/      # 文章配图
 │   └── pdfs/               # 子模块：公开仓库 blog-pdfs
-├── scripts/                # build_site.py、check_*.py、new_post.py、add_image.py、source_record.py、lastmod_reminder.py、hooks/
+├── scripts/                # build_site.py、check_*.py、content_model.py、new_post.py、add_image.py、source_record.py、lastmod_reminder.py、hooks/
 └── tests/
 ```
 
@@ -241,7 +243,7 @@ git commit -m "add: 文章标题"
 注意事项：
 
 - 没有私有全文就不要继续发布；替代获取与暂停条件按下节处理。
-- `defuddle` 适合标准文章页；对知乎、X、微信、重 JS 页面不要假设一定成功。视频使用下文“视频笔记与 PDF”流程。
+- `new_post.py` 固定了 `defuddle` 的版本（脚本里的 `DEFUDDLE`），升级前先用已归档的文章对比提取结果。`defuddle` 适合标准文章页；对知乎、X、微信、重 JS 页面不要假设一定成功。视频使用下文“视频笔记与 PDF”流程。
 - 批量处理时不因个别失败暂停整个批次，成功的继续；批次结束后把 `failed-sources.md` 中的失败项汇报给用户。
 - 哪些文章提交前必须经过独立 reviewer，见 BLOG_PROMPTS.md“Reviewer / Subagent 流程”。
 
@@ -276,7 +278,7 @@ git commit -m "add: 文章标题"
 - 优先取得清晰的原图文件；交互图表截取原页面中的完整图表区域。
 - 用 `scripts/add_image.py` 保存选用的图：按文件内容确定扩展名（转载站常把 PNG 放在 `.webp` 地址下），不改动字节；在私有归档 frontmatter 的 `image_sources` 追加图片标题、站内路径、原图或页面 URL、取得方式和时间，同步公开元信息，并打印可粘贴的图片与图注模板。重绘、本文绘制或局部截取时传入本地文件，`--source-url` 写所依据的页面，`--method` 写处理方式；取自其他一手来源的图，`--source-url` 写该来源。
 - 换图或撤图时，先从文章删掉图片与图注并重排图号，再运行 `scripts/add_image.py <slug> <name> --remove`：脚本删除文件和对应的 `image_sources` 条目并同步公开记录，图片仍被页面引用时拒绝执行。文章因此不再有图、而原文有图时，加 `--image-note "原因"` 写入 `image_note`。
-- `scripts/check_content.py` 会拒绝以下情况：
+- 构建检查会拒绝以下情况：
   - 所有文章：图片没有 alt；不是 `/images/...` 下实际存在的文件；`static/images/` 中有无人引用的文件。
   - 文章解读与视频笔记：图片后面一段不是斜体图注；图注开头不是 BLOG_PROMPTS.md 规定的“图 N：”加标注，或编号不是按顺序从 1 开始。
   - 文章解读：用到的站内图片没有列入 `image_sources`；`image_sources` 条目字段不全，或指向文章没有用到的图片。书籍导读的来源记录手工维护，`image_sources` 直接写在 `sources/orig/<slug>.md`。

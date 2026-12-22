@@ -50,7 +50,7 @@ hugo server -D
 
 # 修改模板或脚本后
 .venv/bin/python -m unittest discover -s tests
-node --test tests/search.test.mjs
+node --test tests/*.test.mjs
 ```
 
 ## 博文 frontmatter
@@ -64,13 +64,10 @@ summary: "摘要"
 description: "描述"
 tags: ["tag1", "tag2"]
 categories: ["原创文章"]
-author: "Qian"
-isCJKLanguage: true
-showToc: true
 ---
 ```
 
-可选字段只有 `learning_status`、`draft`、`slug` 等模板实际读取的键；未知字段会被 `scripts/check_content.py` 拒绝（允许列表见其中的 `POST_KEYS`），视频时长、系列等信息写在正文里。
+可选字段只有 `learning_status`、`draft`、`slug` 和 `aliases`；作者、目录和中文处理对所有文章相同，写在 `config.yaml`，文章里不写。未知字段会被 `scripts/check_content.py` 拒绝（允许列表见其中的 `POST_KEYS`），视频时长、系列等信息写在正文里。
 
 ## 规则
 
@@ -111,7 +108,7 @@ showToc: true
 **构建与展示**
 - 正式构建统一用 `scripts/build_site.py`；校验器只豁免 `draft: true` 的文章。
 - 文章、专题页和专题推荐理由遵守 BLOG_PROMPTS.md 的“避免的表达”，超出限额的写法会被 `check_content.py` 拒绝。
-- 专题顺序和推荐理由只在 `data/reading_paths.json` 维护。
+- 专题顺序和推荐理由只在 `data/reading_paths.json` 维护；专题页正文里提到本专题的篇数时用 `{{< reading_path_count >}}`，不手写数字。
 - 文末“相关文章”自动生成，不手工维护推荐列表；推荐不合适时调整标签（生成方式见 WORKFLOW.md“专题与文章内链”）。
 - 站点以桌面阅读为准，日常只检查桌面显示；窄屏只有单栏回退样式，除非用户要求，不做手机适配或验证。
 - 站点不提供 RSS（`config.yaml` 的 `disableKinds`）。用户已确认不需要，不要重新开启，也不要再作为优化建议提出。
