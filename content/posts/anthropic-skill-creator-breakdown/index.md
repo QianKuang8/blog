@@ -1,8 +1,8 @@
 ---
 date: '2026-06-05T21:30:00+08:00'
-lastmod: '2026-10-29T17:24:00+08:00'
+lastmod: '2026-12-22T14:34:06+08:00'
 title: "拆解 skill-creator：分别验证触发、产物与改进效果"
-summary: "Riba 对 skill-creator 的拆解展示了两条评估线：Skill 能否被正确触发，以及加载后是否改善产物。本文解释基线、断言、盲评和描述优化怎样配合，也指出评分不能覆盖全部质量。"
+summary: "评估一份 Skill 要分开测两件事：该用时会不会被选中，用上后产物是否好过不用它。skill-creator 用正反请求测前者，用基线对比、断言和盲评测后者；它留出的 40% 样例参与了选版本，不能再当独立测试。"
 tags: ["skills", "evals"]
 categories: ["好文分享"]
 learning_status: done

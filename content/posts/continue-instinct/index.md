@@ -1,8 +1,8 @@
 ---
 date: '2026-04-05T11:00:00+08:00'
-lastmod: '2026-12-22T14:16:31+08:00'
+lastmod: '2026-12-22T14:34:06+08:00'
 title: "Continue Instinct：从编辑轨迹训练 Next Edit 模型"
-summary: "Instinct 把连续按键整理成编辑样本，再用稀疏微调适配 Next Edit。本文解释样本边界、多语言数据与质量评估，并区分推理加速估算和实际开发效率。"
+summary: "Continue 用团队自己的 4,000 多次真实编辑，再转换成多种语言，训练出 7B 的 Next Edit 模型 Instinct。它在自家评估里得 3.877 分，Zeta 得 3.735；“快 6.4 倍”是按键盘操作时间估算的，没有实测开发效率。"
 tags: ["code-editing", "next-edit"]
 categories: ["好文分享"]
 learning_status: done

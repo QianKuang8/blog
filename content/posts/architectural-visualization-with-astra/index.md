@@ -1,8 +1,8 @@
 ---
 date: '2026-09-21T15:11:39+08:00'
-lastmod: '2026-12-11T16:04:26+08:00'
+lastmod: '2026-12-22T14:34:06+08:00'
 title: 'OpenAI 的 Astra 建筑可视化案例：先审平面图再建模，Agent 看渲染图自己找问题'
-summary: "Thomas Ricouard 让 Astra 从一句描述起，在 Blender 里建出一座可编辑的住宅，再做成 Cycles 镜头导览和 Unreal Engine 5 漫游。本文按原文的阶段整理每一步换用的检查材料：扩建前先审平面图，关掉材质看几何，靠近景渲染找出钢制水槽的法线问题，迁移到 Unreal 时分别处理几何、材质、光照和交互。"
+summary: "Thomas Ricouard 让 Astra 从一句描述起，在 Blender 里建出可编辑的住宅，再做成镜头导览和 Unreal Engine 5 漫游。每个阶段换一种检查材料：扩建前审平面图，关掉材质看几何，近景渲染则查出了钢制水槽的法线问题。"
 tags: ["agentic-coding", "harness-engineering"]
 categories: ["好文分享"]
 learning_status: done

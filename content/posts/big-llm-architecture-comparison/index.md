@@ -1,8 +1,8 @@
 ---
 date: '2026-06-05T21:28:00+08:00'
-lastmod: '2026-12-22T14:16:31+08:00'
+lastmod: '2026-12-22T14:34:06+08:00'
 title: "Sebastian Raschka 的 LLM 架构对比：各项设计优化哪种资源"
-summary: "GQA、MLA、MoE 和混合注意力优化的是不同资源。本文从 KV Cache、激活计算和训练稳定性解释这些设计，并说明为什么结构图不能直接推出模型质量与服务速度。"
+summary: "GQA 和 MLA 压缩 KV Cache，局部注意力和递归状态减少要保留的历史，MoE 只减少激活计算：DeepSeek V3 有 671B 参数，每个 token 约激活 37B，但全部权重仍要存放。所以光看结构图推不出速度和质量。"
 tags: ["model-engineering", "行业动向"]
 categories: ["好文分享"]
 learning_status: done

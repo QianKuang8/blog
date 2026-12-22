@@ -1,8 +1,8 @@
 ---
 date: '2026-08-31T16:00:00+08:00'
-lastmod: '2026-10-27T17:29:38+08:00'
+lastmod: '2026-12-22T14:41:25+08:00'
 title: 'Stephen Haney：Agent 时代，执行更便宜，判断更昂贵'
-summary: "Agent 可以迅速生成界面、图像与代码，却不会自动决定什么值得保留。本文从共享表示、策展式工作流和三个网站评审案例出发，讨论设计工具如何让人的判断跟上生成速度。"
+summary: "Paper 创始人 Stephen Haney 认为，Agent 降低的是执行成本，判断成本没有降。他的做法是让人与 Agent 在同一份 HTML/CSS 上工作：Agent 多出候选，人来挑选和验收。三次网站评审说明，去掉 AI 俗套还不够，首屏要先说清价值，也不能磨平品牌个性。"
 tags: ["agent"]
 categories: ["视频笔记"]
 learning_status: done

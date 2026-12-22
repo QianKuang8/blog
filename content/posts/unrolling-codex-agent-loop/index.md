@@ -1,8 +1,8 @@
 ---
 date: '2026-04-06T10:30:00+08:00'
-lastmod: '2026-12-22T14:16:31+08:00'
+lastmod: '2026-12-22T14:34:06+08:00'
 title: "拆解 Codex Agent Loop：从工具结果到下一轮推理"
-summary: "Codex 的 Agent Loop 把用户输入、模型输出和工具结果组织成可继续推理的状态。本文沿一轮调用说明结构化历史、前缀缓存和上下文压缩如何共同支撑长任务。"
+summary: "Codex 的一轮请求会多次调用模型：每次都把完整历史和工具结果重新发过去，用 `call_id` 对应调用与结果，再靠稳定的前缀命中缓存。历史太长时压缩，用更短的内容重建输入继续工作。"
 tags: ["agent", "agentic-coding"]
 categories: ["好文分享"]
 learning_status: done

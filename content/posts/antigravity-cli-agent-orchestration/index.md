@@ -1,8 +1,8 @@
 ---
 date: '2026-12-10T14:52:01+08:00'
-lastmod: '2026-12-10T15:33:54+08:00'
+lastmod: '2026-12-22T14:34:06+08:00'
 title: "周星星谈 Antigravity CLI：按任务形状选编排，能单线快改就不拉群"
-summary: "周星星认为 Antigravity CLI 的六种内置编排用途区分清楚：同一会话换模型、子 Agent 隔离杂活、新窗口证伪上一轮、消息板平级协作、经理换届加考官验收、脚本批量调度。本文沿用原文案例解释各自怎样分工与验收，并整理成选型表。"
+summary: "周星星认为 Antigravity CLI 的六种内置编排用途区分清楚：同一会话换模型、子 Agent 隔离杂活、新窗口证伪上一轮、消息板平级协作、经理换届加考官验收、脚本批量调度。单线能快速改完的任务，不必拉起多个 Agent。"
 tags: ["agentic-coding", "harness-engineering"]
 categories: ["好文分享"]
 learning_status: pending

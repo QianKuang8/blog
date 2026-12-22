@@ -1,8 +1,8 @@
 ---
 date: '2026-05-07T21:14:00+08:00'
-lastmod: '2026-10-26T12:21:49+08:00'
+lastmod: '2026-12-22T14:41:25+08:00'
 title: "OpenAI 的 Harness Engineering：不手写代码，改为设计 Agent 的工作环境"
-summary: "OpenAI 的内部产品实验把工具、知识、架构约束和反馈放进 Agent 可访问的环境。本文沿具体案例解释这些条件怎样支持自动执行，并保留团队投入与结果适用范围。"
+summary: "OpenAI 一个团队从空仓库开始，五个月不手写代码，代码由 Codex 编写，合并了约 1,500 个 PR。工程师的工作变成给 Agent 补条件：能自己启动应用、查看指标，能找到仓库里的知识，架构约束由程序检查。"
 tags: ["harness-engineering", "agentic-coding"]
 categories: ["好文分享"]
 learning_status: done

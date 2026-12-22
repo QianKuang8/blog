@@ -1,8 +1,8 @@
 ---
 date: '2026-04-09T23:16:00+08:00'
-lastmod: "2026-10-26T16:46:44+08:00"
+lastmod: '2026-12-22T14:34:06+08:00'
 title: "CLI Coding Agent 盘点：36 个工具与四个比较维度"
-summary: "一份包含 36 个终端 Agent 的历史盘点，提供了比较工具的几个维度：模型接入、上下文、执行隔离和并发组织。本文提炼这些维度，并说明功能清单不能代替真实任务验证。"
+summary: "Michael Livshits 列出 36 个终端 Coding Agent，可以从四个维度比较：能接哪些模型，怎样管理上下文，怎样隔离执行，怎样并发。表格里同样写着“支持”，实际差别可能很大，选型还要用同一组真实任务试。"
 tags: ["agentic-coding", "行业动向"]
 categories: ["好文分享"]
 learning_status: done

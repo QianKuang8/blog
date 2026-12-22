@@ -1,8 +1,8 @@
 ---
 date: '2026-06-05T21:28:00+08:00'
-lastmod: '2026-12-22T14:16:31+08:00'
+lastmod: '2026-12-22T14:34:06+08:00'
 title: "何艺萍谈 Harness 与 SDD：Harness 给反馈，Spec 给验收依据"
-summary: "Harness 提供工具与反馈，Spec 提供意图、契约和验收依据。本文从跨服务错误码案例解释两者如何配合，并讨论导航、文档漂移和验证能力之间的关系。"
+summary: "服务 A 定义了错误码，负责服务 B 的 Agent 不知道，只能自己猜；补上契约后，同一个 Agent 就写对了。何艺萍用这个例子说明：Harness 提供工具和反馈，业务含义和验收依据仍要写进 Spec，并防止它过时。"
 tags: ["harness-engineering", "agentic-coding", "context-engineering"]
 categories: ["好文分享"]
 learning_status: done

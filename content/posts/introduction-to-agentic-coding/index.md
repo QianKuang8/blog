@@ -1,8 +1,8 @@
 ---
 date: '2026-04-06T10:40:00+08:00'
-lastmod: '2026-12-22T14:16:31+08:00'
+lastmod: '2026-12-22T14:41:25+08:00'
 title: "Anthropic 介绍 Agentic Coding：Agent 跑循环，开发者定约束"
-summary: "Agentic coding 将搜索上下文、跨文件修改和测试反馈交给同一个执行循环。本文以 Anthropic 的介绍为线索，说明开发者仍需定义哪些约束，以及工具执行结果怎样支持任务验收。"
+summary: "和聊天助手相比，agentic coding 由 Agent 自己找代码、跨文件修改、跑测试再调整，开发者负责目标和约束。Rakuten 的案例连续工作约七小时，期间有少量人工指导，结果可以和参考方法比对；目标含糊时，循环不知道何时该停。"
 tags: ["agentic-coding"]
 categories: ["好文分享"]
 learning_status: done

@@ -1,8 +1,8 @@
 ---
 date: '2026-04-05T14:00:00+08:00'
-lastmod: '2026-12-22T14:20:24+08:00'
+lastmod: '2026-12-22T14:34:06+08:00'
 title: "Cursor Instant Apply：用原文件加速完整重写"
-summary: "Cursor 将修改规划与文件应用分开，用专门训练的模型完整输出新文件，再通过 speculative edits 复用原文件的可预测内容。本文说明这套组合的收益与评估边界。"
+summary: "Cursor 让前沿模型只写修改草图，再由专门训练的 70B 模型输出整个文件。原文件就是现成的推测候选，速度约 1,000 tokens/s，是普通推理的约 13 倍；评估只覆盖 400 行以内的文件。"
 tags: ["code-editing", "apply", "speculative-edit"]
 categories: ["好文分享"]
 learning_status: done

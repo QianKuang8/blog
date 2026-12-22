@@ -1,8 +1,8 @@
 ---
 date: '2026-06-05T21:30:00+08:00'
-lastmod: '2026-12-22T14:16:31+08:00'
+lastmod: '2026-12-22T14:34:06+08:00'
 title: "Claude Auto-Caching：缓存断点随对话自动移动"
-summary: "Prompt caching 复用相同前缀的计算，auto-caching 则随对话增长移动缓存断点。本文区分请求历史、缓存读写与自动断点，说明怎样判断长会话是否获得实际收益。"
+summary: "Claude API 的 auto-caching 会随对话增长自动移动缓存断点，开发者不用手工维护。历史仍要每次完整发送，前缀变了照样失效；命中部分当时按原价的 10% 计费，不等于整次任务省 90%。"
 tags: ["context-engineering", "caching-and-cost", "harness-engineering"]
 categories: ["好文分享"]
 learning_status: done

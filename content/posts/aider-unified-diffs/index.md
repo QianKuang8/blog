@@ -1,8 +1,8 @@
 ---
 date: '2026-04-05T14:30:00+08:00'
-lastmod: '2026-12-22T14:20:24+08:00'
+lastmod: '2026-12-22T14:34:06+08:00'
 title: "Aider：用 Unified Diff 减少 GPT-4 Turbo 的代码省略"
-summary: "Aider 在 89 个 Python 重构任务上比较编辑格式，并通过简化 diff、扩大语义块和容错应用减少失败。本文解释具体机制，也保留评测未验证完整行为等价性的限制。"
+summary: "让 GPT-4 Turbo 改用不带行号的 unified diff，89 个重构任务的得分从 20% 升到 61%，用注释省略代码的任务从 12 个降到 4 个。效果来自三处配合：去掉行号、按完整代码块修改、应用时容忍小错误。"
 tags: ["code-editing", "apply"]
 categories: ["好文分享"]
 learning_status: done

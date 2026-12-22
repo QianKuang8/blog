@@ -49,6 +49,7 @@ WORDING_LIMITS = (
     ("边界", re.compile(r"(?<!模块|服务|进程|信任)边界(?!条件|情况)"), 3, "name the concrete condition or limit instead"),
 )
 TITLE_TEMPLATE = re.compile(r"把[^：:]{0,30}?(?:接成|接回|连成|连起来|变成)")
+SELF_REFERENCE = re.compile(r"本文|这篇(?:文章|解读|笔记|博客)")
 HEDGES = re.compile(r"不能|不等于|并不|未必|不代表|不意味着|边界")
 HEDGES_PER_THOUSAND = 6
 
@@ -72,6 +73,8 @@ def wording_failures(metadata: dict, body: str) -> list[str]:
             failures.append(f"uses “{label}” {count} times (allowed {allowed}): {reason}; see docs/writing-style.md 避免的表达")
     if isinstance(metadata.get("title"), str) and TITLE_TEMPLATE.search(metadata["title"]):
         failures.append("title follows the 把…接成/接回/连成/连起来/变成 template; name the subject and question instead")
+    if isinstance(metadata.get("summary"), str) and SELF_REFERENCE.search(metadata["summary"]):
+        failures.append("summary describes the article (本文, 这篇文章); state its conclusion instead")
     return failures
 
 

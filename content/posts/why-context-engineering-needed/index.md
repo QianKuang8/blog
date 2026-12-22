@@ -1,8 +1,8 @@
 ---
 date: '2026-06-05T21:34:00+08:00'
-lastmod: '2026-12-22T14:16:31+08:00'
+lastmod: '2026-12-22T14:41:25+08:00'
 title: "周星星谈上下文工程：四个动作的收益与损失"
-summary: "周星星用 Write、Select、Compress、Isolate 梳理 Agent 的信息流。本文按任务状态的生命周期解释四种动作，讨论检索、摘要和子 Agent 交接各自的收益与损失。"
+summary: "周星星用 Write、Select、Compress、Isolate 梳理 Agent 的信息流：给少了无法判断，全搬过去又会掩盖当前任务。他的例子是新闻 Agent：流转到评估者时，只给当前回答和评估标准，不带前面的搜索结果。"
 tags: ["context-engineering", "agent", "prompt-engineering"]
 categories: ["好文分享"]
 learning_status: done

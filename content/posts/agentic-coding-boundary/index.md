@@ -1,8 +1,8 @@
 ---
 date: '2026-06-05T21:28:00+08:00'
-lastmod: "2026-10-26T12:21:49+08:00"
+lastmod: '2026-12-22T14:34:06+08:00'
 title: "tisonkun 谈 Agentic Coding 的边界：验收标准与审查带宽"
-summary: "tisonkun 从实际开发出发讨论过度抽象、测试指标和隐性知识。本文解释为什么生成更多代码未必减少交付工作，以及怎样把软件工程经验转成 Agent 可用的约束。"
+summary: "代码能编译、测试也通过，离交付仍有距离。tisonkun 指出三处差距：Agent 会照搬仓库里的错误抽象，只追随实现的测试约束不了它，需求里没写的判断要人来补；生成越快，瓶颈越落在审查上。"
 tags: ["agentic-coding", "harness-engineering"]
 categories: ["好文分享"]
 learning_status: done

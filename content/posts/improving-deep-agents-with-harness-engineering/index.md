@@ -1,8 +1,8 @@
 ---
 date: '2026-05-07T21:12:00+08:00'
-lastmod: '2026-10-19T11:08:10+08:00'
+lastmod: '2026-12-22T14:34:06+08:00'
 title: "LangChain Deep Agents 提分：只调 Harness，从 52.8 到 66.5"
-summary: "固定 gpt-5.2-codex 后，LangChain 通过退出前验证、环境注入和推理预算调整，将 Terminal Bench 2.0 得分从 52.8 提升到 66.5。本文沿失败模式解释这些干预，并保留评测与归因边界。"
+summary: "模型固定为 gpt-5.2-codex，LangChain 只改 Harness，Terminal Bench 2.0 从 52.8 升到 66.5。三处改动是：退出前提醒验证，提供环境信息并检测循环，只在规划和验证时用最高推理档，因为全程最高档反而会超时。"
 tags: ["harness-engineering", "agent"]
 categories: ["好文分享"]
 learning_status: done

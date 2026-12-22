@@ -1,8 +1,8 @@
 ---
 date: '2026-06-05T21:34:00+08:00'
-lastmod: "2026-10-16T18:09:33+08:00"
+lastmod: '2026-12-22T14:41:25+08:00'
 title: "Z.ai 排查 GLM-5 推理故障：两种 KV Cache 竞态"
-summary: "GLM-5 的乱码、重复和罕见字符异常，在保留请求时序并施加负载后才得以复现。本文沿重现、检测、时序定位和修复验证，解释缓存回收与加载顺序如何影响生成结果。"
+summary: "GLM-5 线上偶发乱码，离线重放却一直正常：还原请求时序还不够，再调整配置、加大负载才复现。Z.ai 查出两种 KV Cache 竞态：旧请求的写入覆盖了新请求的缓存，以及缓存还没加载完就开始计算。"
 tags: ["model-engineering", "agentic-coding"]
 categories: ["好文分享"]
 learning_status: done

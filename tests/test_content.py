@@ -280,6 +280,16 @@ class ContentValidationTests(unittest.TestCase):
         self.write_post(allowed)
         self.assertEqual(validate_content(self.repo), [])
 
+    def test_summary_states_the_conclusion_instead_of_describing_the_article(self):
+        for summary in ("本文介绍三种压缩做法。", "这篇文章比较三种压缩做法。"):
+            with self.subTest(summary=summary):
+                self.metadata["summary"] = summary
+                self.write_post("正文。")
+                self.assert_failure("summary describes the article")
+        self.metadata["summary"] = "缓存复用的是完全相同的前缀。"
+        self.write_post("本文依据保存的原文。")
+        self.assertEqual(validate_content(self.repo), [])
+
     def test_topic_pages_and_reading_path_reasons_follow_the_wording_rules(self):
         topic = self.repo / "content/topics/example.md"
         topic.parent.mkdir(parents=True)

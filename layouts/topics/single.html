@@ -9,7 +9,7 @@
       <h1>{{ .label }}</h1>
       <div class="meta"><span class="article-type" data-source="topic">专题</span><span>{{ .count }} 篇文章</span><span>{{ $.Lastmod.Format "2006-01-02" }} 更新</span></div>
       {{- end }}{{ end }}
-      {{- with .Description }}<p class="lead">{{ . }}</p>{{ end }}
+      {{- with .Params.summary | default .Description }}<p class="lead">{{ . }}</p>{{ end }}
     </header>
     {{ partial "prose.html" . }}
   </article>

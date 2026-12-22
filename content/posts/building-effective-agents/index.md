@@ -1,8 +1,8 @@
 ---
 date: '2026-04-05T18:00:00+08:00'
-lastmod: "2026-10-16T18:09:33+08:00"
+lastmod: '2026-12-22T14:34:06+08:00'
 title: "Anthropic 的 Building Effective Agents：何时用工作流，何时用 Agent"
-summary: "Anthropic 将固定工作流与模型自主控制的 Agent 分开讨论。本文以任务分解、反馈条件和工具接口为线索，说明何时值得增加调用与自主性。"
+summary: "步骤能事先写清楚的，用代码编排的工作流；路径要边做边定的，才用 Agent。Anthropic 建议从最简单的方案开始，评估证明有改善再加复杂度，并认真设计工具接口，例如统一要求绝对路径来消除出错的可能。"
 tags: ["agent"]
 categories: ["好文分享"]
 learning_status: done

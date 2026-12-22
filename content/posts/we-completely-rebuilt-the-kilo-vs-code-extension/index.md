@@ -1,8 +1,8 @@
 ---
 date: '2026-04-09T23:28:00+08:00'
-lastmod: '2026-10-19T19:55:22+08:00'
+lastmod: '2026-12-22T14:34:06+08:00'
 title: "Kilo Code 重写 VS Code 扩展：与 CLI 共用执行核心"
-summary: "Kilo 将 VS Code 扩展迁到与 CLI 共用的 OpenCode server 核心。本文区分工具并发、子 Agent 委派和 worktree 会话，说明审查反馈如何回到执行过程，以及预发布阶段仍有哪些限制。"
+summary: "Kilo 把 VS Code 扩展改成和 CLI 共用 OpenCode server 核心，不再让其他入口依赖 VS Code。新版支持三种并行：同时调用工具、派子 Agent、用 worktree 隔开多个会话；修改隔开了，合并仍要人处理。"
 tags: ["agentic-coding", "harness-engineering"]
 categories: ["好文分享"]
 learning_status: done

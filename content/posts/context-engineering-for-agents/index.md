@@ -1,8 +1,8 @@
 ---
 date: '2026-04-09T22:11:00+08:00'
-lastmod: '2026-12-22T14:20:38+08:00'
+lastmod: '2026-12-22T14:34:06+08:00'
 title: "Lance Martin：Agent 上下文工程的四类方法"
-summary: "Write、Select、Compress、Isolate 分别处理信息保存、取回、缩减与隔离。本文沿着一条信息流依次介绍四类方法，说明长任务中哪些状态应进入上下文，以及压缩和委派会丢失什么。"
+summary: "Lance Martin 把管理上下文的做法归成四类：Write 存到窗口外，Select 取回相关内容，Compress 缩减，Isolate 交给另一个上下文。存下来不等于会被用上，压缩和委派也都可能丢掉下一步需要的信息。"
 tags: ["agent", "context-engineering"]
 categories: ["好文分享"]
 learning_status: done

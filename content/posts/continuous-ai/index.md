@@ -1,8 +1,8 @@
 ---
 date: '2026-05-08T09:36:20+08:00'
-lastmod: '2026-12-22T14:20:38+08:00'
+lastmod: '2026-12-22T14:41:25+08:00'
 title: "GitHub Next 的 Continuous AI：让仓库事件触发 AI 协作"
-summary: "GitHub Next 用 Continuous AI 描述持续参与文档、Issue 和 CI 等协作流程的 AI 自动化。本文从触发、上下文、产物与团队成本出发，解释这类工作流的组成和采用条件。"
+summary: "GitHub Next 用 Continuous AI 指一类做法：由代码、Issue 或 CI 的变化触发 AI，更新文档、分类或整理日志。多数场景适合有人监督的脚本化流程；产出变多以后，维护者的审查负担也要算进成本。"
 tags: ["agent", "行业动向"]
 categories: ["好文分享"]
 learning_status: done

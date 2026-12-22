@@ -1,8 +1,8 @@
 ---
 date: '2026-09-17T16:53:20+08:00'
-lastmod: '2026-10-20T10:55:09+08:00'
+lastmod: '2026-12-22T14:34:06+08:00'
 title: 'Devin Fusion：双 Agent 的分工与成本'
-summary: "Cognition 的 Fusion 让规划审查与代码执行分工，并保留各自上下文。本文从委派契约、审查证据和任务成本出发，分析这种架构的收益与适用边界。"
+summary: "Devin Fusion 让一个模型规划和审查，另一个写代码，各自保留上下文。以 Astra 搭配 SWE-2 为例，两项评测的成本都降了约四成，DeepSWE 1.1 分数接近，Terminal-Bench 4 却从 55.6 降到 50.0。"
 tags: ["agentic-coding", "harness-engineering", "caching-and-cost"]
 categories: ["好文分享"]
 learning_status: done

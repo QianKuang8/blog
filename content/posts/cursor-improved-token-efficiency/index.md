@@ -1,8 +1,8 @@
 ---
 date: '2026-10-16T17:44:55+08:00'
-lastmod: '2026-12-22T14:16:31+08:00'
+lastmod: '2026-12-22T14:34:06+08:00'
 title: 'Cursor 的 token 效率优化：组合改动让用户 token 成本降 7%'
-summary: "Cursor 从请求组装、缓存复用和子 Agent 委派入手，报告组合优化让用户 token 成本降低了 7%。本文解释这些改动如何减少长任务中的重复处理，以及几个降幅数字各自的统计口径。"
+summary: "Cursor 的五项 Harness 改动合起来让用户 token 成本降低 7%：系统提示精简约 66%，少用的工具按需加载，缓存前缀更稳定，文件每十行才标一次行号，并调整子 Agent 委派。各项数字的分母不同，不能相加。"
 tags: ["context-engineering", "harness-engineering", "caching-and-cost"]
 categories: ["好文分享"]
 learning_status: pending

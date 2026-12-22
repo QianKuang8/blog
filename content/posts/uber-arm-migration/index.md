@@ -1,8 +1,8 @@
 ---
 date: '2025-04-13T13:58:21+08:00'
-lastmod: '2026-12-11T11:55:59+08:00'
+lastmod: '2026-12-22T14:34:06+08:00'
 title: "Uber 的 Arm 迁移：先拆开构建栈的循环依赖，再分批迁移 2,800 多个 Go 服务"
-summary: "为了在 Arm 上构建第一个服务，Uber 先用 Bazel 依次重建主机代理、Odin、Buildkite 和 Makisu，再靠双架构原生构建、按架构放置和自动回退，把 2,800 多个无状态 Go 服务分批迁到 Arm。本文按原文顺序梳理每一步解决的问题和付出的代价。"
+summary: "为了在 Arm 上构建第一个服务，Uber 先用 Bazel 依次重建主机代理、Odin、Buildkite 和 Makisu，再靠双架构原生构建、按架构放置和自动回退，把 2,800 多个无状态 Go 服务分批迁过去。代价是每个镜像都要构建两次。"
 tags: ["arm", "架构迁移"]
 categories: ["好文分享"]
 learning_status: done

@@ -1,8 +1,8 @@
 ---
 date: '2026-09-10T16:36:54+08:00'
-lastmod: '2026-12-11T16:02:47+08:00'
+lastmod: '2026-12-22T14:34:06+08:00'
 title: 'Google 的 Harness Engineering：行为评估断言 Agent 的中间动作，不比对它写出的回答'
-summary: "端到端基准的分数变了，却说不出为什么；Google 的两位工程师建议为 Agent 的关键动作写行为评估，例如问天气时有没有调用联网搜索、改构建文件后有没有运行校验。本文按原文的代码示例、三步起步法和使用时机，梳理行为评估能回答什么、不能回答什么。"
+summary: "端到端基准的分数变了，却说不出为什么。Google 的两位工程师建议给 Agent 的关键动作写断言，例如问天气时有没有联网搜索：整套不到 5 秒跑完，能直接指出哪个动作退步，但代替不了端到端评测。"
 tags: ["evals", "harness-engineering", "agentic-coding"]
 categories: ["好文分享"]
 learning_status: done

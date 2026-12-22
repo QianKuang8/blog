@@ -8,7 +8,7 @@
           "entries": [
             {
               "post": "/posts/introduction-to-agentic-coding",
-              "reason": "先理解目标、上下文、跨文件修改与测试反馈怎样组成执行循环。"
+              "reason": "从使用者的角度入门：一个高层目标怎样变成找代码、跨文件修改、跑测试的循环，开发者还要提供什么。"
             },
             {
               "post": "/posts/components-of-a-coding-agent",
@@ -20,11 +20,11 @@
             },
             {
               "post": "/posts/the-8-levels-of-agentic-engineering",
-              "reason": "用八级经验框架检查上下文、反馈与协作的短板，并理解它为何不能作为统一的成熟度标准。"
+              "reason": "作者的八级经验框架，适合用来检查自己的工作流缺了项目知识、自动反馈还是任务协调；顺序并不严格，不能当作统一的成熟度标准。"
             },
             {
               "post": "/posts/every-cli-coding-agent-compared",
-              "reason": "从历史功能表提炼模型接入、上下文、执行隔离与协作的选型维度，再用真实任务验证。"
+              "reason": "一张 2026 年 2 月的 36 个终端 Agent 功能表。重点是读表的方法：把 MCP、子 Agent、沙箱这些条目对应到执行循环，再用同一组真实任务比较。"
             }
           ]
         },
@@ -49,7 +49,7 @@
             },
             {
               "post": "/posts/cursor-team-interview",
-              "reason": "转到编辑器内循环，理解预测编辑、应用修改与审查反馈怎样衔接。"
+              "reason": "转到编辑器内的循环：预测下一次编辑、用 Apply 模型写入修改，以及怎样审查一个大 diff。编辑技术的细节在代码编辑路径里。"
             },
             {
               "post": "/posts/we-completely-rebuilt-the-kilo-vs-code-extension",
@@ -61,7 +61,7 @@
             },
             {
               "post": "/posts/stanford-mse435-week-08-ai-coding-software-future",
-              "reason": "接着看生成代码之后的部署、状态管理与可靠交付。"
+              "reason": "把视角推到代码生成之后：部署、长时任务的状态与恢复，以及沙箱和权限。"
             }
           ]
         },
@@ -70,7 +70,7 @@
           "entries": [
             {
               "post": "/posts/agentic-coding-boundary",
-              "reason": "把注意力转向复杂度、领域知识与审查带宽，理解验收标准怎样影响交付。"
+              "reason": "代码能编译、测试通过以后还差什么：Agent 会沿用过度抽象，需求里没写的判断要靠人补，审查带宽也成为限制。"
             },
             {
               "post": "/posts/how-to-kill-the-code-review",
@@ -164,7 +164,7 @@
             },
             {
               "post": "/posts/from-activity-to-action",
-              "reason": "通过接续桌面工作的场景，分清历史线索、当前来源与行动授权。"
+              "reason": "一个具体场景：Agent 接着做被打断的工作时，要分清可以参考的历史线索、需要重新核对的当前来源，以及只能来自用户的授权。"
             }
           ]
         },
@@ -181,7 +181,7 @@
             },
             {
               "post": "/posts/filesystems-for-context-engineering",
-              "reason": "看文件怎样承接长输出、工作状态与按需读取，以及为何保存信息仍不能替代检索和验证。"
+              "reason": "看文件怎样承接长输出、工作状态与按需读取，以及存下来以后，为什么还要能找到、并只读回需要的部分。"
             },
             {
               "post": "/posts/from-compaction-to-context-recovery",
@@ -202,7 +202,7 @@
             },
             {
               "post": "/posts/context-engineering-long-horizon-agents-langchain-harrison-chase",
-              "reason": "把 context、planning、traces 和人类评估放在一起看。"
+              "reason": "看上下文、规划、trace 和人工审查怎样一起维持长程 Agent 的任务连续性。"
             },
             {
               "post": "/posts/prompt-auto-caching-with-claude",
@@ -210,7 +210,7 @@
             },
             {
               "post": "/posts/claude-code-prompt-caching-is-everything",
-              "reason": "理解缓存约束如何反过来塑造上下文布局。"
+              "reason": "看 Claude Code 怎样围绕稳定前缀设计产品：内容顺序、Plan Mode、工具加载和压缩都要迁就缓存。"
             },
             {
               "post": "/posts/cursor-improved-token-efficiency",
@@ -218,7 +218,7 @@
             },
             {
               "post": "/posts/reducing-cost-and-improving-performance-with-claude-platform",
-              "reason": "把缓存用量、执行轨迹与任务质量放在一起评估。"
+              "reason": "一份可以照着检查的清单：缓存用量怎样看，升级模型时旧指令怎样清理，effort 怎样放进任务评估里比较。"
             },
             {
               "post": "/posts/uber-efficient-software-factory",
@@ -240,11 +240,11 @@
             },
             {
               "post": "/posts/harness-design-long-running-apps",
-              "reason": "从评价器、任务契约与返工循环理解长任务控制，并检查预算和评价器的边界。"
+              "reason": "一组实验：独立的评价器怎样检查结果、驱动返工，评价器自己起初怎样放水，以及模型升级后怎样逐个移除组件。"
             },
             {
               "post": "/posts/harness-engineering-leveraging-codex-in-an-agent-first-world",
-              "reason": "看仓库知识、运行反馈和架构约束怎样进入 Agent 可访问的环境。"
+              "reason": "一个从空仓库开始、坚持由 Codex 写代码的五个月项目：怎样让 Agent 自己启动应用、查看指标、找到约束，并把架构规则写成检查。"
             },
             {
               "post": "/posts/harness-engineering-vs-sdd",
@@ -257,11 +257,11 @@
           "entries": [
             {
               "post": "/posts/claude-code-seeing-like-an-agent",
-              "reason": "用提问、任务管理和搜索接口的演进，理解工具边界怎样随模型的实际行为调整。"
+              "reason": "看工具怎样按模型的实际行为调整：提问做成独立工具，待办改成支持依赖的 Task，代码搜索从向量索引改为 Grep。"
             },
             {
               "post": "/posts/claude-code-auto-mode",
-              "reason": "从动作分类与权限分层看如何判断授权，并保留拒绝恢复和评测结果的适用边界。"
+              "reason": "看怎样用分类器承接一部分权限确认：常规动作按规则放行，其余交给只看用户消息和工具调用的分类器，以及误拦和漏放怎样此消彼长。"
             },
             {
               "post": "/posts/meta-muse-agent-security",
@@ -286,11 +286,11 @@
             },
             {
               "post": "/posts/improving-deep-agents-with-harness-engineering",
-              "reason": "沿失败轨迹检查验证机会、环境信息和推理预算的调整，以及提分的归因边界。"
+              "reason": "一个完整的调整案例：固定模型，从失败轨迹里找出重复问题，补上退出前的验证、环境信息和循环检测，再按阶段分配推理预算。"
             },
             {
               "post": "/posts/harness-engineering-behavioral-evaluations",
-              "reason": "理解行为断言能证明什么，以及它怎样与端到端评测共同检查回归。"
+              "reason": "给中间动作写断言，检查 Harness 改动有没有让 Agent 退步；断言能证明的范围有限，要和端到端评测配合。"
             },
             {
               "post": "/posts/cognition-local-fusion",
@@ -310,7 +310,7 @@
             },
             {
               "post": "/posts/self-evolving-agents-rsi",
-              "reason": "从产物、执行方法与参数三类改动出发，检查自进化的预算、迁移与递归证据。"
+              "reason": "看具体研究报告的提分怎样排除额外搜索预算和挑选任务的影响，以及什么证据才支持“递归改进”。"
             }
           ]
         }
@@ -376,7 +376,7 @@
           "entries": [
             {
               "post": "/posts/demystifying-evals-for-ai-agents",
-              "reason": "明确任务结果、评分器与重复试验分别回答什么，再检查分数能否支持可靠性判断。"
+              "reason": "先分清任务、单次运行、执行记录和最终状态，看程序、模型、人工三类评分器各适合检查什么，再用 pass@k 与 pass^k 区分“至少成功一次”和“每次都成功”。"
             },
             {
               "post": "/posts/product-evals",
@@ -389,11 +389,11 @@
           "entries": [
             {
               "post": "/posts/why-swe-bench-verified-no-longer-measures-frontier-coding-capabilities",
-              "reason": "从测试错配和数据污染理解公开评测的误差，并检查审计结论的样本边界。"
+              "reason": "在 o3 反复失败的 138 道题里，59.4% 有测试或题面缺陷，另有模型接触过题目材料的证据。这个比例只针对难题子集，不代表全部 500 题。"
             },
             {
               "post": "/posts/cursorbench",
-              "reason": "看真实开发会话怎样成为评测任务，以及离线分数怎样与线上体验相互校验。"
+              "reason": "任务取自真实开发会话，用能接受替代方案的 agentic grader 评分，再用线上实验检查离线分数是否对应使用体验。"
             }
           ]
         },
@@ -406,7 +406,7 @@
             },
             {
               "post": "/posts/harness-engineering-behavioral-evaluations",
-              "reason": "理解行为断言能证明什么，以及它怎样与端到端评测共同检查回归。"
+              "reason": "给中间动作写断言，例如问天气时检查有没有联网搜索：简单任务用严格断言，复杂任务看结果，批量运行看通过率趋势。"
             },
             {
               "post": "/posts/automating-eval-design-and-hillclimbing",
@@ -449,7 +449,7 @@
             },
             {
               "post": "/posts/claude-code-how-we-use-skills",
-              "reason": "从团队使用经验看 Skill 的任务边界、按需加载与分发方式。"
+              "reason": "看 Skill 怎样组织和分发：按工作类型划分，description 写明什么时候使用，跨运行的数据放在稳定目录，小团队放进仓库，规模大了用插件市场。"
             },
             {
               "post": "/posts/five-agent-skills-i-use-every-day",
@@ -466,7 +466,7 @@
           "entries": [
             {
               "post": "/posts/rethinking-skills-and-prompts-for-gpt-6-astra",
-              "reason": "看模型升级后如何重新检查触发范围、材料加载时机与完成标准。"
+              "reason": "看模型升级后怎样重新检查已有指令：触发范围是否过宽，规则是否出现在需要它的地方，完成标准是否写清。"
             },
             {
               "post": "/posts/anthropic-skill-creator-breakdown",
@@ -505,7 +505,7 @@
             },
             {
               "post": "/posts/glm-built-its-inference-infrastructure",
-              "reason": "看 Agent 参与推理优化时，局部数值对照、执行时间线和性能实验怎样把一次回退变成可以验证的假设。"
+              "reason": "看 Agent 参与推理优化时需要什么反馈：三个案例分别是数值偏差、异步传输被 Python GIL 拖住和 kernel 优化。"
             }
           ]
         },
@@ -522,7 +522,7 @@
             },
             {
               "post": "/posts/uber-arm-migration",
-              "reason": "看迁移到 Arm 时怎样先打通构建系统，再把兼容检查放进日常交付，用分阶段推进和自动回退控制风险。"
+              "reason": "看迁移到 Arm 时怎样先解开构建系统的循环依赖，再用双架构测试、分阶段推广和自动回退控制风险。"
             }
           ]
         }

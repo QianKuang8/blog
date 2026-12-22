@@ -1,8 +1,8 @@
 ---
 date: '2026-06-05T21:28:00+08:00'
-lastmod: '2026-10-26T12:21:49+08:00'
+lastmod: '2026-12-22T14:34:06+08:00'
 title: "蚂蚁开源 Agentic AI Landscape：用三层地图定位项目"
-summary: "这份生态索引以 Agent Infra、Model Infra 和 Large Models 组织代表项目。本文说明三层各回答什么问题，以及如何从图谱继续找到项目资料，而不把入选位置当成质量排名。"
+summary: "蚂蚁开源把 Agentic AI 项目分成三层：Agent Infra 管怎样组织模型做事，Model Infra 管训练和推理，Large Models 是模型本身。先判断缺的是哪一层，再从图里找候选；入选只说明有代表性，不是质量排名。"
 tags: ["行业动向", "agent"]
 categories: ["好文分享"]
 learning_status: done

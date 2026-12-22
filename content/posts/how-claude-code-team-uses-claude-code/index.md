@@ -1,8 +1,8 @@
 ---
 date: '2026-09-08T15:33:34+08:00'
-lastmod: '2026-10-27T17:29:38+08:00'
+lastmod: '2026-12-22T14:41:25+08:00'
 title: 'Claude Code 团队怎样用 Claude Code：交代目标，逐项验证'
-summary: "Claude Code 团队把产品目标和背景交给 Agent，让它在开发环境中执行，再用逐项复核、测试、人工试用与真实反馈检查结果。本文解释这些步骤的输入、输出，以及各步由谁负责。"
+summary: "Claude Code 团队现在交给 Agent 的是目标和产品背景，较少逐次检查工具调用。能放手靠的是后面的检查：并行查找的每个问题都要逐项复核，再经过测试、人工试用和上线后的真实反馈。"
 tags: ["agentic-coding"]
 categories: ["视频笔记"]
 learning_status: pending
