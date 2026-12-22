@@ -4,15 +4,68 @@
 const FIELDS = [['title', 8], ['source_title', 6], ['tags', 4], ['summary', 2], ['content', 1]];
 const HINT = '多个关键词用空格分开，每个都要出现。';
 
-function queryPattern(query) {
-    const terms = [...new Set([query, ...query.split(/\s+/)].filter(Boolean))];
-    return new RegExp(terms.sort((a, b) => b.length - a.length)
-        .map(term => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'giu');
+// Different spellings of one thing: typing any of a group finds all of them.
+const SYNONYMS = [
+    ['提示词缓存', '提示缓存', 'prompt cache', 'prompt caching'],
+    ['子智能体', '子 agent', 'sub-agent'],
+    ['多智能体', '多 agent', 'multi-agent'],
+    ['智能体', 'agent'],
+    ['技能', 'skill'],
+    ['评测', '评估', 'eval'],
+    ['沙箱', '沙盒', 'sandbox'],
+    ['代码审查', '代码评审', 'code review'],
+    ['上下文工程', 'context engineering'],
+    ['提示词工程', '提示工程', 'prompt engineering'],
+    ['提示注入', '提示词注入', 'prompt injection'],
+    ['推测解码', '投机解码', 'speculative decoding']
+];
+const compact = text => text.toLowerCase().replace(/[\s-]+/g, '');
+const GROUPS = SYNONYMS.flatMap(group => group.map(word => [compact(word), group]))
+    .sort(([a], [b]) => b.length - a.length);
+const GAP = '[\\s-]*';
+
+// A literal keyword, except that spaces and hyphens are optional where it has one
+// and where Chinese, Latin letters and digits meet: 子agent = 子 Agent, gpt5 = GPT-5.
+function literalPattern(text) {
+    return text.trim()
+        .replace(/(\p{Script=Han})(?=[a-z\d])|([a-z\d])(?=\p{Script=Han})|([a-z])(?=\d)|(\d)(?=[a-z])/giu, '$& ')
+        .split(/[\s-]+/).filter(Boolean).map(part => part.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')).join(GAP);
 }
 
-function appendHighlighted(element, text, query) {
+function termPattern(term) {
+    const text = compact(term);
+    for (const [word, group] of GROUPS) {
+        const at = text.indexOf(word);
+        if (at === -1) continue;
+        const around = [text.slice(0, at), text.slice(at + word.length)].map(part => part && literalPattern(part));
+        // An added Latin synonym starts a word, so 评测 does not match "retrieval".
+        const same = group.map(other => (/^[a-z]/.test(other) ? '\\b' : '') + literalPattern(other)).join('|');
+        return `${literalPattern(term)}|${[around[0], `(?:${same})`, around[1]].filter(Boolean).join(GAP)}`;
+    }
+    return literalPattern(term);
+}
+
+// Splits a query into keywords, keeping a known name such as "prompt caching" whole.
+function parseQuery(query) {
+    const words = query.split(/\s+/).filter(compact);
+    const terms = [];
+    for (let start = 0; start < words.length;) {
+        let end = words.length;
+        while (end > start + 1 && !GROUPS.some(([word]) => word === compact(words.slice(start, end).join('')))) end -= 1;
+        terms.push(words.slice(start, end).join(' '));
+        start = end;
+    }
+    const patterns = [...new Set(terms)].map(termPattern);
+    return {
+        terms: patterns.map(pattern => new RegExp(pattern, 'iu')),
+        // The whole query comes first, so neighbouring keywords share one highlight.
+        highlight: new RegExp([literalPattern(query), ...patterns].join('|'), 'giu')
+    };
+}
+
+function appendHighlighted(element, text, highlight) {
     let offset = 0;
-    for (const match of text.matchAll(queryPattern(query))) {
+    for (const match of text.matchAll(highlight)) {
         element.append(document.createTextNode(text.slice(offset, match.index)));
         const mark = document.createElement('mark');
         mark.textContent = match[0];
@@ -25,17 +78,16 @@ function appendHighlighted(element, text, query) {
 function prepare(data) {
     return data.map(item => ({
         item,
-        fields: FIELDS.map(([key, weight]) => [(key === 'tags' ? item.tags.join(' ') : item[key] || '').toLowerCase(), weight])
+        fields: FIELDS.map(([key, weight]) => [key === 'tags' ? item.tags.join(' ') : item[key] || '', weight])
     }));
 }
 
-function matches(entries, query) {
-    const terms = [...new Set(query.toLowerCase().split(/\s+/).filter(Boolean))];
+function matches(entries, terms) {
     const found = [];
     for (const entry of entries) {
         let score = 0;
         for (const term of terms) {
-            const best = Math.max(0, ...entry.fields.filter(([text]) => text.includes(term)).map(([, weight]) => weight));
+            const best = Math.max(0, ...entry.fields.filter(([text]) => term.test(text)).map(([, weight]) => weight));
             if (!best) {
                 score = 0;
                 break;
@@ -59,19 +111,18 @@ function httpURL(value) {
     }
 }
 
-function resultSnippet(item, query) {
+function resultSnippet(item, highlight) {
     const texts = [item.summary, item.content].map(text => (text || '').replace(/\s+/g, ' ').trim());
-    const text = texts.find(candidate => queryPattern(query).test(candidate)) ?? texts.find(Boolean);
+    const text = texts.find(candidate => candidate.search(highlight) !== -1) ?? texts.find(Boolean);
     if (!text) return '';
-    const match = queryPattern(query).exec(text);
-    let start = match ? Math.max(0, match.index - 38) : 0;
+    let start = Math.max(0, text.search(highlight) - 38);
     // Keep a UTF-16 surrogate pair intact when an excerpt starts near an emoji.
     if (start && /[\uDC00-\uDFFF]/.test(text[start])) start -= 1;
     const excerpt = [...text.slice(start)].slice(0, 120).join('');
     return (start ? '…' : '') + excerpt + (start + excerpt.length < text.length ? '…' : '');
 }
 
-function createResult(item, query) {
+function createResult(item, highlight) {
     const url = httpURL(item.permalink);
     if (!url) return null;
     const li = document.createElement('li');
@@ -80,13 +131,13 @@ function createResult(item, query) {
     link.className = 'search-result-link';
     link.href = url.href;
     const heading = document.createElement('h2');
-    appendHighlighted(heading, item.title, query);
+    appendHighlighted(heading, item.title, highlight);
     link.append(heading);
-    const snippet = resultSnippet(item, query);
+    const snippet = resultSnippet(item, highlight);
     if (snippet) {
         const excerpt = document.createElement('p');
         excerpt.className = 'search-result-snippet';
-        appendHighlighted(excerpt, snippet, query);
+        appendHighlighted(excerpt, snippet, highlight);
         link.append(excerpt);
     }
     const meta = document.createElement('div');
@@ -143,7 +194,8 @@ export function createSearch(box, { shareable = false } = {}) {
             status.textContent = HINT;
             return;
         }
-        const cards = matches(entries, query).map(item => createResult(item, query)).filter(Boolean);
+        const { terms, highlight } = parseQuery(query);
+        const cards = matches(entries, terms).map(item => createResult(item, highlight)).filter(Boolean);
         results.append(...cards);
         status.textContent = cards.length ? `找到 ${cards.length} 条结果` : '没有找到，试试更短的关键词。';
     }

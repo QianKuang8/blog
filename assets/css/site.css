@@ -278,6 +278,8 @@ html:has(.image-viewer[open]) { overflow: hidden; }
 .prose details { margin: 22px 0; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .prose summary { cursor: pointer; }
 .prose .heading-anchor { color: var(--subtle); opacity: 0; text-decoration: none; margin-left: .35em; font: .7em var(--sans); transition: opacity var(--ease); }
+/* Drawn here so the mark stays out of the search index and copied text. */
+.prose .heading-anchor::before { content: "#"; }
 .prose :is(h2,h3,h4):hover .heading-anchor, .prose .heading-anchor:focus-visible { opacity: 1; }
 .code-block { position: relative; }
 .code-block > pre { padding-top: 42px; }

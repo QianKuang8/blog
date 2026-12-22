@@ -363,3 +363,34 @@ test('search keeps every match instead of silently applying a result limit', asy
     assert.equal(page.links().length, 40);
     assert.match(page.searchStatus.textContent, /40/);
 });
+
+test('spaces and hyphens do not matter, and known synonyms find each other', async () => {
+    const page = fixture();
+    await page.respond([
+        article('子 Agent 的拆分'), article('Prompt Caching 是什么'), article('多 Agent 协作'),
+        article('SWE-bench 审查'), article('GPT-5 发布'), article('Document retrieval'), article('怎样做 eval')
+    ]);
+    const titles = query => {
+        page.setInput(query);
+        return page.searchResults.querySelectorAll('h2').map(heading => heading.textContent).sort();
+    };
+    for (const query of ['子agent', '子-Agent', 'subagent', 'sub-agent', '子智能体']) assert.deepEqual(titles(query), ['子 Agent 的拆分'], query);
+    for (const query of ['提示词缓存', '提示缓存', 'prompt cache', 'prompt-caching']) assert.deepEqual(titles(query), ['Prompt Caching 是什么'], query);
+    for (const query of ['多智能体', 'multi agent', '多智能体协作']) assert.deepEqual(titles(query), ['多 Agent 协作'], query);
+    for (const query of ['swe bench', 'swe-bench', 'swe - bench']) assert.deepEqual(titles(query), ['SWE-bench 审查'], query);
+    assert.deepEqual(titles('gpt5'), ['GPT-5 发布']);
+    // A synonym must start a word: "retrieval" is not an eval.
+    assert.deepEqual(titles('评测'), ['怎样做 eval']);
+    assert.deepEqual(titles('子agent 协作'), []);
+    assert.deepEqual(titles('-'), []);
+});
+
+test('highlights mark what was found, not only what was typed', async () => {
+    const page = fixture();
+    await page.respond([article('子 Agent 的拆分'), article('不同写法', { summary: '', content: '背景。'.repeat(60) + '说到 sub-agents 的交接。' })]);
+    page.setInput('子智能体');
+    const [title, body] = page.links();
+    assert.equal(title.querySelectorAll('mark')[0].textContent, '子 Agent');
+    assert.equal(body.querySelectorAll('mark')[0].textContent, 'sub-agent');
+    assert.match(body.textContent, /….*说到 sub-agents/);
+});
