@@ -1,8 +1,8 @@
 ---
 date: '2026-08-31T16:40:00+08:00'
-lastmod: '2026-10-26T12:21:49+08:00'
+lastmod: '2026-12-22T14:55:27+08:00'
 title: "Adam Ward 谈 Cursor 的招聘：岗位定义、人才地图与双向评估"
-summary: "Adam Ward 从招聘样本偏差出发，说明岗位界定、人才地图与持续联系怎样配合，以及招聘经理、recruiter 和候选人各自需要什么决策依据。"
+summary: "Cursor 人才主管 Adam Ward 认为，面试再严也只能评估已经回复的人，而回复的人未必最合适。他的做法是先写清岗位标准，再列出符合标准的人，然后持续联系，直到对方愿意进一步了解。"
 tags: []
 categories: ["视频笔记"]
 learning_status: done

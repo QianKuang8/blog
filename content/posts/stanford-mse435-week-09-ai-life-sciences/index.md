@@ -1,8 +1,8 @@
 ---
 date: '2026-08-31T17:30:00+08:00'
-lastmod: '2026-10-26T12:21:49+08:00'
+lastmod: '2026-12-22T15:00:19+08:00'
 title: "MS&E 435 Week 9：AI 生命科学中的分子设计与实验验证"
-summary: "Chai 改进分子候选，通用 Agent 组织工具、实验与反馈。设计、实验和临床分别回答不同问题；靶点与模态探索、临床运营中的协作也不能画成一条固定流水线。"
+summary: "Chai Discovery 的 Joshua Meier 设想让 AI 直接设计出高质量分子，减少早期“设计、制作、测试”的往返，但也承认未必做得到；制造、毒理和临床试验照样要做。看“AI 做药”的案例，先问它走到了哪个验证阶段。"
 tags: ["model-engineering", "行业动向"]
 categories: ["视频笔记"]
 learning_status: pending

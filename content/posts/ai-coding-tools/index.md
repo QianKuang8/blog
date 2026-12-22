@@ -1,8 +1,8 @@
 ---
 date: '2026-03-21T23:00:00+08:00'
-lastmod: '2026-09-21T10:12:54+08:00'
+lastmod: '2026-12-22T14:55:27+08:00'
 title: "ccstatusline：我的 Claude Code 状态栏配置"
-summary: "保留一份包含模型、上下文长度、Git 分支和变更统计的个人状态栏配置，并说明启动、接入与恢复检查。"
+summary: "Claude Code 状态栏只放四项：模型、上下文长度、Git 分支和变更行数。ccstatusline 的个人配置原样保留，换机器时可以直接参考，但要先确认当前版本还接受这些字段。"
 tags: ["agentic-coding"]
 categories: ["原创文章"]
 learning_status: done

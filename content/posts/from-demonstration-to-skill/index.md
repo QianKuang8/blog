@@ -1,8 +1,8 @@
 ---
 date: '2026-09-03T16:49:48+08:00'
-lastmod: '2026-09-21T10:32:28+08:00'
+lastmod: '2026-12-22T14:55:27+08:00'
 title: '录制演示生成 Skill：Codex 与 Claude 的两种做法'
-summary: "比较 Codex Record & Replay 与 Claude Record a Skill 如何把一次桌面演示变成可复用 Skill，以及两种证据形态、执行机制和安全边界的差异。"
+summary: "Codex 和 Claude 都能看人演示一遍，再写成可复用的 Skill；下次执行靠 Skill 和当前界面，不回放旧坐标。Claude 录的是关键帧和动作文字，Codex 录的是事件和界面文字，两者都可能录进任务之外的敏感信息。"
 tags: ["skills", "agent"]
 categories: ["原创文章"]
 learning_status: done

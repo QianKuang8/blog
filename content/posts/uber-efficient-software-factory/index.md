@@ -1,8 +1,8 @@
 ---
 date: '2026-09-08T15:13:00+08:00'
-lastmod: '2026-10-19T10:39:19+08:00'
+lastmod: '2026-12-22T15:00:19+08:00'
 title: 'Uber 软件工厂：围绕有效交付优化 Agent 成本'
-summary: "Uber 把 Agent 成本拆到模型选择、工具调用和上下文路径，再用任务质量与交付成本检验优化。值得借鉴的是这套测量和改进方法，以及托管 Agent 如何让它持续运转。"
+summary: "Uber 的 Agent 周请求量半年增至 9.4 倍，AI 总支出自 4 月起却相对稳定。做法是把成本拆成六个因素，压低执行过程和单价：按真实任务选模型、工具按需加载、固定步骤交给脚本，并用完成任务的成本和质量一起验收。"
 tags: ["caching-and-cost", "harness-engineering", "context-engineering"]
 categories: ["好文分享"]
 learning_status: done

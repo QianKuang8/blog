@@ -1,8 +1,8 @@
 ---
 date: '2026-04-09T23:20:00+08:00'
-lastmod: '2026-12-22T14:20:38+08:00'
+lastmod: '2026-12-22T15:00:19+08:00'
 title: "Agentic Engineering 的八个层级：从上下文到后台协作"
-summary: "作者用八个层级梳理 AI 编程实践：先让 Agent 获取信息和工具，再建立验证反馈，最后讨论后台执行与团队协作。它适合查找工作流短板，不宜当作人人必须逐级升级的标准。"
+summary: "Bassim Eledath 把 AI 编程分成八级，从代码补全到多个 Agent 自行协调；多数日常工作，他更愿意投入第七级，也就是让 Agent 在后台异步执行。用它找短板就好：Agent 误解项目就补文档，无法判断对错就补测试，审查积压就改善验收。"
 tags: ["agentic-coding"]
 categories: ["好文分享"]
 learning_status: done

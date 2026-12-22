@@ -1,8 +1,8 @@
 ---
 date: '2026-09-28T15:38:42+08:00'
-lastmod: '2026-12-22T14:20:38+08:00'
+lastmod: '2026-12-22T14:55:27+08:00'
 title: 'Meta Muse 的 Agent 安全设计：隔离执行，凭证不进模型'
-summary: "Muse 把执行环境、凭证和授权放进彼此隔离的组件。沿着一次工具调用，理解 Sentinel、凭证替身、污染出网与浏览器限制如何共同约束 Agent，以及这些机制仍然依赖哪些前提。"
+summary: "Meta 设计 Muse 时假定 Agent 可能被恶意内容说服，所以把凭证和授权放在 Agent 碰不到的地方：Agent 只拿到凭证替身，每次对外请求由独立的 Sentinel 审核，用户的批准也不经过与 Agent 的对话。"
 tags: ["agent", "harness-engineering"]
 categories: ["好文分享"]
 learning_status: pending

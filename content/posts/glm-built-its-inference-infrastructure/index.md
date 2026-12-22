@@ -1,8 +1,8 @@
 ---
 date: '2026-09-20T17:58:16+08:00'
-lastmod: '2026-12-22T14:16:31+08:00'
+lastmod: '2026-12-22T15:00:19+08:00'
 title: 'Z.ai 的 Infra Agent：用密集反馈优化 GLM 推理系统'
-summary: "Z.ai 用三个推理系统案例说明，Agent 如何把数值偏差、并发异常和性能瓶颈变成可验证的假设。关键在于组织局部对照、执行时间线与端到端验收，让每轮实验都能指导下一步。"
+summary: "Z.ai 报告，团队与 GLM-5.3 驱动的 Agent 合作，不到两周把推理服务做到生产就绪，吞吐约为初始基线的 3 倍。做法是给 Agent 能定位问题的反馈：同一输入对照两条计算路径、看执行时间线，不能只告诉它“性能回退 20%”。"
 tags: ["model-engineering", "agentic-coding", "harness-engineering"]
 categories: ["好文分享"]
 learning_status: done

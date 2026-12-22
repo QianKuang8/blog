@@ -1,8 +1,8 @@
 ---
 date: '2026-10-28T15:21:49+08:00'
-lastmod: '2026-10-28T15:25:00+08:00'
+lastmod: '2026-12-22T15:00:19+08:00'
 title: "周星星谈 Agent Swarm：并行之后，怎样可靠地整合结果"
-summary: "多 Agent 能同时展开工作，但交付质量还取决于结果交接、共享决策和验收。结合原文与 MiniMax、Cursor、Kimi、Apodex 的一手材料，解释运行时管理、上下文分工和编排训练分别解决什么问题。"
+summary: "多个 Agent 并行之后，难点变成怎样把结果合到一起。搭建时先定好三件事：每个子任务交什么，共享的决定由谁来定，怎样才算通过验收。MiniMax 由运行时记录任务是否通过验收，不凭 Agent 一句“已完成”就结束。"
 tags: ["agent", "harness-engineering", "context-engineering"]
 categories: ["好文分享"]
 learning_status: pending

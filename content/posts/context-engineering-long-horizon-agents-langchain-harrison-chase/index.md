@@ -1,8 +1,8 @@
 ---
 date: '2026-06-05T21:28:00+08:00'
-lastmod: '2026-12-22T14:20:38+08:00'
+lastmod: '2026-12-22T15:00:19+08:00'
 title: "Harrison Chase 谈长程 Agent：适合产出可审查的初稿"
-summary: "长程 Agent 每一步都可能改变后续输入。Harrison Chase 从文件系统、子任务交接和 trace 说明如何维持任务连续性，并将可审查初稿与异步、同步交互作为产品边界。"
+summary: "LangChain 的 Harrison Chase 认为，长程 Agent 最适合先交一份可审查的初稿。跑到第十四步时模型读到了什么，只看启动时的提示答不出来，要查 trace；子 Agent 最后只回一句“见上文”，主 Agent 就等于什么也没收到。"
 tags: ["agent", "context-engineering", "harness-engineering"]
 categories: ["好文分享"]
 learning_status: done

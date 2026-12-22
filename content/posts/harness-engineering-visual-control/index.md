@@ -1,8 +1,8 @@
 ---
 date: '2026-06-05T21:28:00+08:00'
-lastmod: '2026-12-22T14:16:31+08:00'
+lastmod: '2026-12-22T14:55:27+08:00'
 title: "Routa 的 Harness 可视化：分清规则已配置、已接入与已执行"
-summary: "Routa 将规范、评审触发器、CI 和运行反馈放入同一生命周期视图，帮助人理解规则在哪里发挥作用。读懂这种界面，还需要区分配置存在、流程接入和实际执行。"
+summary: "一个仓库可以配齐 Spec、Hook 和 CI，团队仍说不清哪些改动会触发检查、失败由谁处理。Routa Desktop 把它们画进同一条交付路径；但图上有这条规则，不等于这次改动执行过它，还要看运行日志。"
 tags: ["harness-engineering", "agentic-coding"]
 categories: ["好文分享"]
 learning_status: done

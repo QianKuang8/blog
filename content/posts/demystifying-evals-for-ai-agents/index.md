@@ -1,8 +1,8 @@
 ---
 date: '2026-10-21T16:48:44+08:00'
-lastmod: '2026-12-22T14:16:31+08:00'
+lastmod: '2026-12-22T14:55:27+08:00'
 title: 'Anthropic 的 Agent 评估指南：评分器组合与重复试验'
-summary: "Agent 的成功率取决于任务、执行环境和评分方式。解读 Anthropic 的评估方法，说明怎样验证最终结果、组合评分器，并用重复试验区分解决能力与运行稳定性。"
+summary: "Agent 说“订好了”不算数，数据库里有预订才算。Anthropic 建议从 20–50 个真实失败任务开始做评估，优先检查最终结果；单次成功率 75% 的任务，连续三次都成功的概率只有约 42%。"
 tags: ["evals", "agent"]
 categories: ["好文分享"]
 learning_status: pending

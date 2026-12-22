@@ -1,8 +1,8 @@
 ---
 date: '2026-08-31T16:40:00+08:00'
-lastmod: '2026-10-26T12:21:49+08:00'
+lastmod: '2026-12-22T14:55:27+08:00'
 title: "Lulu Cheng Meservey 谈沟通战略：从受众倒推渠道"
-summary: "Lulu Cheng Meservey 用跨文化经历和公司案例解释，怎样从目标受众倒推渠道，以可核查事实和人的经历支撑表达，并区分传播方法的适用情境。"
+summary: "Lulu Cheng Meservey 主张先确定要影响谁，再决定去哪里说、由谁说。如果关键对象只有约 200 人，就不必先追求 50 万阅读量；讲故事时让人做主角，技术只当背景。"
 tags: []
 categories: ["视频笔记"]
 learning_status: pending

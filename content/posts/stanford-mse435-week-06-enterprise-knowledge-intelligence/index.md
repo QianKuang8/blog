@@ -1,8 +1,8 @@
 ---
 date: '2026-08-31T16:40:00+08:00'
-lastmod: '2026-10-26T12:21:49+08:00'
+lastmod: '2026-12-22T15:00:19+08:00'
 title: "MS&E 435 Week 6：企业 AI 先定义合格，再用反馈改进"
-summary: "企业先用 eval 明确合格标准，再把纠错与业务结果用于改进。Model、Context 与 Harness 在任务中交换信息，经验也可进入不同更新位置；关键在于反馈能否反映业务成败，以及每次更新能否验证与撤回。"
+summary: "Yash Patil 把通用模型比作很聪明却不懂你业务的天才，企业要先用 eval 写清什么算做得好。他举的 DoorDash 案例是让人按内部规范修正菜单，再用差异训练模型。用反馈改进时也要小心，用户点了“接受”不一定代表业务成功。"
 tags: ["context-engineering", "行业动向"]
 categories: ["视频笔记"]
 learning_status: pending

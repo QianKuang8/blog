@@ -13,6 +13,6 @@ image_sources:
   - title: "请求随工具调用增长与压缩（重绘）"
     path: "request-prefix-growth.svg"
     source_url: "https://openai.com/zh-Hans-CN/index/unrolling-the-codex-agent-loop/"
-    method: "重绘：依据原文对 input 构造、追加更新与 compaction 的文字说明绘制，原文无对应示意图"
+    method: "重绘：依据原文对 input 构造、追加更新与 compaction 的文字说明绘制，不是原文配图"
     retrieved_at: "2026-10-16T18:19:14+08:00"
 ---

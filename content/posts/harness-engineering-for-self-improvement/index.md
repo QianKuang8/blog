@@ -1,8 +1,8 @@
 ---
 date: '2026-10-27T16:03:41+08:00'
-lastmod: '2026-12-22T14:16:31+08:00'
+lastmod: '2026-12-22T15:00:19+08:00'
 title: "Lilian Weng 综述：Agent 能改进自己的 Harness 吗"
-summary: "从上下文内容、管理机制到 Harness 代码，梳理 Agent 自我改进的优化对象。结合 Self-Harness 和 AHE，理解失败证据怎样驱动修改，以及评估器、权限和模型能力为何决定改进能否成立。"
+summary: "Lilian Weng 综述了让 Agent 修改自己 Harness 的研究。其中 Self-Harness 从执行记录里找反复出现的失败，提出小范围修改，已知问题和其他任务都不退步才保留。她强调，评估器和权限要放在 Agent 改不到的地方。"
 tags: ["harness-engineering", "context-engineering", "agent"]
 categories: ["好文分享"]
 learning_status: pending

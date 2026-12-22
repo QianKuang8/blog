@@ -1,8 +1,8 @@
 ---
 date: '2026-10-22T17:47:43+08:00'
-lastmod: '2026-12-22T14:16:31+08:00'
+lastmod: '2026-12-22T14:55:27+08:00'
 title: 'Shilong Liu 的自进化分类：反馈写进产物、Harness 还是模型'
-summary: "沿着反馈最终写入的位置，区分产物迭代、Harness 自我改进与模型学习。进一步理解工具与 Skill 增长后的路由难题，以及缺少标准答案时学习信号的边界。"
+summary: "Shilong Liu 按反馈最后改了什么，把“自进化”分成三类：改产物、改 Harness、改模型参数。算法变好不代表 Agent 变好；工具和 Skill 越积越多之后，把任务分给合适的专家会成为新的难点。"
 tags: ["agent", "harness-engineering", "context-engineering"]
 categories: ["好文分享"]
 learning_status: pending

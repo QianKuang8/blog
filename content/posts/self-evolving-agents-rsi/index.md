@@ -1,8 +1,8 @@
 ---
 date: '2026-10-15T14:04:56+08:00'
-lastmod: '2026-12-22T14:20:38+08:00'
+lastmod: '2026-12-22T14:55:27+08:00'
 title: '周星星谈自进化与 RSI：区分递归改进和局部提分'
-summary: "从产物、Harness 和模型参数三类改进对象出发，理解反馈怎样改变后续执行，以及如何用预算对等、留出任务和改进能力验证区分局部提分与递归自我改进。"
+summary: "分数提高不等于 Agent 会自我改进。周星星转述的研究里，自动修改 Harness 并没有稳定胜过花同样预算多试几次；要证明递归改进，还得看改进后的 Agent 是否更擅长做下一轮改进。"
 tags: ["agent", "harness-engineering"]
 categories: ["好文分享"]
 learning_status: pending

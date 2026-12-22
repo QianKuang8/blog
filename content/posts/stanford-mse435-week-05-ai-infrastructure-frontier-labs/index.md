@@ -1,8 +1,8 @@
 ---
 date: '2026-08-31T17:30:00+08:00'
-lastmod: '2026-10-27T17:29:38+08:00'
+lastmod: '2026-12-22T15:00:19+08:00'
 title: 'MS&E 435 Week 5：从名义算力到可用服务'
-summary: "Sachin Katti 从算力交付时间、模型生命周期中的推理负载和 Agent 计算图出发，说明怎样把名义容量转成可用服务，并区分规划目标、即席估算与远期设想。"
+summary: "OpenAI 的 Sachin Katti 认为，算力的关键约束是从决定投资到能用要多久。他把训练中的采样和合成数据也算作推理，称推理当时已占多数算力，预测未来可能超过 80%；输出 token 变快后，应用和 API 的延迟可能变成新的瓶颈。"
 tags: ["model-engineering", "行业动向"]
 categories: ["视频笔记"]
 learning_status: pending

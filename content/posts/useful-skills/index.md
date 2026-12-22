@@ -1,8 +1,8 @@
 ---
 date: '2026-03-12T23:30:00+08:00'
-lastmod: '2026-10-29T17:24:00+08:00'
+lastmod: '2026-12-22T14:55:27+08:00'
 title: "Skill 清单：Skill Creator、Superpowers、Grill Me 与 GitHub KB"
-summary: "整理 Skill Creator、Superpowers、Grill Me 与个人 GitHub KB 的用途，说明适用场景、预期产物和核验范围。"
+summary: "挑 Skill 先看自己反复遇到什么问题：写新 Skill 用 Skill Creator，开发容易跳步用 Superpowers，设计没想清楚用 Grill Me。先装一个，在真实任务里确认省了事，再考虑下一个。"
 tags: ["skills"]
 categories: ["原创文章"]
 learning_status: done

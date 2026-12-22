@@ -2,7 +2,7 @@
 title: "代码编辑：输出格式与下一处预测"
 summary: "编辑成功取决于格式、定位和失败反馈的组合。片段小，又能用专用模型或推测解码时，可以整段重写，文件大时用不带行号的 diff；预测下一处修改还要先找对位置。"
 date: "2026-12-22T14:13:58+08:00"
-lastmod: "2026-12-22T14:41:25+08:00"
+lastmod: '2026-12-22T15:00:19+08:00'
 takeaway: ""
 ---
 
@@ -12,7 +12,7 @@ takeaway: ""
 
 - **不要让模型数行号。** Aider 的作者测过多种格式，结论是 GPT 很不擅长处理行号，所以去掉 diff 里的行号，改用旧代码片段定位（[Aider 的 Unified Diff 实验]({{< relref "/posts/aider-unified-diffs" >}})）。Codex 的 patch 同样用附近的代码文本定位（[Code Surgery]({{< relref "/posts/code-surgery-edit-tools" >}})）。Cursor 试验 diff 时也先去掉了行号（[Cursor Instant Apply]({{< relref "/posts/cursor-instant-apply" >}})）。
 - **应用程序要能容错，也要报告清楚。** Aider 在另一套 Exercism 基准上关掉容错应用，编辑错误增加了 9 倍。[Code Surgery]({{< relref "/posts/code-surgery-edit-tools" >}}) 总结了失败信息该写什么：哪一块没匹配、文件里有什么相似内容、哪些块已经生效，否则模型会把成功的修改再做一遍。
-- **没改的部分也要检查。** Cursor 观察到，通用模型合并代码时会省略内容，或顺手清理注释。Zed 发现模型会在无关位置插入或删除内容，增加正例没有充分解决，后来用约 150 条偏好样本训练它保留原样（[Zed Edit Prediction]({{< relref "/posts/zed-edit-prediction" >}})）。
+- **没改的部分也要检查。** Cursor 观察到，通用模型合并代码时会省略内容，或顺手删掉被注释掉的代码。Zed 发现模型会在无关位置插入或删除内容，增加正例没有充分解决，后来用约 150 条偏好样本训练它保留原样（[Zed Edit Prediction]({{< relref "/posts/zed-edit-prediction" >}})）。
 - **编辑历史是意图线索。** 预测下一处修改的几个产品都把最近的改动交给模型。单看光标附近的代码，分不清用户正往哪个方向改（[GitHub Next 的 NES]({{< relref "/posts/copilot-next-edit-suggestions" >}})）。
 
 ## 分歧：diff 还是重写
@@ -26,7 +26,7 @@ takeaway: ""
 
 Cursor 也试过类似 Aider 的 diff，结果只有 Claude Opus 写得准，速度又不够快，于是改用重写。它给出两条假设：模型训练时见过更多完整代码；输出更长，模型也有更多计算步骤。Zed 的理由相近，团队用的模型写细粒度编辑较差。
 
-重写的代价是输出长。Cursor 和 Zed 能接受这个代价，靠的是同一个规律：大部分输出和原文件相同，可以先拿原文当候选，再让模型成批确认。[Hugging Face 的 Assisted Generation]({{< relref "/posts/huggingface-assisted-generation" >}}) 解释了成批验证为什么能省时间，那里的候选来自一个小模型。改动越分散，能沿用的原文越少，加速也越小。
+重写的代价是输出长。Cursor 和 Zed 能接受这个代价，靠的是同一个规律：大部分输出和原文件相同，后面的内容好猜，可以先给出候选，再让模型成批确认。Zed 明确说候选取自原文；Cursor 只说用确定性的算法猜，没有写明来源。[Hugging Face 的 Assisted Generation]({{< relref "/posts/huggingface-assisted-generation" >}}) 解释了成批验证为什么能省时间，那里的候选来自一个小模型。改动越分散，能沿用的原文越少，加速也越小。
 
 我的理解是，选择主要看两点：输出范围有多大，能不能训练专用模型和修改推理引擎。范围小、又能做推测解码时，重写更省心；文件大，或者只能调用现成的 API 时，不带行号的 diff 更实际，前提是先确认所用模型写得准。Aider 和 Cursor 用的任务、模型和评分都不同，两篇的数字不能拿来判断哪种格式更好。
 

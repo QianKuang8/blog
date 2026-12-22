@@ -1,8 +1,8 @@
 ---
 date: '2026-08-31T17:10:00+08:00'
-lastmod: '2026-10-27T17:29:38+08:00'
+lastmod: '2026-12-22T15:00:19+08:00'
 title: "MS&E 435 Week 2：GPU 经济，从 token 生产到用户付费"
-summary: "传统软件复制接近免费，AI 每次推理都要消耗新的计算。这场 Stanford 课堂把 GPU 经济拆成三层：token 怎样被生产、一次任务的智能为何值得付费、基础设施扩张后的收益与转型成本如何分配。"
+summary: "传统软件复制近乎免费，AI 每生成一个 token 都要重新计算；电力和内存又有限，竞争单位因此从单颗芯片变成整座 token 工厂。来自 Groq 的 Madra 认为，沿用训练用的 GPU 不一定适合推理；课上说的 100× 是探索目标，不是实测结果。"
 tags: ["model-engineering", "行业动向"]
 categories: ["视频笔记"]
 learning_status: pending

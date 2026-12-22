@@ -1,8 +1,8 @@
 ---
 date: '2026-09-07T11:51:10+08:00'
-lastmod: '2026-10-26T12:21:49+08:00'
+lastmod: '2026-12-22T14:55:27+08:00'
 title: 'Computer History：从电脑活动整理出下一步行动'
-summary: "Computer History 如何把获准的电脑活动整理成 History，并帮助 ChatGPT 或 Codex 找回工作、回顾一周与复用流程。"
+summary: "Computer History 把获准的电脑活动整理成本地摘要，方便 ChatGPT 或 Codex 找回做到哪里。摘要只是线索，继续工作前要打开原文件核对；暂停或关闭功能不会删掉已有记录，要用 Delete 或 Clear。"
 tags: ["agent", "context-engineering"]
 categories: ["原创文章"]
 learning_status: done

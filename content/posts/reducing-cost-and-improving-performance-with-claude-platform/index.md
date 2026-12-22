@@ -1,8 +1,8 @@
 ---
 date: '2026-09-16T11:17:00+08:00'
-lastmod: '2026-12-22T14:20:38+08:00'
+lastmod: '2026-12-22T15:00:19+08:00'
 title: 'Claude Platform 成本优化：缓存、指令与 effort 如何配合'
-summary: "从 Anthropic 的成本优化文章出发，理解缓存复用、提示词审计和 effort 调整分别改变什么，以及怎样判断节省是否来自有效优化。"
+summary: "Claude 应用降成本有三处可动手：提高缓存命中率、删掉为旧模型写的多余指令、按任务测试 effort。作者的客服实验里，换到新模型后再清理旧指令，平均成本比不清理低 14.6%，准确率高 5.3 个百分点；比较时要把返工也算进费用。"
 tags: ["context-engineering", "prompt-engineering", "caching-and-cost"]
 categories: ["好文分享"]
 learning_status: done
@@ -44,7 +44,7 @@ Claude 的缓存按 `tools → system → messages` 的顺序覆盖前缀。文�
 
 ## 升级模型时，重新审查旧指令
 
-原文给出的客服实验，是在干净提示词中分别植入六类旧指令问题，再比较模型迁移前后的表现。清理后，作者报告平均成本下降 14.6%，准确率提高 5.3%。这个结果来自特定实验，不能直接当作其他应用的收益预期。[原文实验](https://claude.com/blog/reducing-cost-and-improving-performance-with-claude-platform)
+原文给出的客服实验，是在干净提示词中分别植入六类旧指令问题，再比较模型迁移前后的表现。清理后，作者报告平均成本下降 14.6%，准确率提高 5.3 个百分点。这个结果来自特定实验，不能直接当作其他应用的收益预期。[原文实验](https://claude.com/blog/reducing-cost-and-improving-performance-with-claude-platform)
 
 ![模型迁移与提示词审计：Opus 4.8 旧提示词每单 2.52 美分、准确率 89.4%；直接升级到 Opus 5 为 3.43 美分、91.7%；经 prompt-audit 清理后为 2.93 美分、97.0%。](prompt-audit-migration.png)
 

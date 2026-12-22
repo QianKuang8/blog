@@ -1,8 +1,8 @@
 ---
 date: '2026-09-17T15:22:26+08:00'
-lastmod: '2026-12-22T14:16:31+08:00'
+lastmod: '2026-12-22T14:55:27+08:00'
 title: 'Warp 的自改进 Agent：把 Issue 与 PR 反馈写回 Skill'
-summary: "Warp 用执行任务与改进 Skill 两条流程，把 Issue、PR 中的反馈转成可审查的文件修改。通过一次漏打标签的案例，理解经验如何进入后续任务，以及为什么还需要人工审核和效果验证。"
+summary: "Warp 用一个 Skill 干活，另一个 Skill 定期读取维护者的纠正并提出修改 PR，人审核合并后才生效。原文没有给出改进前后的准确率，采用时要自己拿旧任务对比新旧两版。"
 tags: ["skills", "harness-engineering"]
 categories: ["好文分享"]
 learning_status: done

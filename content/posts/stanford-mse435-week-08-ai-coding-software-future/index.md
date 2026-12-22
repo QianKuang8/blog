@@ -1,8 +1,8 @@
 ---
 date: '2026-08-31T16:00:00+08:00'
-lastmod: '2026-10-27T17:29:38+08:00'
+lastmod: '2026-12-22T14:55:27+08:00'
 title: 'MS&E 435 Week 8：代码变便宜后，价值转向可靠运行'
-summary: "Guillermo Rauch 从部署、沙箱、可组合接口与运维出发，解释代码生成成本下降后，软件经济的稀缺性为何会迁移到可靠运行与可信治理。"
+summary: "Vercel 的 Guillermo Rauch 认为，代码写完只是中间态，部署后有人用，学习才开始。生成变便宜后，SaaS 的界面更容易按任务重做，数据记录、权限和业务流程仍会被复用；难点转到长时任务的恢复、权限和成本。"
 tags: ["agentic-coding", "行业动向"]
 categories: ["视频笔记"]
 learning_status: pending

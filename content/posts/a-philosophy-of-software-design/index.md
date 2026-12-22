@@ -1,8 +1,8 @@
 ---
 date: '2026-09-22T14:25:48+08:00'
-lastmod: '2026-10-26T12:21:49+08:00'
+lastmod: '2026-12-22T14:55:27+08:00'
 title: '《软件设计的哲学》导读：降低理解与修改代码的成本'
-summary: "John Ousterhout 从复杂性的症状出发，解释深模块、信息隐藏、设计两次和注释先行如何降低软件的理解与修改成本。"
+summary: "John Ousterhout 衡量设计好坏只看一点：软件是否容易理解和修改。做法是用简单的接口藏住复杂实现，重要设计至少想两个方案再比较，并在写实现之前先写接口注释。"
 tags: ["software-design"]
 categories: ["好文分享"]
 learning_status: done

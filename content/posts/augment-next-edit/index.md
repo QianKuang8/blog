@@ -1,8 +1,8 @@
 ---
 date: '2026-04-05T11:40:00+08:00'
-lastmod: '2026-12-22T14:16:31+08:00'
+lastmod: '2026-12-22T14:55:27+08:00'
 title: "Augment Next Edit：从编辑意图到跨文件修改"
-summary: "Augment 将 Next Edit 拆成意图推断、位置检索和修改生成。编辑历史、专用 retriever 与紧凑 diff 各自解决不同错误，也共同决定建议能否在大型代码库里及时出现。"
+summary: "Augment 把 Next Edit 拆成三步：从编辑历史猜意图，用专门训练的检索模型找到要改的位置，再输出紧凑的 diff。原文称 diff 格式把生成延迟从数秒降到数百毫秒，但没有公开完整的评测方法。"
 tags: ["code-editing", "next-edit"]
 categories: ["好文分享"]
 learning_status: done

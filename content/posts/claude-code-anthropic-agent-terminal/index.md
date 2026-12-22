@@ -1,8 +1,8 @@
 ---
 date: '2026-05-08T09:36:20+08:00'
-lastmod: '2026-12-22T14:16:31+08:00'
+lastmod: '2026-12-22T15:00:19+08:00'
 title: "Latent Space 访谈 Claude Code 团队：早期的薄 Harness 设计"
-summary: "Boris Cherny 与 Cat Wu 用上下文压缩、语义 lint 和非交互运行解释 Claude Code 的早期设计：让模型承担推理，让简单接口接入现有工具链，并为执行与验收保留明确边界。"
+summary: "2025 年 5 月，Claude Code 团队解释早期设计：多会话管理交给 tmux 这类现有工具；上下文压缩当时模型自己做不了，才放进框架。他们试过代码库 RAG 后改用 grep 边找边读，代价是多花 token 和时间。"
 tags: ["agentic-coding", "harness-engineering"]
 categories: ["好文分享"]
 learning_status: done

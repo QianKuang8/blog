@@ -1,8 +1,8 @@
 ---
 date: '2026-11-03T16:51:33+08:00'
-lastmod: '2026-11-05T16:43:38+08:00'
+lastmod: '2026-12-22T15:00:19+08:00'
 title: "DeepSeek Harness 团队谈 Super-agent：由系统接管会话管理与事件调度"
-summary: "Router 维护跨任务的连续性，Worker 隔离执行，已归属的事件通过订阅直接送达。结合调度实验，理解持续在线的 Agent 怎样减少人的会话管理负担，以及更快完成任务背后的 token 成本。"
+summary: "DeepSeek Harness 团队用一个 Router 分派任务，多个 Worker 各自执行，减少人在会话之间来回跟进。合成消息实验里，任务完成时间中位数为 12.4 分钟；单会话加 Subagent 是 20.4 分钟，提示它优先委派后是 13.8 分钟，但 Router 方案的读缓存 token 是它们的 2 到 4 倍。"
 tags: ["agent", "harness-engineering", "context-engineering"]
 categories: ["好文分享"]
 learning_status: pending

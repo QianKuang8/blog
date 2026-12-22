@@ -1,8 +1,8 @@
 ---
 date: '2026-04-05T15:00:00+08:00'
-lastmod: '2026-12-22T14:20:38+08:00'
+lastmod: '2026-12-22T15:00:19+08:00'
 title: "Hugging Face Assisted Generation：小模型草拟，大模型批量验证"
-summary: "Hugging Face 的 Assisted Generation 用小模型提出连续候选，再让目标模型一次验证多步，减少大模型的串行调用。收益取决于候选命中率、辅助开销及硬件条件。"
+summary: "让小模型先草拟几个 token，大模型一次前向计算就能全部核对，从第一个不一致处起丢掉。Hugging Face 报告模型能放进 GPU 时最高约快 2 到 3 倍；小模型猜不准或采样温度高，收益就会变小。"
 tags: ["model-engineering"]
 categories: ["好文分享"]
 learning_status: done
