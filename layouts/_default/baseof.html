@@ -10,7 +10,7 @@
       {{ partial "footer.html" . }}
     </main>
   </div>
-  {{ $script := resources.Get "js/site.js" | minify | fingerprint }}
+  {{ $script := resources.Get "js/site.js" | js.Build (dict "targetPath" "assets/site.js") | minify | fingerprint }}
   <script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}" crossorigin="anonymous"></script>
 </body>
 </html>

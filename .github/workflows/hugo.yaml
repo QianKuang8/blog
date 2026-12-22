@@ -69,7 +69,7 @@ jobs:
       - name: Test publication checks and search
         run: |
           .venv/bin/python -m unittest discover -s tests
-          node --test tests/search.test.mjs
+          node --test tests/*.test.mjs
       - name: Build and validate a clean production site
         env:
           HUGO_CACHEDIR: ${{ runner.temp }}/hugo_cache
