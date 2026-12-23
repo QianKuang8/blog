@@ -2,7 +2,7 @@
 title: "代码编辑：输出格式与下一处预测"
 summary: "编辑成功取决于格式、定位和失败反馈的组合。片段小，又能用专用模型或推测解码时，可以整段重写，文件大时用不带行号的 diff；预测下一处修改还要先找对位置。"
 date: "2026-12-22T14:13:58+08:00"
-lastmod: '2026-12-22T15:00:19+08:00'
+lastmod: '2026-12-23T11:22:23+08:00'
 takeaway: ""
 ---
 
@@ -11,7 +11,7 @@ takeaway: ""
 ## 几篇来源都同意的
 
 - **不要让模型数行号。** Aider 的作者测过多种格式，结论是 GPT 很不擅长处理行号，所以去掉 diff 里的行号，改用旧代码片段定位（[Aider 的 Unified Diff 实验]({{< relref "/posts/aider-unified-diffs" >}})）。Codex 的 patch 同样用附近的代码文本定位（[Code Surgery]({{< relref "/posts/code-surgery-edit-tools" >}})）。Cursor 试验 diff 时也先去掉了行号（[Cursor Instant Apply]({{< relref "/posts/cursor-instant-apply" >}})）。
-- **应用程序要能容错，也要报告清楚。** Aider 在另一套 Exercism 基准上关掉容错应用，编辑错误增加了 9 倍。[Code Surgery]({{< relref "/posts/code-surgery-edit-tools" >}}) 总结了失败信息该写什么：哪一块没匹配、文件里有什么相似内容、哪些块已经生效，否则模型会把成功的修改再做一遍。
+- **应用程序要能容错，也要报告清楚。** Aider 在另一套 Exercism 基准上关掉容错应用，编辑错误增加到原来的 9 倍左右。[Code Surgery]({{< relref "/posts/code-surgery-edit-tools" >}}) 总结了失败信息该写什么：哪一块没匹配、文件里有什么相似内容、哪些块已经生效，否则模型会把成功的修改再做一遍。
 - **没改的部分也要检查。** Cursor 观察到，通用模型合并代码时会省略内容，或顺手删掉被注释掉的代码。Zed 发现模型会在无关位置插入或删除内容，增加正例没有充分解决，后来用约 150 条偏好样本训练它保留原样（[Zed Edit Prediction]({{< relref "/posts/zed-edit-prediction" >}})）。
 - **编辑历史是意图线索。** 预测下一处修改的几个产品都把最近的改动交给模型。单看光标附近的代码，分不清用户正往哪个方向改（[GitHub Next 的 NES]({{< relref "/posts/copilot-next-edit-suggestions" >}})）。
 
@@ -53,4 +53,4 @@ Cursor 也试过类似 Aider 的 diff，结果只有 Claude Opus 写得准，速
 
 这些材料写于 2023 年到 2025 年，没有一篇在新模型上重新比较各种格式。模型变强以后，格式的影响还剩多少，现有文章回答不了。
 
-预测类产品也缺少统一的衡量。Continue 的 Instinct 得 3.877 分、Zed 的 Zeta 得 3.735 分，来自 Continue 自己的数据集和 Claude 评分；建议有多少被接受、接受后又改了多少，几篇都没有公开。
+预测类产品也缺少统一的衡量。Continue 的 Instinct 得 3.877 分、Zed 的 Zeta 得 3.735 分，来自 Continue 自己做的评测，由 Claude 评分，评估集的规模和构成没有说明；建议有多少被接受、接受后又改了多少，几篇都没有公开。

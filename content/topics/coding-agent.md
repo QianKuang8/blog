@@ -2,7 +2,7 @@
 title: "Coding Agent 阅读路径"
 description: "从执行循环、产品工作流到验收与审查，串起 Qian's Blog 中关于 Coding Agent 的文章。"
 summary: "从一个目标怎样变成跨文件修改，到生成速度提高以后，验收和审查怎样跟上。"
-lastmod: "2026-12-22T14:41:25+08:00"
+lastmod: "2026-12-23T11:22:23+08:00"
 ---
 
 Coding Agent 接到一个目标以后，会自己读代码、改多个文件、运行命令，再根据结果决定下一步。开发者的工作随之从逐行编写，转向说明目标、提供上下文和检查交付。这条路径的 {{< reading_path_count >}} 篇文章先拆开执行循环，再看几款产品和团队的工作流，最后讨论生成变快以后，验收和审查怎样跟上。
@@ -23,7 +23,7 @@ Coding Agent 接到一个目标以后，会自己读代码、改多个文件、�
 
 | 文章 | 原文 | 回答的问题 |
 | --- | --- | --- |
-| [Anthropic 介绍 Agentic Coding]({{< relref "/posts/introduction-to-agentic-coding" >}}) | Anthropic，2025-10 | 从使用者的角度看，一个高层目标怎样变成跨文件修改，开发者还要提供哪些上下文和验收标准 |
+| [Anthropic 介绍 Agentic Coding]({{< relref "/posts/introduction-to-agentic-coding" >}}) | Anthropic，2025-10 | 从使用者的角度看，一个高层目标怎样变成跨文件修改，开发者还要做哪些事：说清目标、审查改动、定验收标准 |
 | [Coding Agent 的六个组件]({{< relref "/posts/components-of-a-coding-agent" >}}) | Sebastian Raschka，2026-04 | 从实现者的角度，用一个简化的 Python Agent 拆出六类组件，说明各自的输入和输出 |
 | [Codex Agent Loop]({{< relref "/posts/unrolling-codex-agent-loop" >}}) | Michael Bolin（OpenAI），2026-01 | 一个生产系统的请求细节：工具结果怎样对应到调用，历史怎样保持缓存前缀，压缩怎样重建输入 |
 | [Latent Space 访谈 Claude Code 团队]({{< relref "/posts/claude-code-anthropic-agent-terminal" >}}) | Latent Space，2025-05 | 功能放在模型、运行框架还是外部工作流里，终端为什么方便接入脚本和 CI |
