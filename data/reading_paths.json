@@ -148,7 +148,7 @@
           "entries": [
             {
               "post": "/posts/prompt-engineering-best-practices",
-              "reason": "从一条提示开始：写清动作、范围、材料用途和验收标准，为信息不足定义合法输出，再针对实际失败加入示例和任务拆分。"
+              "reason": "从一条提示开始：写清要什么、给谁用、为什么，说明信息不足时怎么填，再针对实际失败加入示例和任务拆分。"
             },
             {
               "post": "/posts/the-rise-of-context-engineering",
@@ -536,7 +536,7 @@
           "entries": [
             {
               "post": "/posts/2025-ai-product-architecture-evolution",
-              "reason": "看产品从交互辅助转向后台持续执行以后，检查与恢复位置、可恢复的业务状态、记忆的时效和结果计费怎样跟着变。"
+              "reason": "看产品从交互辅助转向后台持续执行以后，怎样验收每一步、怎样保存能恢复的任务状态、记忆的时效和结果计费怎样跟着变。"
             },
             {
               "post": "/posts/agent-year-review-claude-code-to-deep-agent",
@@ -586,7 +586,7 @@
             },
             {
               "post": "/posts/llm-open-source-2-landscape",
-              "reason": "看 2025 年 5 月的 135 个项目与热度趋势，分清社区影响力、产品采用和技术价值。"
+              "reason": "看 2025 年 5 月的 135 个项目与热度趋势，分清社区影响力和实际用量。"
             },
             {
               "post": "/posts/llm-open-source-development",

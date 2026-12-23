@@ -2,7 +2,7 @@
 title: "行业观察阅读路径"
 description: "从 Agent 产品与架构、团队分工到模型路线与开源生态，串起 Qian's Blog 中的行业观察文章。"
 summary: "模型能力怎样变成产品、团队与生态的变化；读的时候分清哪些是已经运行的机制，哪些是作者的趋势判断。"
-lastmod: "2026-12-22T14:41:25+08:00"
+lastmod: "2026-12-23T11:32:20+08:00"
 ---
 
 模型每出现一项新能力，就会有人判断产品形态、团队分工和行业格局将随之改变。这些判断有的来自团队复盘和公开的系统设计，有的来自访谈、年度综述和开源项目的热度统计，可信程度各不相同。这条路径的 {{< reading_path_count >}} 篇文章先看 Agent 产品与架构，再看团队和工作方式，最后看模型路线与开源生态。
@@ -10,7 +10,7 @@ lastmod: "2026-12-22T14:41:25+08:00"
 ## 先看结论
 
 - 执行变便宜以后，瓶颈移到提出好需求、判断和验收。Manus 的产品经理来不及提供足够多的高质量需求，设计师要从更多候选里挑（[Manus 的组织改造]({{< relref "/posts/manus-ai-native-organization" >}})、[Paper 创始人谈设计]({{< relref "/posts/agent-era-design" >}})）。
-- 能长时间执行的 Agent，要先有检查点、可恢复的状态和可验收的结果（[2025 年 Agent 产品与架构]({{< relref "/posts/2025-ai-product-architecture-evolution" >}})）。
+- 能长时间执行的 Agent，要先写清怎样算合格，并把进度存成能恢复的状态（[2025 年 Agent 产品与架构]({{< relref "/posts/2025-ai-product-architecture-evolution" >}})）。
 - 进入开源图谱说明项目有代表性，移出不等于被淘汰，先看筛选方法有没有变（[大模型生态全景图 2.0]({{< relref "/posts/llm-open-source-development" >}})）。
 
 {{% reading_path %}}

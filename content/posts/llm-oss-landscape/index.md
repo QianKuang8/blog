@@ -1,6 +1,6 @@
 ---
 date: '2026-06-05T21:28:00+08:00'
-lastmod: '2026-12-22T14:34:06+08:00'
+lastmod: '2026-12-23T11:31:30+08:00'
 title: "蚂蚁开源 Agentic AI Landscape：用三层地图定位项目"
 summary: "蚂蚁开源把 Agentic AI 项目分成三层：Agent Infra 管怎样组织模型做事，Model Infra 管训练和推理，Large Models 是模型本身。先判断缺的是哪一层，再从图里找候选；入选只说明有代表性，不是质量排名。"
 tags: ["行业动向", "agent"]
@@ -8,42 +8,32 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-看到一个新的 AI 开源项目，首先需要判断它解决的是哪一层问题。[Agentic AI Landscape and Trends](https://github.com/antgroup/llm-oss-landscape)提供了一份代表项目索引，将 Agentic AI 生态分成 Agent Infra、Model Infra 和 Large Models 三层。
+蚂蚁开源和 InclusionAI 维护着一份 [Agentic AI 开源项目地图](https://github.com/antgroup/llm-oss-landscape)，2026 年版分成三张图，每张对应一层。想找某类开源工具时，可以先来这里看有哪些候选。
 
-本文依据 2026 年 6 月 5 日保存的 README 整理，只核对了项目对图谱的说明，没有逐一安装或评测其中的工具；仓库计划持续维护，当前内容可能已有变化。
+本站只读了 2026 年 6 月保存的 README，没有逐个试用图里的项目。
 
-## 三层分别描述什么
-
-Agent Infra 包括应用、框架、运行时和工具生态，关注模型怎样被组织起来完成任务。Model Infra 覆盖数据、训练、模型服务和部署，关注模型怎样被构建并运行。Large Models 则描述为上层提供能力的模型基础。
+**Agent Infra**：应用、框架、运行时和工具，管的是怎样把模型组织起来做事。
 
 ![Agent Infra Landscape 2026：按应用、框架、运行时、工具等类别排列的代表性开源项目图标。](agent-infra-landscape-2026.png)
 
-*图 1：原图，来源：[Agentic AI Landscape](https://github.com/antgroup/llm-oss-landscape)。三张图依次对应本节的三层，图中只收录各类别中较有代表性的项目。图片较大，可点击查看原图。*
+*图 1：原图，来源：[Agentic AI Landscape](https://github.com/antgroup/llm-oss-landscape)。图片较大，可点击查看原图。*
+
+**Model Infra**：数据、训练、推理服务和部署，管的是怎样把模型做出来、跑起来。
 
 ![Model Infra Landscape 2026：数据、训练、模型服务与部署等类别的代表性开源项目。](model-infra-landscape-2026.png)
 
-*图 2：原图，来源同上。Model Infra 一层。*
+*图 2：原图，来源同上。*
 
-![Large Models Landscape 2026：各机构发布的代表性开源大模型。](large-models-landscape-2026.jpg)
+**Large Models**：模型本身，给上面两层提供能力。这张图按月份排列，紫底是开源模型，白底是闭源模型。
 
-*图 3：原图，来源同上。Large Models 一层。*
+![Large Models Landscape 2026：各机构从 9 月到次年 4、5 月发布的代表性大模型，按月排列，紫底是开源，白底是闭源。](large-models-landscape-2026.jpg)
 
-这三层能帮助区分看起来都带有“Agent”标签的项目。例如，执行工具的运行时与承载模型推理的服务引擎，可能出现在同一个系统中，却承担不同职责。前者管理行动过程，后者处理推理请求，虽然都算基础设施，却不能直接互换。
+*图 3：原图，来源同上。*
 
-这个例子是我对 README 分层的解释。图谱没有给出项目之间的调用链或依赖验证，两个项目能否配合使用，要另外确认。
+README 说得很清楚：图里只放当前最有代表性的项目，不打算收全。所以没找到某个项目，可能只是没收录；找到了，也不代表它最适合你。
 
-## 入选说明有代表性，是否适用要另外判断
+我的用法建议是三步：先说清自己缺什么，例如是缺一个管理 Agent 运行的工具，还是缺一个跑模型的推理引擎；再到对应的那张图里挑几个候选；最后去看各个项目的文档，并用自己的任务试一试。
 
-README 明确表示，图谱选择具有代表性的项目，不追求覆盖全部生态。没入选的项目可能只是不在当期收录范围内，入选也只说明它有代表性。
+想看更全的排名和项目数据，README 推荐去 [InclusionAI Insights](https://www.inclusion-ai.org/insight/)。仓库里还有一份持续维护的项目名单 `data/agentic-ai-projects.csv`，发现遗漏可以在 issue 里补充。
 
-因此，这份材料适合回答“有哪些方向和候选值得进一步查看”；“哪个最适合我的系统”要结合目标任务、部署环境和现有依赖来回答。项目热度是调查线索，接口契约、维护成本和产物质量要看项目本身。
-
-旧项目增长慢，可能只是已经成熟。不同层的项目使用周期不同，横向比较前要先确认比的是同一类职责。
-
-## 从地图继续走向项目材料
-
-归档 README 除了三张分层图，还提供持续维护的 `data/agentic-ai-projects.csv`、动态洞察站点，以及提交遗漏项目的 issue 入口。这些入口让读者可以从概览继续定位资料，而不是停留在一张图片上。
-
-一种使用顺序是先指出系统缺少的能力，再到相应层查找候选，随后阅读候选项目自己的说明、接口和限制。若要判断它是否适合替换已有组件，应进一步用实际任务检查输入、输出以及失败处理。这个顺序是我整理的使用建议。
-
-这份仓库由 Ant Open Source 与 InclusionAI 发起，使用社区数据帮助观察生态变化，并接受社区补充。它的作用在于组织发现路径：先定位职责，再寻找材料，最后回到自己的任务验证。三层地图因此是调查的起点。
+早两版的情况，见机器之心对 [2025 年 5 月版]({{< relref "/posts/llm-open-source-2-landscape" >}})和[同年 9 月 2.0 版]({{< relref "/posts/llm-open-source-development" >}})的报道解读。

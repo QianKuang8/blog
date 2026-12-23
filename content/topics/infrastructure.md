@@ -2,14 +2,14 @@
 title: "基础设施与扩展阅读路径"
 description: "从算力交付、模型结构到推理服务排障，再到存储、代码仓库与硬件架构迁移，串起 Qian's Blog 中关于基础设施的文章。"
 summary: "负载的形状变了以后，系统怎样跟上：先看资源花在哪里，再看推理服务怎样排障和优化，最后看平台怎样承接新负载，以及迁移怎样分阶段完成。"
-lastmod: "2026-12-22T14:41:25+08:00"
+lastmod: "2026-12-23T11:32:20+08:00"
 ---
 
 Agent 让推理服务和工程平台的负载换了形状。Z.ai 报告，Coding Agent 请求的平均输入超过 7 万 token。OpenAI 的单体仓库在 Codex 普及以后，推送、合并和获取都大幅增加，原有的 Git 后端可靠性一度跌到 90% 以下。这条路径适合要为这类负载做推理服务或平台改造的读者：{{< reading_path_count >}} 篇文章先看资源花在哪里，再看推理服务怎样排障与优化，最后看存储、代码仓库和硬件架构怎样迁移。
 
 ## 先看结论
 
-- 结构图看得出资源省在哪里，看不出服务有多快。MoE 减少的是激活计算，没被选中的专家仍然占着权重；速度要在同样的硬件、输入长度和并发下测（[LLM 架构对比]({{< relref "/posts/big-llm-architecture-comparison" >}})）。
+- 结构图看得出资源省在哪里，看不出服务有多快。MoE 减少的是激活计算，没被选中的专家仍然占着权重；快不快要在自己的机器和任务上测（[LLM 架构对比]({{< relref "/posts/big-llm-architecture-comparison" >}})）。
 - 只在负载下出现的故障，重放请求内容不够，还要还原时序并加大负载（[GLM-5 推理故障]({{< relref "/posts/scaling-pain-coding-agent-serving" >}})）。
 - 扩展能力常靠收窄承诺换来：Pando 放弃仓库级的一致快照，Habitat 限制在线查询的能力（[OpenAI Pando]({{< relref "/posts/scaling-git-at-openai" >}})、[OpenAI Habitat]({{< relref "/posts/scaling-storage-one-billion-users-part-one" >}})）。
 - 前缀能不能复用，对长输入负载的成本和延迟影响很大，见概念页 [Prompt Caching]({{< relref "/concepts/prompt-caching" >}})。
