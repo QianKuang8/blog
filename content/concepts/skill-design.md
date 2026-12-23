@@ -2,7 +2,7 @@
 title: "Skill：怎样写，怎样触发"
 summary: "描述写清做什么、什么时候用，正文按需读取，重点写模型自己不知道的事实和坑。触发和效果分开测，再决定一段内容留不留。"
 date: "2026-12-22T14:13:58+08:00"
-lastmod: "2026-12-22T14:35:47+08:00"
+lastmod: '2026-12-23T11:27:42+08:00'
 takeaway: ""
 ---
 
@@ -13,7 +13,7 @@ Skill 是给 Agent 的一份工作说明：一个文件夹，里面有 `SKILL.md
 - **描述要写什么时候用。** 名称和描述常驻上下文，是模型判断要不要读正文的依据。Anthropic 内部的经验也是说明使用时机，不能只摘要实现或罗列能力（[Anthropic 内部怎样用 Skill]({{< relref "/posts/claude-code-how-we-use-skills" >}})）。OpenAI 开发者博客给过一组对照：同一个 Postgres 迁移 Skill，写成“处理数据库、查询、数据模型或持久化时使用”，碰到任何数据库任务都可能被加载；写成“新增或修改迁移，或审查迁移上线时使用”，范围就清楚了。Skill 装得多、描述又长时，Codex 会缩短描述，模型更难选对（[GPT-6 Astra 的 Skill 与提示]({{< relref "/posts/rethinking-skills-and-prompts-for-gpt-6-astra" >}})）。
 - **正文按需读取。** `SKILL.md` 放主要流程，接口细节放进引用文件，模板放进资源目录，重复操作写成脚本，这是 Anthropic 内部的做法。OpenAI 的建议相近：含多个工作流的 Skill，根文档只做路由，指向辅助文档和脚本。
 - **写模型不知道的东西。** Thariq Shihipar 尤其强调 gotchas，也就是反复出现的具体错误，例如“幂等键 24 小时过期，不是 7 天”（[同一篇]({{< relref "/posts/claude-code-how-we-use-skills" >}})）。`claude-api` Skill 的例子也一样：补上 8 个缺少说明的功能后，评估分数从 66% 升到 74%（[自动化评估与 hillclimb]({{< relref "/posts/automating-eval-design-and-hillclimbing" >}})）。
-- **触发和效果是两件事，要分开测。** skill-creator 用一组该触发和不该触发的请求测描述，用“有 Skill”和“没有 Skill”两组产物的对比测正文。Lance Martin 也把触发率单独当作指标，因为它直接由描述决定。没被选中就改描述，选中了却漏掉验收就改流程（[skill-creator 拆解]({{< relref "/posts/anthropic-skill-creator-breakdown" >}})）。
+- **触发和效果是两件事，要分开测。** skill-creator 用一组该触发和不该触发的请求测描述，用“有 Skill”和“没有 Skill”两组产物的对比测正文。Lance Martin 也把触发率单独当作指标，因为它直接由描述决定。我的理解是，没被选中就改描述，选中了却做得不好就改正文（两类测试的做法见 [skill-creator 拆解]({{< relref "/posts/anthropic-skill-creator-breakdown" >}})）。
 - **硬性限制不能只写在说明里。** Anthropic 的 Applied AI 团队建议，流程和判断写进 Skill，校验、审批和按用户的权限由工具检查，不满足时返回模型读得懂的拒绝理由（[子 Agent 合并]({{< relref "/posts/folding-subagents-into-main-agent-loop" >}})）。Skill 也可以附带 hook，在会话期间限制能修改的目录。
 
 ## 分歧：步骤写多细，谁来改

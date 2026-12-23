@@ -52,7 +52,7 @@
     <rect x="640" y="300" width="320" height="130" rx="10" fill="#fff4df" stroke="#d9c397"/>
     <text x="658" y="334" font-size="18" font-weight="700" fill="#725025">judge 按评估结果分流</text>
     <text x="658" y="364" font-size="16" fill="#725025">不通过回到 supervisor，通过则结束</text>
-    <text x="658" y="390" font-size="16" fill="#725025">正文讨论：评估结论中哪些内容</text>
-    <text x="658" y="414" font-size="16" fill="#725025">要写回 supervisor 的上下文</text>
+    <text x="658" y="390" font-size="16" fill="#725025">正文讨论：评估意见用哪种方式</text>
+    <text x="658" y="414" font-size="16" fill="#725025">交回 supervisor</text>
   </g>
 </svg>

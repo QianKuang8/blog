@@ -1,6 +1,6 @@
 ---
 date: '2026-04-09T22:11:00+08:00'
-lastmod: '2026-12-23T11:22:14+08:00'
+lastmod: '2026-12-23T11:27:42+08:00'
 title: "Lance Martin：Agent 上下文工程的四类方法"
 summary: "Lance Martin 把管理上下文的做法归成四类：Write 存到窗口外，Select 取回相关内容，Compress 缩减，Isolate 分到别处处理。各有难点：记忆多了难挑准，摘要可能漏掉关键决定，多 Agent 的 token 用量最多可达普通聊天的 15 倍。"
 tags: ["agent", "context-engineering"]
@@ -8,7 +8,7 @@ categories: ["好文分享"]
 learning_status: done
 ---
 
-Lance Martin 在 2025 年 6 月的 [《Context Engineering for Agents》](https://rlancemartin.github.io/2025/06/23/context_engineering/) 里，把当时各家 Agent 管理上下文的办法归成四类。他借用 Karpathy 的比喻：模型像 CPU，上下文窗口像内存，容量有限，上下文工程就是决定每一步往内存里放什么。周星星也用这组分类写过中文梳理，本站的[解读]({{< relref "/posts/why-context-engineering-needed" >}})侧重每个动作的得失。
+Lance Martin 在 2025 年 6 月的 [《Context Engineering for Agents》](https://rlancemartin.github.io/2025/06/23/context_engineering/) 里，把当时各家 Agent 管理上下文的办法归成四类。他借用 Karpathy 的比喻：模型像 CPU，上下文窗口像内存，容量有限，上下文工程就是决定每一步往内存里放什么。周星星也用这组分类写过中文梳理，本站的[解读]({{< relref "/posts/why-context-engineering-needed" >}})侧重具体例子。
 
 Agent 跑得久，工具结果越积越多，可能超出窗口、变贵变慢，也可能让表现变差。原文引用 Drew Breunig 总结的四种出错方式：幻觉混进上下文，内容多到盖过训练所学，多余信息影响回答，前后内容互相矛盾。
 

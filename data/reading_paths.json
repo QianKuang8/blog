@@ -282,7 +282,7 @@
             },
             {
               "post": "/posts/harness-engineering-visual-control",
-              "reason": "看规范、评审触发器和 CI 放进同一生命周期视图后，怎样分清规则已经配置、已经进入流程和这次确实执行。"
+              "reason": "看规范、评审触发器和 CI 放进同一生命周期视图后，哪些已接进流程、哪些只是写在那里，以及为什么还要查运行记录。"
             },
             {
               "post": "/posts/improving-deep-agents-with-harness-engineering",
