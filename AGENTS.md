@@ -104,8 +104,9 @@ takeaway: ""
 **提交**
 - 发布前 `scripts/build_site.py` 必须通过；校验器只豁免 `draft: true` 的文章。
 - 批量处理、长文、重要文章、改旧文，以及新建或较大改动的概念页，提交前必须经独立 reviewer 按 review-post Skill 审查。
-- 本仓库、`blog-sources` 与 `blog-pdfs` 的 author 和 committer 均使用 `QianKuang8 <71264725+QianKuang8@users.noreply.github.com>`。提交前执行 `sh scripts/setup_git_identity.sh` 并核对输出（脚本会配置已存在的三个克隆）；不继承云环境的全局身份，不用 `--author` 或 `GIT_AUTHOR_*` / `GIT_COMMITTER_*` 覆盖。
-- 直接在 `main` 上修改、提交并 `git push origin main`；不新建分支，不开 PR，也不做 merge。`blog-sources` 与 `blog-pdfs` 两个仓库同样直接提交到各自的 `main`。
+- 本仓库、`blog-sources` 与 `blog-pdfs` 的 author 和 committer 姓名均可用 `QianKuang8` 或 `Qian`，邮箱统一使用 `71264725+QianKuang8@users.noreply.github.com`。
+- 用本地 Git 提交前，执行 `sh scripts/setup_git_identity.sh` 并核对输出。脚本为已存在的三个克隆配置默认姓名 `QianKuang8`。不继承云环境的全局身份，不用 `--author` 或 `GIT_AUTHOR_*` / `GIT_COMMITTER_*` 覆盖。
+- 直接在 `main` 上修改、提交并 `git push origin main`，也可用 GitHub 插件将更改直接提交到本仓库的 `main`。不新建分支，不开 PR，也不做 merge。`blog-sources` 与 `blog-pdfs` 两个仓库同样直接提交到各自的 `main`。
 - 云端会话同样直接提交并推送 `main`：环境默认分配的 `claude/...` 分支不使用，也不推送到远端。这条是用户的明确授权，无需逐次确认。
 - 只用单行 git commit 信息。
 - 更新博文后主动提交；不适合直接提交时，先询问用户。
