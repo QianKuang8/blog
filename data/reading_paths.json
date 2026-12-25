@@ -651,6 +651,31 @@
           ]
         }
       ]
+    },
+    {
+      "topic": "/topics/daily-reading",
+      "groups": [
+        {
+          "title": "2026 年 12 月",
+          "entries": [
+            {
+              "post": "/posts/daily-reading-2026-12-23",
+              "label": "2026-12-23",
+              "reason": "从慢请求占比和地铁候车时间入手，检查一条记录代表一次事件，还是一段时间。"
+            },
+            {
+              "post": "/posts/daily-reading-2026-12-24",
+              "label": "2026-12-24",
+              "reason": "用古骨测年和办公室噪声比较两种算法，辨认哪些量可以直接相加。"
+            },
+            {
+              "post": "/posts/daily-reading-2026-12-25",
+              "label": "2026-12-25",
+              "reason": "从放映会投票推到 Agent 评测，试着只换比较顺序，看看赢家是否随之改变。"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
