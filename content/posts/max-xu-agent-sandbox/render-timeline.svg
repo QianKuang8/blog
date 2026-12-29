@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="358" viewBox="0 0 900 358" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">一次 3D 渲染，两个独立的计算阶段</title>
+  <desc id="desc">工作区贯穿五步。第二步临时分配 2 vCPU，第四步确认后才申请 GPU。第一、三、五步都通过文件 API 访问工作区，无需运行虚拟机。</desc>
+  <defs>
+    <style>
+      text { font-family: "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; font-size: 18px; fill: #233a43; text-anchor: middle }
+      .key { font-size: 20px; font-weight: 700 }
+      .op { font-family: "SFMono-Regular",Consolas,"Liberation Mono",monospace; font-size: 18px; fill: #52616b }
+      .state { fill: #00674f }
+      .cpu { fill: #994510 }
+      .white { fill: white }
+      .muted { fill: #52616b }
+    </style>
+  </defs>
+  <rect width="900" height="358" fill="#fffefa"/>
+  <path d="M98 36H853" stroke="#9ca9ac" stroke-width="2"/>
+  <path d="M846 29L858 36 846 43" stroke="#9ca9ac" stroke-width="2" fill="none"/>
+  <g fill="#233a43">
+    <circle cx="98" cy="36" r="17"/><circle cx="274" cy="36" r="17"/>
+    <circle cx="450" cy="36" r="17"/><circle cx="626" cy="36" r="17"/><circle cx="802" cy="36" r="17"/>
+  </g>
+  <g>
+    <text x="98" y="43" class="white">1</text><text x="274" y="43" class="white">2</text>
+    <text x="450" y="43" class="white">3</text><text x="626" y="43" class="white">4</text><text x="802" y="43" class="white">5</text>
+  </g>
+  <path d="M186 68V236M362 68V236M538 68V236M714 68V236" stroke="#d5dddb" stroke-dasharray="5 6" stroke-width="1.5"/>
+  <g class="key">
+    <text class="key" x="98" y="87">读配置</text>
+    <text class="key" x="274" y="87">预处理素材</text>
+    <text class="key" x="450" y="87">调参等确认</text>
+    <text class="key" x="626" y="87">正式渲染</text>
+    <text class="key" x="802" y="87">次日查结果</text>
+  </g>
+  <text x="98" y="117" class="op">read</text><text x="274" y="117" class="op">exec</text>
+  <text x="450" y="117" class="op">edit</text><text x="626" y="117" class="op">exec</text><text x="802" y="117" class="op">read</text>
+  <path d="M98 137V277M450 137V277M802 137V277" stroke="#088362" stroke-width="2.8"/>
+  <path d="M274 137V277M626 137V277" stroke="#b65b20" stroke-width="2.8"/>
+  <g fill="#fffefa">
+    <rect x="29" y="162" width="138" height="46"/><rect x="381" y="162" width="138" height="46"/><rect x="733" y="162" width="138" height="46"/>
+  </g>
+  <text x="98" y="192" class="muted">无需开机</text><text x="450" y="192" class="muted">CPU 实例已释放</text><text x="802" y="192" class="muted">GPU 已释放</text>
+  <g fill="#fff0df" stroke="#ce8855" stroke-width="1.5">
+    <rect x="202" y="147" width="144" height="76" rx="9"/><rect x="554" y="147" width="144" height="76" rx="9"/>
+  </g>
+  <text x="274" y="179" class="key cpu">2 vCPU</text><text x="274" y="206" class="cpu">生成场景</text>
+  <text x="626" y="179" class="key cpu">GPU</text><text x="626" y="206" class="cpu">确认后申请</text>
+  <rect x="21" y="252" width="858" height="84" rx="9" fill="#def3e9" stroke="#40967d" stroke-width="1.5"/>
+  <g fill="#fff" stroke-width="3">
+    <circle cx="98" cy="252" r="7" stroke="#088362"/><circle cx="274" cy="252" r="7" stroke="#b65b20"/>
+    <circle cx="450" cy="252" r="7" stroke="#088362"/><circle cx="626" cy="252" r="7" stroke="#b65b20"/><circle cx="802" cy="252" r="7" stroke="#088362"/>
+  </g>
+  <text x="98" y="283" class="state">文件 API</text><text x="274" y="283" class="state">挂载目录</text>
+  <text x="450" y="283" class="state">文件 API</text><text x="626" y="283" class="state">挂载目录</text><text x="802" y="283" class="state">文件 API</text>
+  <text x="450" y="319" class="key state">同一份工作区，五步都可读写</text>
+</svg>

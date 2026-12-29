@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="424" viewBox="0 0 900 424" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">暂停期间主干改动后，两条路径各用哪份文件</title>
+  <desc id="desc">进程 A 暂停时内存和文件同属 v1。用户删除方块后，主干 v2 已没有方块。新进程加载主干，恢复 A 则从旧快照分支，修改不会写回主干。</desc>
+  <defs>
+    <style>
+      text { font-family: "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; font-size: 18px; fill: #233a43; text-anchor: middle }
+      .key { font-size: 20px; font-weight: 700 }
+      .api { font-family: "SFMono-Regular",Consolas,"Liberation Mono",monospace; font-size: 21px; font-weight: 700 }
+      .green { fill: #00674f }
+      .amber { fill: #994510 }
+      .muted { fill: #52616b }
+    </style>
+    <marker id="main" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#088362"/></marker>
+    <marker id="fork" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#b65b20"/></marker>
+    <g id="scene">
+      <path d="M-60 20H60" stroke="#9dafa9" stroke-width="1.6"/>
+      <circle cx="-33" cy="4" r="15" fill="#538e7f"/>
+      <path d="M17 19L37 -18 57 19Z" fill="#526b7e"/>
+    </g>
+    <g id="block" transform="translate(-4 0)">
+      <path d="M-10 -10L4 -17 18 -10 4 -3Z" fill="#ffc891"/>
+      <path d="M-10 -10L4 -3V19L-10 12Z" fill="#db772f"/>
+      <path d="M4 -3L18 -10V12L4 19Z" fill="#a24c1f"/>
+    </g>
+  </defs>
+  <rect width="900" height="424" fill="#fffefa"/>
+  <path d="M26 64H874" stroke="#c5cccb" stroke-width="1.5"/>
+  <text x="130" y="41" class="key">进程 A 暂停</text>
+  <text x="460" y="41" class="key">用户删掉方块</text>
+  <text x="753" y="41" class="key">选择怎样继续</text>
+  <rect x="26" y="99" width="208" height="156" rx="10" fill="#f0f3f3" stroke="#98a9b0" stroke-width="1.5"/>
+  <text x="130" y="133" class="api">W@v1</text>
+  <use href="#scene" x="130" y="176"/><use href="#block" x="130" y="176"/>
+  <text x="130" y="232">内存与文件配对</text>
+  <path d="M234 176H352" stroke="#088362" stroke-width="3.2" fill="none" marker-end="url(#main)"/>
+  <text x="294" y="154" class="green">改主干</text>
+  <rect x="358" y="99" width="204" height="156" rx="10" fill="#def3e9" stroke="#40967d" stroke-width="1.5"/>
+  <text x="460" y="133" class="api green">W@v2</text>
+  <use href="#scene" x="460" y="176"/>
+  <text x="460" y="232" class="green">主干已无方块</text>
+  <path d="M562 176H624" stroke="#088362" stroke-width="3.2" fill="none" marker-end="url(#main)"/>
+  <rect x="630" y="99" width="245" height="156" rx="10" fill="#fff" stroke="#40967d" stroke-width="1.8"/>
+  <text x="753" y="133" class="api green">attach(W@v2)</text>
+  <use href="#scene" x="753" y="176"/>
+  <text x="753" y="232" class="green">新进程加载主干</text>
+  <path d="M130 255V316Q130 338 152 338H624" stroke="#b65b20" stroke-width="3.2" fill="none" marker-end="url(#fork)"/>
+  <text x="373" y="317" class="key amber">从 W@v1 分出隔离分支</text>
+  <text x="373" y="373" class="muted">旧进程自动保存，只写入这条分支</text>
+  <rect x="630" y="274" width="245" height="130" rx="10" fill="#fff0df" stroke="#ce8855" stroke-width="1.5"/>
+  <text x="753" y="302" class="api amber">resume(A)</text>
+  <use href="#scene" x="753" y="338"/><use href="#block" x="753" y="338"/>
+  <text x="753" y="388" class="amber">旧进程保留方块</text>
+</svg>

@@ -268,6 +268,10 @@
               "reason": "继续看执行隔离、凭证替身和网络出口控制，理解模型受诱导后系统如何限制行动范围。"
             },
             {
+              "post": "/posts/max-xu-agent-sandbox",
+              "reason": "沿一次 3D 渲染看 Harness 何时直接读写文件，何时申请 CPU 或 GPU，以及恢复旧进程时怎样保护用户刚改过的文件。"
+            },
+            {
               "post": "/posts/from-demonstration-to-skill",
               "reason": "看录制证据怎样写成方法，以及 Skill、当前任务、工具与权限怎样共同决定执行。"
             }

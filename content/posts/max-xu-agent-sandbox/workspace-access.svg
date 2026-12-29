@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">两种沙箱的文件访问路径</title>
+  <desc id="desc">工作区在虚拟机内时，读文件、跑程序都要开机。工作区常驻时，文件 API 可以直接读写，执行程序时才需要 Linux 挂载工作区。</desc>
+  <defs>
+    <style>
+      text { font-family: "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; font-size: 18px; fill: #222f37; text-anchor: middle }
+      .head { font-size: 23px; font-weight: 700 }
+      .key { font-size: 20px; font-weight: 700 }
+      .mono { font-family: "SFMono-Regular",Consolas,"Liberation Mono",monospace; font-size: 18px }
+      .muted { fill: #52616b }
+      .state { fill: #00674f }
+      .cpu { fill: #994510 }
+      .white { fill: white }
+    </style>
+    <marker id="gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#61717c"/></marker>
+    <marker id="green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#088362"/></marker>
+    <marker id="orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#b65b20"/></marker>
+  </defs>
+  <rect width="900" height="420" fill="#fffefa"/>
+  <path d="M362 24V396" stroke="#dadeda" stroke-width="1.5"/>
+  <text x="181" y="44" class="head">文件跟着虚拟机休眠</text>
+  <text x="631" y="44" class="head">工作区独立，读文件不用开机</text>
+  <rect x="30" y="70" width="302" height="54" rx="8" fill="#233a43"/>
+  <rect x="392" y="70" width="478" height="54" rx="8" fill="#233a43"/>
+  <text x="181" y="104" class="key white">Agent Harness</text>
+  <text x="631" y="104" class="key white">Agent Harness</text>
+  <g>
+    <path d="M181 124V197" stroke="#61717c" stroke-width="2.8" marker-end="url(#gray)"/>
+    <rect x="86" y="139" width="190" height="37" fill="#fffefa"/>
+    <text x="181" y="164" class="mono muted">read · write · exec</text>
+    <rect x="30" y="202" width="302" height="188" rx="10" fill="#f0f2f2" stroke="#94a1a8" stroke-width="1.5"/>
+    <text x="181" y="241" class="key">唤醒 Linux 虚拟机</text>
+    <path d="M181 255V295" stroke="#61717c" stroke-width="2.8" marker-end="url(#gray)"/>
+    <rect x="48" y="300" width="266" height="74" rx="7" fill="#fff" stroke="#a6b0b4"/>
+    <text x="181" y="329" class="key">机内文件系统</text>
+    <text x="181" y="357" class="mono muted">plan.md · scene.json</text>
+  </g>
+  <g>
+    <path d="M493 124V302" stroke="#088362" stroke-width="3" marker-end="url(#green)"/>
+    <rect x="401" y="175" width="184" height="76" fill="#fffefa"/>
+    <text x="493" y="205" class="state key">直连文件 API</text>
+    <text x="493" y="234" class="state mono">read · write</text>
+    <path d="M742 249V302" stroke="#b65b20" stroke-width="2.8" marker-end="url(#orange)"/>
+    <path d="M742 124V184" stroke="#b65b20" stroke-width="2.8" marker-end="url(#orange)"/>
+    <rect x="703" y="133" width="78" height="31" fill="#fffefa"/>
+    <text x="742" y="155" class="mono cpu">exec</text>
+    <rect x="614" y="189" width="256" height="60" rx="8" fill="#fff0df" stroke="#ce8855" stroke-width="1.5"/>
+    <text x="742" y="226" class="key cpu">按需启动 Linux</text>
+    <rect x="636" y="257" width="212" height="28" fill="#fffefa"/>
+    <text x="742" y="278" class="cpu">挂载到 /workspace</text>
+    <rect x="392" y="307" width="478" height="83" rx="9" fill="#def3e9" stroke="#40967d" stroke-width="1.5"/>
+    <text x="631" y="340" class="key state">常驻工作区 Workspace</text>
+    <text x="631" y="371" class="mono state">plan.md · scene.json</text>
+  </g>
+</svg>
