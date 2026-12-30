@@ -2,7 +2,7 @@
 title: "Agent 的权限与隔离"
 summary: "先用隔离限定最坏后果，再用规则放行安全的动作，剩下的交给分类器或人判断。凭证和审批放在 Agent 碰不到的地方。"
 date: "2026-12-22T14:13:58+08:00"
-lastmod: "2026-12-22T14:20:24+08:00"
+lastmod: "2026-12-30T21:17:42+08:00"
 takeaway: ""
 ---
 
@@ -44,6 +44,8 @@ Auto Mode 的数字要成对看。第二阶段把误拦率从 8.5% 降到 0.4%�
 4. **硬性条件写进工具。** 前置检查和按用户的权限由工具判断，拒绝时说明原因和下一步（[子 Agent 合并]({{< relref "/posts/folding-subagents-into-main-agent-loop" >}})）。
 5. **难撤回的动作留给人。** Manus 让 Agent 补齐发布流程里的操作，审批权仍在有发布权限的研发手里（[Manus 的组织改造]({{< relref "/posts/manus-ai-native-organization" >}})）。
 6. **给拒绝一个出口。** Auto Mode 把拒绝原因返回给 Agent，让它换一条路；连续 3 次或累计 20 次被拒，就停下来交给人；无人值守时直接终止（[Claude Code Auto Mode]({{< relref "/posts/claude-code-auto-mode" >}})）。
+
+选隔离环境时，还要在里面跑一遍项目的启动命令。[Modal 的沙箱]({{< relref "/posts/modal-cold-start-sandboxes" >}})起初用 gVisor 隔离模型生成的代码。客户要在沙箱里再跑 Docker 或用 systemd 启动服务时，才有了对完整 Linux 环境的需求，Modal 为此增加了虚拟机选项。
 
 派子 Agent 时要多查一次。子 Agent 会把主 Agent 的任务说明当成用户请求，主 Agent 扩大了范围，子 Agent 看不出来。Auto Mode 在派出时检查，可以拒绝；返回时再看一遍行动历史，发现问题就附上警告。
 

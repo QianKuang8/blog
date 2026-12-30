@@ -1,0 +1,21 @@
+---
+title: "Modal 是怎么做到 10 亿美元 ARR 的"
+source_url: "https://gaocegege.com/Blog/genai/modal"
+domain: "gaocegege.com"
+author: "gaocegege"
+published_at: "2026-12-25"
+description: "按 2021 到 2026 年的时间线梳理 Modal 的发展过程，结合两位创始人的公开访谈和工程博客，聊聊 ImageFS、gVisor、GPU 内存快照、百万并发调度与 ImageFS-blk 等底层取舍。"
+retrieved_at: "2026-12-30T21:15:17+08:00"
+extractor: "defuddle"
+image_sources:
+  - title: "Modal ImageFS 多个容器镜像共享同一份内容寻址块缓存"
+    path: "imagefs.png"
+    source_url: "https://gaocegege.com/Blog/images/modal/modal-imagefs.png"
+    method: "原图文件，未改动"
+    retrieved_at: "2026-12-30T21:16:21+08:00"
+  - title: "Modal Sandbox v2 在 54 秒内创建并运行 100 万个并发沙箱的监控截图"
+    path: "sandbox-load-test.png"
+    source_url: "https://gaocegege.com/Blog/images/modal/modal-1m-sandboxes.png"
+    method: "原图文件，未改动"
+    retrieved_at: "2026-12-30T21:16:21+08:00"
+---

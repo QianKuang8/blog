@@ -517,6 +517,10 @@
           "title": "最后看平台怎样承接新负载与迁移",
           "entries": [
             {
+              "post": "/posts/modal-cold-start-sandboxes",
+              "reason": "从单个推理副本的冷启动转到成批创建沙箱，看 Modal 怎样复用镜像和进程状态，以及为什么还要让调度器跳过中心数据库写入。"
+            },
+            {
               "post": "/posts/scaling-storage-one-billion-users-part-one",
               "reason": "看 Habitat 为什么从客户端库改成服务，Python 服务又怎样压住尾延迟：事件循环的调度延迟和 LIFO 连接复用造成的流量集中，以及进程扩容后怎样避免连接洪峰压垮下游。"
             },
