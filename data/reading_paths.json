@@ -180,6 +180,10 @@
               "reason": "看长输出、会话历史和工具说明怎样留在文件中，让 Agent 按需找回细节。"
             },
             {
+              "post": "/posts/tool-calling-code-mode",
+              "reason": "用 20 个部门的报销查询区分按需加载工具和预先筛选结果，再看为什么模型请求次数增加，单次任务成本却能下降。"
+            },
+            {
               "post": "/posts/filesystems-for-context-engineering",
               "reason": "看文件怎样承接长输出、工作状态与按需读取，以及存下来以后，为什么还要能找到、并只读回需要的部分。"
             },

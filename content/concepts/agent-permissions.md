@@ -2,7 +2,7 @@
 title: "Agent 的权限与隔离"
 summary: "先用隔离限定最坏后果，再用规则放行安全的动作，剩下的交给分类器或人判断。凭证和审批放在 Agent 碰不到的地方。"
 date: "2026-12-22T14:13:58+08:00"
-lastmod: "2026-12-30T21:17:42+08:00"
+lastmod: "2026-12-31T16:06:05+08:00"
 takeaway: ""
 ---
 
@@ -42,7 +42,7 @@ Auto Mode 的数字要成对看。第二阶段把误拦率从 8.5% 降到 0.4%�
 2. **凭证不进上下文。** 模型和普通代码只拿替身，请求获准出网时再换成真凭证（[Meta Muse 的安全设计]({{< relref "/posts/meta-muse-agent-security" >}})）。
 3. **安全的动作直接放行。** 在说明里写清为什么安全、可以做什么、不必逐步请示。OpenAI 开发者博客的例子是本地测试：用一次性数据，碰不到生产环境，所以可以运行、修复、重跑（[GPT-6 Astra 的 Skill 与提示]({{< relref "/posts/rethinking-skills-and-prompts-for-gpt-6-astra" >}})）。
 4. **硬性条件写进工具。** 前置检查和按用户的权限由工具判断，拒绝时说明原因和下一步（[子 Agent 合并]({{< relref "/posts/folding-subagents-into-main-agent-loop" >}})）。
-5. **难撤回的动作留给人。** Manus 让 Agent 补齐发布流程里的操作，审批权仍在有发布权限的研发手里（[Manus 的组织改造]({{< relref "/posts/manus-ai-native-organization" >}})）。
+5. **难撤回的动作留给人。** Manus 让 Agent 补齐发布流程里的操作，审批权仍在有发布权限的研发手里（[Manus 的组织改造]({{< relref "/posts/manus-ai-native-organization" >}})）。批量操作还要考虑中途失败。脚本发到第 13 封邮件时报错，重跑可能重复发送前 12 封。[gaocegege 谈 Code Mode]({{< relref "/posts/tool-calling-code-mode" >}})时建议让脚本批量查询，把发信、扣款拆出来逐次确认。
 6. **给拒绝一个出口。** Auto Mode 把拒绝原因返回给 Agent，让它换一条路；连续 3 次或累计 20 次被拒，就停下来交给人；无人值守时直接终止（[Claude Code Auto Mode]({{< relref "/posts/claude-code-auto-mode" >}})）。
 
 选隔离环境时，还要在里面跑一遍项目的启动命令。[Modal 的沙箱]({{< relref "/posts/modal-cold-start-sandboxes" >}})起初用 gVisor 隔离模型生成的代码。客户要在沙箱里再跑 Docker 或用 systemd 启动服务时，才有了对完整 Linux 环境的需求，Modal 为此增加了虚拟机选项。

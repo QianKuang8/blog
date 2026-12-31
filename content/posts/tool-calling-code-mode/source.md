@@ -1,0 +1,21 @@
+---
+title: "Tool Calling 与 Code Mode"
+source_url: "https://gaocegege.com/Blog/genai/tool-calling-code-mode"
+domain: "gaocegege.com"
+author: "gaocegege"
+published_at: "2026-12-27"
+description: "梳理 Programmatic Tool Calling（Code Mode）从 PAL、CodeAct 到 Bash/CLI、V8 Isolate、In-process Python Sandbox 与 Anthropic/OpenAI 原生 API 的演进与工程取舍。"
+retrieved_at: "2026-12-31T16:03:53+08:00"
+extractor: "defuddle"
+image_sources:
+  - title: "传统多轮工具调用与 Programmatic Tool Calling 的数据流向"
+    path: "tool-call-flow.png"
+    source_url: "https://gaocegege.com/Blog/images/tool-calling-code-mode/ptc-traditional-vs-ptc.png"
+    method: "原图文件，未改动"
+    retrieved_at: "2026-12-31T16:04:34+08:00"
+  - title: "Pydantic 基准中五类任务启用 Code Mode 后的成本、耗时和模型请求次数变化"
+    path: "pydantic-payoff-matrix.png"
+    source_url: "https://gaocegege.com/Blog/images/tool-calling-code-mode/pydantic-payoff-matrix.png"
+    method: "原图文件，未改动"
+    retrieved_at: "2026-12-31T16:04:34+08:00"
+---
